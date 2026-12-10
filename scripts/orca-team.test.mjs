@@ -125,3 +125,35 @@ test('validateTeamConfig 在提供 installedAgents 时报告未安装的 agent',
   const errors = validateTeamConfig({ team, members, souls, installedAgents: ['claude'] })
   assert.ok(errors.some((error) => error.includes('codex') && error.includes('未安装')))
 })
+
+import { parseBotList, describeDrift } from './orca-team.mjs'
+
+test('parseBotList 读取 result.bots 并容忍缺失字段', () => {
+  const bots = parseBotList({ ok: true, result: { bots: [{ name: 'Architect', agent: 'codex' }, { name: 'dev' }] } })
+  assert.deepEqual(bots, [
+    { name: 'Architect', agent: 'codex', purpose: '' },
+    { name: 'dev', agent: null, purpose: '' },
+  ])
+})
+
+test('parseBotList 对空值或异常形状返回空数组', () => {
+  assert.deepEqual(parseBotList(null), [])
+  assert.deepEqual(parseBotList({ result: { bots: [null, {}, { name: 42 }] } }), [])
+})
+
+test('describeDrift 大小写不敏感匹配，并标记缺失与 agent 不在 allowed 的成员', () => {
+  const members = [
+    { id: 'a', name: 'Architect', agents: { allowed: ['claude', 'codex'], default: 'codex' } },
+    { id: 'b', name: 'Dev', agents: { allowed: ['claude'], default: 'claude' } },
+    { id: 'c', name: 'QA', agents: { allowed: ['claude'], default: 'claude' } },
+  ]
+  const bots = [
+    { name: 'architect', agent: 'codex' },
+    { name: 'dev', agent: 'codex' },
+  ]
+  assert.deepEqual(describeDrift(members, bots), [
+    { id: 'a', name: 'Architect', state: 'present', defaultAgent: 'codex', botAgent: 'codex' },
+    { id: 'b', name: 'Dev', state: 'agent-mismatch', defaultAgent: 'claude', botAgent: 'codex' },
+    { id: 'c', name: 'QA', state: 'missing', defaultAgent: 'claude', botAgent: null },
+  ])
+})

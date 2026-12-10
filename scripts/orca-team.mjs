@@ -151,3 +151,48 @@ export function validateTeamConfig({ team, members, souls, installedAgents }) {
 
   return errors
 }
+
+/**
+ * @typedef {Object} Bot
+ * @property {string} name
+ * @property {string|null} agent
+ * @property {string} purpose
+ */
+
+/**
+ * 解析 `orca bot list --json` 的输出。
+ * @param {unknown} raw
+ * @returns {Bot[]}
+ */
+export function parseBotList(raw) {
+  const bots = raw?.result?.bots
+  if (!Array.isArray(bots)) return []
+  return bots
+    .filter((bot) => bot && typeof bot === 'object' && typeof bot.name === 'string')
+    .map((bot) => ({
+      name: bot.name,
+      agent: typeof bot.agent === 'string' ? bot.agent : null,
+      purpose: typeof bot.purpose === 'string' ? bot.purpose : '',
+    }))
+}
+
+/**
+ * 对比团队成员与现有 Orca bots。
+ * @param {Member[]} members
+ * @param {Array<{name: string, agent: string|null}>} bots
+ * @returns {Array<{id: string, name: string, state: 'present'|'missing'|'agent-mismatch', defaultAgent: string, botAgent: string|null}>}
+ */
+export function describeDrift(members, bots) {
+  const byName = new Map(bots.map((bot) => [bot.name.toLowerCase(), bot]))
+  return members.map((member) => {
+    const bot = byName.get(member.name.toLowerCase())
+    const defaultAgent = member.agents?.default ?? ''
+    if (!bot) {
+      return { id: member.id, name: member.name, state: 'missing', defaultAgent, botAgent: null }
+    }
+    const botAgent = bot.agent ?? null
+    const allowed = member.agents?.allowed ?? []
+    const state = botAgent && !allowed.includes(botAgent) ? 'agent-mismatch' : 'present'
+    return { id: member.id, name: member.name, state, defaultAgent, botAgent }
+  })
+}
