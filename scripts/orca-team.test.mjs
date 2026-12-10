@@ -166,13 +166,16 @@ const syncMembers = [
 ]
 
 test('buildBotCreateArgs 生成 --offer 参数并带上 worktree', () => {
-  assert.deepEqual(buildBotCreateArgs(syncMembers[0], { worktree: 'path:/repo' }), [
+  const args = buildBotCreateArgs(syncMembers[0], { worktree: 'path:/repo' })
+  assert.deepEqual(args.slice(0, 8), [
     'bot', 'create', '--offer',
     '--name', 'Architect',
     '--purpose', '规划架构',
-    '--agent', 'codex',
-    '--worktree', 'path:/repo',
+    '--agent',
   ])
+  assert.equal(args[8], 'codex')
+  assert.equal(args[args.length - 2], '--worktree')
+  assert.equal(args[args.length - 1], 'path:/repo')
 })
 
 test('runSync 只对缺失成员调用 runner', () => {
@@ -250,4 +253,59 @@ test('parseArgs 解析子命令与选项', () => {
 
 test('parseArgs 拒绝未知选项', () => {
   assert.throws(() => parseArgs(['sync', '--wat']), /未知参数/)
+})
+
+import { spawnSync } from 'node:child_process'
+
+test('loadTeamConfig 对结构性 JSON 错误抛出带路径的中文错误', () => {
+  assert.throws(() => load(makeRoot({ '.orca/team.json': 'null' })), /团队配置.*team\.json/)
+
+  assert.throws(
+    () =>
+      load(
+        makeRoot({
+          '.orca/team.json': {
+            schemaVersion: 1,
+            main: 'a',
+            members: [null],
+            assembly: { maxMembersPerTask: 5, allowNewMembers: 'propose-with-approval' },
+          },
+        }),
+      ),
+    /团队配置.*members/,
+  )
+
+  const root = makeTeamRoot()
+  writeFileSync(join(root, '.orca/members/product-architect/member.json'), 'null')
+  assert.throws(() => load(root), /成员配置.*product-architect/)
+})
+
+test('loadTeamConfig 拒绝成员 id 与目录不一致', () => {
+  const root = makeTeamRoot({ members: [{ id: 'a', member: { id: 'b' } }] })
+  assert.throws(() => load(root), /id 与目录不一致/)
+})
+
+test('buildBotCreateArgs 带上引导 SOUL 的 --does/--watches/--reports', () => {
+  const args = buildBotCreateArgs(syncMembers[0])
+  const valueOf = (flag) => args[args.indexOf(flag) + 1]
+  assert.match(valueOf('--does'), /\.orca/)
+  assert.match(valueOf('--watches'), /\.orca/)
+  assert.match(valueOf('--reports'), /成员/)
+})
+
+test('status 在 Orca 不可用时返回 1 并输出中文错误', () => {
+  const repoRoot = join(import.meta.dirname, '..')
+  const result = spawnSync(process.execPath, [join(repoRoot, 'scripts/orca-team.mjs'), 'status'], {
+    cwd: repoRoot,
+    env: { ...process.env, ORCA_CLI_COMMAND: join(repoRoot, 'scripts/__no_such_orca__') },
+    encoding: 'utf8',
+  })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /无法读取 Orca bot 列表/)
+})
+
+test('runSync --dry-run 对含空格的参数加引号以便复制', () => {
+  const lines = []
+  runSync({ members: syncMembers, bots: [], dryRun: true, log: (line) => lines.push(line) })
+  assert.match(lines[0], /--does '[^']*\.orca[^']*'/)
 })

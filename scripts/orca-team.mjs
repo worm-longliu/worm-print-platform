@@ -32,11 +32,16 @@ export const ALLOW_NEW_MEMBERS_MODES = ['never', 'propose-with-approval']
 
 function readJson(file, label) {
   if (!existsSync(file)) throw new Error(`${label}不存在：${file}`)
+  let parsed
   try {
-    return JSON.parse(readFileSync(file, 'utf8'))
+    parsed = JSON.parse(readFileSync(file, 'utf8'))
   } catch {
     throw new Error(`无法解析${label}：${file}`)
   }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error(`无法解析${label}：${file}（顶层必须是对象）`)
+  }
+  return parsed
 }
 
 /**
@@ -45,16 +50,24 @@ function readJson(file, label) {
  * @returns {{ team: Team, members: Member[], souls: Map<string, string> }}
  */
 export function loadTeamConfig(repoRoot) {
-  const team = readJson(join(repoRoot, '.orca/team.json'), '团队配置')
-  const ids = Array.isArray(team.members) ? team.members : []
+  const teamPath = join(repoRoot, '.orca/team.json')
+  const team = readJson(teamPath, '团队配置')
+  if (!Array.isArray(team.members)) throw new Error(`团队配置缺少 members 数组：${teamPath}`)
+  for (const id of team.members) {
+    if (typeof id !== 'string' || !id) {
+      throw new Error(`团队配置 members 必须为非空字符串数组：${teamPath}`)
+    }
+  }
+  const ids = team.members
   const members = []
   const souls = new Map()
 
   for (const id of ids) {
     const memberDir = join(repoRoot, '.orca/members', id)
-    const raw = readJson(join(memberDir, 'member.json'), `成员配置（${id}）`)
+    const memberPath = join(memberDir, 'member.json')
+    const raw = readJson(memberPath, `成员配置（${id}）`)
     if (raw.id && raw.id !== id) {
-      throw new Error(`成员 id 与目录不一致：${id} ≠ ${raw.id}`)
+      throw new Error(`成员 id 与目录不一致：${id} ≠ ${raw.id}（${memberPath}）`)
     }
     const soulFile = typeof raw.soul === 'string' && raw.soul ? raw.soul : 'SOUL.md'
     const soulPath = join(memberDir, soulFile)
@@ -211,6 +224,9 @@ export function buildBotCreateArgs(member, { worktree } = {}) {
     '--name', member.name,
     '--purpose', member.purpose,
     '--agent', member.agents.default,
+    '--does', '每次任务先读仓库 .orca/team.json 与相关成员配置，再决定拉入哪些成员，且只用成员 agents.allowed 中的 agent',
+    '--watches', '.orca/team.json 与 .orca/members/*/member.json',
+    '--reports', '任务拆解、拉入成员及理由、各成员产出摘要、最终结论与待办',
     ...(worktree ? ['--worktree', worktree] : []),
   ]
 }
@@ -224,6 +240,22 @@ export function defaultRunner(args) {
   const result = spawnSync(command, args, { stdio: 'inherit' })
   if (result.error) throw result.error
   if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} 退出码 ${result.status}`)
+}
+
+/**
+ * 为终端展示转义单个参数。
+ * @param {string} value
+ */
+function shellArg(value) {
+  return /[\s'"\\$`!*?&|;<>()]/.test(value) ? `'${value.replace(/'/g, `'\\''`)}'` : value
+}
+
+/**
+ * 生成可复制的 orca 命令。
+ * @param {string[]} args
+ */
+function formatCommand(args) {
+  return `orca ${args.map(shellArg).join(' ')}`
 }
 
 /**
@@ -268,7 +300,7 @@ export function runSync(options) {
 
     const args = buildBotCreateArgs(member, { worktree })
     if (dryRun) {
-      log(`orca ${args.join(' ')}`)
+      log(formatCommand(args))
       continue
     }
 
@@ -277,7 +309,7 @@ export function runSync(options) {
     } catch (error) {
       failed = true
       log(`错误：创建 bot「${member.name}」失败：${error.message}`)
-      log(`请手动执行：orca ${args.join(' ')}`)
+      log(`请手动执行：${formatCommand(args)}`)
     }
   }
 
@@ -317,16 +349,25 @@ export function parseArgs(argv) {
 function runOrcaJson(args) {
   const command = process.env.ORCA_CLI_COMMAND || 'orca'
   const result = spawnSync(command, args, { encoding: 'utf8' })
-  if (result.error || result.status !== 0 || !result.stdout) return null
+  if (result.error) throw new Error(`无法执行 ${command}：${result.error.message}`)
+  if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} 退出码 ${result.status}`)
   try {
     return JSON.parse(result.stdout)
+  } catch {
+    throw new Error(`无法解析 ${command} ${args.join(' ')} 的输出`)
+  }
+}
+
+function tryOrcaJson(args) {
+  try {
+    return runOrcaJson(args)
   } catch {
     return null
   }
 }
 
 function loadInstalledAgents() {
-  const raw = runOrcaJson(['agent', 'installed', '--json'])
+  const raw = tryOrcaJson(['agent', 'installed', '--json'])
   const agents = raw?.result?.agents
   if (!Array.isArray(agents)) return null
   return agents.map((agent) => agent?.id).filter((id) => typeof id === 'string')
@@ -379,7 +420,23 @@ async function runCli(argv) {
     return 0
   }
 
-  const bots = parseBotList(runOrcaJson(['bot', 'list', '--json']))
+  let botList
+  try {
+    botList = runOrcaJson(['bot', 'list', '--json'])
+  } catch (error) {
+    console.error(`无法读取 Orca bot 列表：${error.message}`)
+    return 1
+  }
+
+  const unreachable = Array.isArray(botList?.result?.unreachable) ? botList.result.unreachable : []
+  if (unreachable.length > 0) {
+    const names = unreachable.map((item) =>
+      typeof item === 'string' ? item : (item?.name ?? item?.id ?? JSON.stringify(item)),
+    )
+    console.error(`警告：以下 Orca 服务器不可达，bot 列表可能不完整：${names.join(', ')}`)
+  }
+
+  const bots = parseBotList(botList)
   printStatus(describeDrift(config.members, bots))
   if (command === 'status') return 0
 

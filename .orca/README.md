@@ -50,9 +50,15 @@ npm run test:orca-team                  # 运行配置工具测试
 ## 运行时读取机制
 
 Orca bot 里只放一份薄引导 SOUL；权威角色设定始终在本目录。主 bot 每次任务先读取
-`team.json` 与相关 `member.json`，再按任务组建群聊。`sync` 使用
-`orca bot create --offer` 向 owner 发起创建请求，不会绕过确认；已存在的 bot 只报告
-漂移，不自动修改。
+`team.json` 与相关 `member.json`，再按任务组建群聊。
+
+`sync` 使用 `orca bot create --offer` 向 owner 发起创建请求，不会绕过确认，并同时传入
+`--does` / `--watches` / `--reports` 作为引导 SOUL（读取 `.orca`、关注配置变化、按约定汇报）。
+已存在的 bot 只报告漂移，不自动修改。
+
+通过 Orca UI 创建 bot 时，请在创建表单中填入同样的引导内容，或把
+`.orca/members/<id>/SOUL.md` 作为 bot 的角色说明。Orca 没有从 CLI 回写 bot SOUL 的命令，
+这一步需要在 UI 或 bot 聊天中完成。
 
 ## 新增成员
 
