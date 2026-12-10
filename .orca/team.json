@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "main": "product-architect",
+  "members": ["product-architect"],
+  "assembly": {
+    "maxMembersPerTask": 5,
+    "allowNewMembers": "propose-with-approval"
+  }
+}

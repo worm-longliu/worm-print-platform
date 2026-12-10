@@ -17,6 +17,8 @@
     "skills:sync": "node scripts/sync-agent-skills.mjs",
     "skills:sync:check": "node scripts/sync-agent-skills.mjs --check",
     "test:skills-sync": "node --test scripts/sync-agent-skills.test.mjs scripts/install-git-hooks.test.mjs",
+    "orca:team": "node scripts/orca-team.mjs",
+    "test:orca-team": "node --test scripts/orca-team.test.mjs",
     "dev:core": "npm run dev -w @worm-print-platform/core",
     "predev:render": "npm install && npm run build -w @worm-print-platform/core && npm run build -w @worm-print-platform/plugin-kit && npm run build -w @worm-print-platform/echarts",
     "dev:render": "npm run dev -w @worm-print-platform/render",

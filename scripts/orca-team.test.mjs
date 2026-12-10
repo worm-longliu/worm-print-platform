@@ -230,3 +230,24 @@ test('runSync 在 runner 抛错时返回 1 并继续处理其他成员', () => {
   assert.equal(code, 1)
   assert.equal(calls.length, 2)
 })
+
+import { parseArgs } from './orca-team.mjs'
+
+test('parseArgs 解析子命令与选项', () => {
+  assert.deepEqual(parseArgs(['sync', '--dry-run', '--only', 'a', '--worktree', 'path:/repo']), {
+    command: 'sync',
+    dryRun: true,
+    only: 'a',
+    worktree: 'path:/repo',
+  })
+  assert.deepEqual(parseArgs(['status']), {
+    command: 'status',
+    dryRun: false,
+    only: null,
+    worktree: null,
+  })
+})
+
+test('parseArgs 拒绝未知选项', () => {
+  assert.throws(() => parseArgs(['sync', '--wat']), /未知参数/)
+})

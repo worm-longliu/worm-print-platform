@@ -5,6 +5,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 /**
  * @typedef {Object} Team
@@ -281,4 +282,110 @@ export function runSync(options) {
   }
 
   return failed ? 1 : 0
+}
+
+const USAGE = '用法：node scripts/orca-team.mjs <validate|status|sync> [--dry-run] [--only <id>] [--worktree <selector>]'
+
+const COMMANDS = ['validate', 'status', 'sync']
+
+/**
+ * 解析 CLI 参数。
+ * @param {string[]} argv
+ * @returns {{command: string, dryRun: boolean, only: string|null, worktree: string|null}}
+ */
+export function parseArgs(argv) {
+  const [command = '', ...rest] = argv
+  const options = { command, dryRun: false, only: null, worktree: null }
+
+  for (let index = 0; index < rest.length; index += 1) {
+    const arg = rest[index]
+    if (arg === '--dry-run') {
+      options.dryRun = true
+    } else if (arg === '--only' || arg === '--worktree') {
+      const value = rest[index + 1]
+      if (!value) throw new Error(`缺少参数值：${arg}`)
+      options[arg === '--only' ? 'only' : 'worktree'] = value
+      index += 1
+    } else {
+      throw new Error(`未知参数：${arg}`)
+    }
+  }
+
+  return options
+}
+
+function runOrcaJson(args) {
+  const command = process.env.ORCA_CLI_COMMAND || 'orca'
+  const result = spawnSync(command, args, { encoding: 'utf8' })
+  if (result.error || result.status !== 0 || !result.stdout) return null
+  try {
+    return JSON.parse(result.stdout)
+  } catch {
+    return null
+  }
+}
+
+function loadInstalledAgents() {
+  const raw = runOrcaJson(['agent', 'installed', '--json'])
+  const agents = raw?.result?.agents
+  if (!Array.isArray(agents)) return null
+  return agents.map((agent) => agent?.id).filter((id) => typeof id === 'string')
+}
+
+function printStatus(drift) {
+  const labels = { present: '已存在', 'agent-mismatch': 'agent 不一致', missing: '缺失' }
+  for (const entry of drift) {
+    const detail =
+      entry.state === 'agent-mismatch' ? `（配置 ${entry.defaultAgent}，实际 ${entry.botAgent}）` : ''
+    console.log(`${entry.name}：${labels[entry.state]}${detail}`)
+  }
+}
+
+async function runCli(argv) {
+  let options
+  try {
+    options = parseArgs(argv)
+  } catch (error) {
+    console.error(error.message)
+    console.error(USAGE)
+    return 2
+  }
+
+  const { command, dryRun, only, worktree } = options
+  if (!COMMANDS.includes(command)) {
+    console.log(USAGE)
+    return 2
+  }
+
+  let config
+  try {
+    config = loadTeamConfig(process.cwd())
+  } catch (error) {
+    console.error(error.message)
+    return 1
+  }
+
+  const installedAgents = command === 'validate' ? loadInstalledAgents() : null
+  const errors = validateTeamConfig({
+    ...config,
+    ...(installedAgents ? { installedAgents } : {}),
+  })
+  if (errors.length > 0) {
+    for (const error of errors) console.error(`- ${error}`)
+    return 1
+  }
+  if (command === 'validate') {
+    console.log('团队配置校验通过')
+    return 0
+  }
+
+  const bots = parseBotList(runOrcaJson(['bot', 'list', '--json']))
+  printStatus(describeDrift(config.members, bots))
+  if (command === 'status') return 0
+
+  return runSync({ members: config.members, bots, only, dryRun, worktree })
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = await runCli(process.argv.slice(2))
 }
