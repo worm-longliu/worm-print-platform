@@ -157,3 +157,76 @@ test('describeDrift 大小写不敏感匹配，并标记缺失与 agent 不在 a
     { id: 'c', name: 'QA', state: 'missing', defaultAgent: 'claude', botAgent: null },
   ])
 })
+
+import { buildBotCreateArgs, runSync } from './orca-team.mjs'
+
+const syncMembers = [
+  { id: 'a', name: 'Architect', purpose: '规划架构', agents: { allowed: ['codex'], default: 'codex' } },
+  { id: 'b', name: 'Dev', purpose: '实现功能', agents: { allowed: ['claude'], default: 'claude' } },
+]
+
+test('buildBotCreateArgs 生成 --offer 参数并带上 worktree', () => {
+  assert.deepEqual(buildBotCreateArgs(syncMembers[0], { worktree: 'path:/repo' }), [
+    'bot', 'create', '--offer',
+    '--name', 'Architect',
+    '--purpose', '规划架构',
+    '--agent', 'codex',
+    '--worktree', 'path:/repo',
+  ])
+})
+
+test('runSync 只对缺失成员调用 runner', () => {
+  const calls = []
+  const code = runSync({
+    members: syncMembers,
+    bots: [{ name: 'architect', agent: 'codex' }],
+    runner: (args) => calls.push(args),
+    log: () => {},
+  })
+  assert.equal(code, 0)
+  assert.equal(calls.length, 1)
+  assert.deepEqual(calls[0].slice(0, 4), ['bot', 'create', '--offer', '--name'])
+  assert.equal(calls[0][4], 'Dev')
+})
+
+test('runSync 在 --dry-run 时不调用 runner', () => {
+  const calls = []
+  const lines = []
+  const code = runSync({
+    members: syncMembers,
+    bots: [],
+    dryRun: true,
+    runner: (args) => calls.push(args),
+    log: (line) => lines.push(line),
+  })
+  assert.equal(code, 0)
+  assert.deepEqual(calls, [])
+  assert.equal(lines.length, 2)
+})
+
+test('runSync --only 只处理指定成员，未知成员返回 1', () => {
+  const calls = []
+  assert.equal(
+    runSync({ members: syncMembers, bots: [], only: 'b', runner: (args) => calls.push(args), log: () => {} }),
+    0,
+  )
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0][4], 'Dev')
+
+  assert.equal(runSync({ members: syncMembers, bots: [], only: 'ghost', runner: () => {}, log: () => {} }), 1)
+})
+
+test('runSync 在 runner 抛错时返回 1 并继续处理其他成员', () => {
+  const calls = []
+  const code = runSync({
+    members: syncMembers,
+    bots: [],
+    runner: (args) => {
+      calls.push(args)
+      if (calls.length === 1) throw new Error('not in a bot chat')
+    },
+    log: () => {},
+  })
+  assert.equal(code, 1)
+  assert.equal(calls.length, 2)
+})

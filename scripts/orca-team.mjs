@@ -2,6 +2,7 @@
 // 用法：node scripts/orca-team.mjs [validate|status|sync] [选项]
 // 团队配置位于 <repo>/.orca/team.json，成员配置位于 <repo>/.orca/members/<id>/member.json。
 
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -195,4 +196,89 @@ export function describeDrift(members, bots) {
     const state = botAgent && !allowed.includes(botAgent) ? 'agent-mismatch' : 'present'
     return { id: member.id, name: member.name, state, defaultAgent, botAgent }
   })
+}
+
+/**
+ * 生成 `orca bot create --offer` 参数。
+ * @param {Member} member
+ * @param {{worktree?: string|null}} [options]
+ * @returns {string[]}
+ */
+export function buildBotCreateArgs(member, { worktree } = {}) {
+  return [
+    'bot', 'create', '--offer',
+    '--name', member.name,
+    '--purpose', member.purpose,
+    '--agent', member.agents.default,
+    ...(worktree ? ['--worktree', worktree] : []),
+  ]
+}
+
+/**
+ * 通过 Orca CLI 执行命令，非零退出码抛错。
+ * @param {string[]} args
+ */
+export function defaultRunner(args) {
+  const command = process.env.ORCA_CLI_COMMAND || 'orca'
+  const result = spawnSync(command, args, { stdio: 'inherit' })
+  if (result.error) throw result.error
+  if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} 退出码 ${result.status}`)
+}
+
+/**
+ * 为缺失成员创建 Orca bots。
+ * @param {{members: Member[], bots: Array<{name: string, agent: string|null}>, only?: string|null, dryRun?: boolean, worktree?: string|null, runner?: (args: string[]) => void, log?: (line: string) => void}} options
+ * @returns {number}
+ */
+export function runSync(options) {
+  const {
+    members,
+    bots,
+    only = null,
+    dryRun = false,
+    worktree = null,
+    runner = defaultRunner,
+    log = console.log,
+  } = options
+
+  let target = members
+  if (only) {
+    target = members.filter((member) => member.id === only)
+    if (target.length === 0) {
+      log(`错误：没有 id 为 ${only} 的成员`)
+      return 1
+    }
+  }
+
+  const memberById = new Map(members.map((member) => [member.id, member]))
+  let failed = false
+
+  for (const entry of describeDrift(target, bots)) {
+    if (entry.state === 'present') continue
+    const member = memberById.get(entry.id)
+
+    if (entry.state === 'agent-mismatch') {
+      const allowed = member?.agents?.allowed ?? []
+      log(
+        `警告：成员「${entry.name}」的 bot agent 为 ${entry.botAgent}，不在 allowed（${allowed.join(', ')}）中，跳过`,
+      )
+      continue
+    }
+
+    const args = buildBotCreateArgs(member, { worktree })
+    if (dryRun) {
+      log(`orca ${args.join(' ')}`)
+      continue
+    }
+
+    try {
+      runner(args)
+    } catch (error) {
+      failed = true
+      log(`错误：创建 bot「${member.name}」失败：${error.message}`)
+      log(`请手动执行：orca ${args.join(' ')}`)
+    }
+  }
+
+  return failed ? 1 : 0
 }
