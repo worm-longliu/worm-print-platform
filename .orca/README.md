@@ -22,6 +22,7 @@
 - `members`：团队成员 id 列表，对应 `members/<id>/` 目录。
 - `assembly.maxMembersPerTask`：单次任务最多拉入的成员数（正整数）。
 - `assembly.allowNewMembers`：新成员策略，`never` 或 `propose-with-approval`。
+- `moderation`：群聊主持规则，`host` 为兼任主持人的成员 id，`rules` 为 R1–R7 硬约束原文，`escalation.triggers` / `escalation.action` 为升级阈值与动作。规则正文只存于 `team.json`，其他文档只做指向，不复制。
 
 `member.json`：
 
@@ -59,6 +60,14 @@ Orca bot 里只放一份薄引导 SOUL；权威角色设定始终在本目录。
 通过 Orca UI 创建 bot 时，请在创建表单中填入同样的引导内容，或把
 `.orca/members/<id>/SOUL.md` 作为 bot 的角色说明。Orca 没有从 CLI 回写 bot SOUL 的命令，
 这一步需要在 UI 或 bot 聊天中完成。
+
+## 群聊主持规则
+
+不新设主持人 bot，由 `moderation.host`（当前为 `product-architect`）兼任，规则以
+`team.json` 的 `moderation` 为唯一真源：R1 提案人不自裁、R2 一议题一轮与显式 @ 清单、
+R3 结构化决议、R4 术语口径归国际化专家、R5 反例逐条回应、R6 automation 超时兜底、
+R7 技术仲裁归领域专家。主持行为写进 `members/product-architect/SOUL.md`；达到
+`moderation.escalation` 阈值时，由主持 bot 向 owner 提议新建专职主持人 bot 并移交 R1–R7。
 
 ## 新增成员
 
