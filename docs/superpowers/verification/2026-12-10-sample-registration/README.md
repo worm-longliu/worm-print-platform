@@ -12,6 +12,7 @@
 
 - 第 10 轮结束后的设计（`working/design.md`，与 `iterations/iter-10/design.after.md` 逐字相同）已定稿并提升为正式 spec：`docs/superpowers/specs/2026-12-10-sample-registration-unified-design.md`。
 - `baseline.sha256` 与 `iterations/*` 下的历史快照、evidence 继续作为验证证据保留，不随定稿改写。
+- 2026-12-11 范围收窄（v1.1）：正式 spec 已将 D（流式列表复合项）正文迁出存档至 `docs/superpowers/specs/2026-12-11-flow-list-composite-item-archive-design.md`；本期实现范围收窄为 A/B/C，D 未获 owner 批准不得开发。10 轮 188 例证据（含 D 的第 8、9 轮）继续保留。
 
 ## 验证口径
 

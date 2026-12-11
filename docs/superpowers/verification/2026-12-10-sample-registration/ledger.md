@@ -36,3 +36,11 @@
 - 日期：2026-12-11。
 - 正式 spec：`docs/superpowers/specs/2026-12-10-sample-registration-unified-design.md`。
 - 定稿正文（§1–§13）与 `working/design.md` 逐字一致：两文件从 `## 1.` 起的正文提取 SHA-256 同为 `a785f330138fff3e16a8e70fa5e3f6fe8c93c677cd9be2c72901d6950ac63975`，`diff` 无差异；两文件整文件哈希因头部状态块与新增 §0.1 不同而不同。
+
+## 范围收窄（v1.1）
+
+- 日期：2026-12-11。
+- 正式 spec `docs/superpowers/specs/2026-12-10-sample-registration-unified-design.md` 已移除 D（流式列表复合项）正文并迁出存档：`docs/superpowers/specs/2026-12-11-flow-list-composite-item-archive-design.md`。
+- 正式 spec 与 `working/design.md` 的差异仅限 D 相关章节与延后标注（另有头部状态块与 §0.1 版本记录）；A/B/C 正文未改。
+- 10 轮 188 例证据仍覆盖原四能力范围；D 部分的证据（第 8、9 轮）随存档保留，不撤销。
+- `iterations/iter-NN/`、`working/design.md`、`harness/` 均未改动。

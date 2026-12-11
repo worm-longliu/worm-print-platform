@@ -1,8 +1,10 @@
 # 采样登记表打印能力统一设计（记录网格 / 复选框 / 单元格容器 / 流式复合项）
 
-> 状态：**设计定稿（v1，已通过 10 轮独立验证）；仅方案，不含实现**
+> 状态：**设计定稿（v1.1）；本期实现范围 A 记录网格 / B 复选框 / C 单元格容器；D 流式列表复合项已迁出存档，未获 owner 批准不得开发**
 > 合并日期：2026-12-10
 > 定稿日期：2026-12-11
+> 版本历史：v1（2026-12-11）四能力定稿；v1.1（2026-12-11）D 迁出存档、本期范围收窄为 A/B/C
+> D 存档 spec：docs/superpowers/specs/2026-12-11-flow-list-composite-item-archive-design.md
 > 验证证据：docs/superpowers/verification/2026-12-10-sample-registration/
 > 平台：worm-print-platform
 
@@ -28,6 +30,7 @@
 - 累计 188 例 vitest 用例全部通过，`tsc --noEmit` 通过。
 - 10 轮中只修订过 3 处设计表述：§5.7 页组独占一页；§5.5 `rowspan` / `colspan` 只有大于 1 才算跨列、`merged: true` 一律拒绝；§7.1 内容区宽高增加 0 下限。
 - 未验证面：A4 PDF 抽查、三端同构、OFD 实际出纸、真实 MCP、画布交互、canvas PARITY、三端出纸与 PDF 字节校验；验收矩阵 28 条中 17 条已覆盖、8 条隔离环境未验证、3 条需人工验收。
+- v1.1 范围调整（D 迁出）：流式列表复合项（D）已从定稿移出并归档，本期实现范围收窄为 A/B/C；存档见 `docs/superpowers/specs/2026-12-11-flow-list-composite-item-archive-design.md`，未获 owner 批准不得开发。
 
 ## 1. 意图与背景
 
@@ -49,7 +52,7 @@
 | A 表格记录网格 | `table` 级 options | 扁平样品数组 → 两字段一组、每行多组 → 固定页组 |
 | B 复选框元素 | 新增内置元素 `checkbox` / `checkboxLabel` | 可绑定状态的矢量勾选，或空白框供纸上手填 |
 | C 表格单元格容器 | `TableCell.children` | 一个单元格容纳多个已有元素 |
-| D 流式列表复合项 | `flowList.flowItemTemplate` | 非表格的重复项内放复合子元素 |
+| D 流式列表复合项 | `flowList.flowItemTemplate` | 非表格的重复项内放复合子元素；**延后（本期不实现，见存档 spec）** |
 
 组合原则：
 
@@ -89,9 +92,9 @@
 | 容器 | 白名单常量 | 允许类型 |
 | --- | --- | --- |
 | 表格单元格 | `TABLE_CELL_CHILD_TYPES` | `text, longText, checkbox, checkboxLabel, barcode, qrcode, image, rect, oval, hline, vline` |
-| 流式列表项 | `FLOW_ITEM_CHILD_TYPES` | `text, image, barcode, qrcode, hline, vline, rect, oval` |
+| 流式列表项 | `FLOW_ITEM_CHILD_TYPES` | `text, image, barcode, qrcode, hline, vline, rect, oval`（延后） |
 
-差异是刻意的：表格单元格需要承载勾选和长文本；流式项 v1 不纳入 `longText`（默认 `autoHeight` 会撑高项框）和 `checkbox`（勾选交互与项实例重复问题未设计）。任何扩容都必须同时更新白名单常量、契约枚举、画布素材过滤和 MCP 文档。
+差异是刻意的：表格单元格需要承载勾选和长文本；流式项 v1 不纳入 `longText`（默认 `autoHeight` 会撑高项框）和 `checkbox`（勾选交互与项实例重复问题未设计）。任何扩容都必须同时更新白名单常量、契约枚举、画布素材过滤和 MCP 文档。流式列表项（D）本期不实现，`FLOW_ITEM_CHILD_TYPES` 白名单常量随存档 spec 一并延后；上表仅保留设计记录。
 
 ## 5. 表格记录网格（A，权威）
 
@@ -438,375 +441,42 @@ interface ElementPath {
 
 ## 8. 流式列表复合项（D）
 
-### 8.1 已确认决策
-
-| 编号 | 决策 |
-| --- | --- |
-| D1 | 载体：扩展现有 `flowList`，不新增元素类型；新增可选 `flowItemTemplate`，没有该字段时保持旧文本模式。 |
-| D2 | 一个容器绑定一个数组；每次循环生成一个项容器；多个列表用多个 `flowList` 纵向拼。 |
-| D3 | 方向由负责排布直接子级的容器持有：`row` 从左到右满列换行；`column` 一项一行。项内部子元素绝对定位，不继承方向。 |
-| D4 | 项是固定宽高的小画布；子元素按相对项框的 mm 坐标绝对定位，不随跨列缩放。 |
-| D5 | 复合项按 `flowItemWidth` 设计宽度判断跨列，不按文本测量；跨列后项框变宽，子元素不缩放，超出项框裁切。 |
-| D6 | 高度模式复用 `flowLayoutMode: 'fixed' \| 'dynamic'`；固定模式截断，动态模式按行分页。 |
-| D7 | 项模板 v1 子元素白名单：`text / image / barcode / qrcode / hline / vline / rect / oval`；`longText / html / table / 嵌套 flowList` 不纳入。白名单常量 `FLOW_ITEM_CHILD_TYPES` 由 core 单一导出，contract / canvas / MCP 文档引用同一清单。 |
-| D8 | 项模板使用独立编辑态；子元素不进入顶层图层，选中/拖拽/撤销重做在项模板上下文内完成；进出编辑态本身不修改模板 JSON。 |
-| D9 | 项本身支持独立背景、边框、圆角，铺满分配到的实际项框。 |
-| D10 | 横向列间距复用 `flowGapX`，新增纵向行间距 `flowGapY`；`column` 方向只用 `flowGapY`。 |
-
-### 8.2 目标、非目标与反目标
-
-目标：
-
-1. 在现有 `flowList` 上支持「数组循环 + 复合项模板 + 固定/动态高度」。
-2. 项模板内支持文本、图片（含 `.svg` 资源）、条码、二维码、横线、竖线、矩形、椭圆。
-3. `row` 方向按 `flowColumns` 排布，按 `flowItemWidth` 自动跨列；`column` 方向一项一行。
-4. 固定模式按容器高度裁切；动态模式按行分页，整行移页，不拆项、不拆行。
-5. 项级背景、边框、圆角自动铺满实际项框；子元素坐标始终相对项框内容区。
-6. 复用现有列表源解析、表达式求值、`textFit`、分页切片、画布属性台和契约校验。
-7. 存量模板零迁移：没有 `flowItemTemplate` 时，`flowList` 文本模式行为逐字不变。
-
-非目标：
-
-- `longText`（默认 `textFit=autoHeight`，会撑高项框）、`html`（脚本/样式清洗与三端一致性）、`table`、嵌套 `flowList`。
-- 内联可编辑 SVG：v1 只支持形状和 `.svg` 图片资源。
-- 项高自动增长：项始终固定高，内容超出由 `textFit` 或 `overflow:hidden` 处理。
-- 外层静态容器 + 内层循环子容器：v1 容器本身就是循环容器；静态内容放在容器外。
-- 多列表统一分页：v1 每个容器独立分页。
-- 项模板内再嵌项模板。
-
-反目标：不绕过契约校验用未知字段承载语义；不引入第三方依赖；不破坏 `core → plugin-kit → canvas → 宿主` 分层；不让新增字段在出纸静默丢失；不为一次性代码提前抽象。
-
-### 8.3 数据模型
-
-`flowList.options` 字段：
-
-```text
-dataSource?: string                     // 显式列表源；缺省时尝试自动识别
-flowLayoutMode: 'fixed' | 'dynamic'     // 复用现有
-flowDirection: 'row' | 'column'         // 新增，缺省 row
-flowColumns?: number                    // 现有，仅 row 生效，缺省 4
-flowItemWidth?: number                  // mm，跨列需求宽度；缺省=单列宽
-flowItemHeight?: number                 // mm，项高；缺省回落 flowRowHeight(8)
-flowGapX?: number                       // 现有，row 横向列间距
-flowGapY?: number                       // 新增，纵向行间距，缺省 0
-flowAutoSpan?: boolean                  // 现有，仅 row 生效
-flowMaxSpan?: number                    // 现有，仅 row 生效
-flowItemTemplate?: FlowItemElement[]    // 新增，项模板
-flowItemBackgroundColor?: string        // 项背景
-flowItemBorderWidth?: number            // pt
-flowItemBorderColor?: string
-flowItemBorderRadius?: number           // mm
-formatter?: string                      // 旧文本模式专用
-flowRowHeight?: number                  // 旧文本模式；项高缺省回落值
-```
-
-单位约定：项宽、项高、间距、圆角、子元素 `left/top/width/height` 一律 `mm`；边框宽度 `pt`；不向模板写 `px`；画布 DOM 量测值必须经 `packages/core/src/unit-system.ts` 换算回 `mm` 才能写回模型。
-
-`FlowItemElement` 复用现有元素结构，只限制类型白名单：
-
-```ts
-type FlowItemChildType =
-  | 'text' | 'image' | 'barcode' | 'qrcode'
-  | 'hline' | 'vline' | 'rect' | 'oval'
-
-interface FlowItemElement {
-  id: string
-  type: FlowItemChildType
-  options: {
-    left: number
-    top: number
-    // width / height 按子类型必填：hline 用 width、vline 用 height，其余类型四键齐全
-    width?: number
-    height?: number
-    // 其余字段沿用各元素现有 options
-  }
-}
-```
-
-约束：
-
-- `flowItemTemplate` 不存在：走现有文本模式，`formatter` / `flowRowHeight` 语义不变。
-- `flowItemTemplate` 存在：进入复合项模式；`formatter` 不再参与渲染。
-- `flowItemTemplate: []` 合法，表示项模板没有子元素，渲染为空项框；但设计器的「进入编辑态」不得主动写入 `[]`，首个项内子元素添加时才创建该字段，保证仅进出编辑态不改变出纸结果。
-- 子元素 `left/top/width/height` 相对项框内容区；边框宽度从内容区外沿扣除。
-- 子元素不允许 `flowList`、`table`、`html`、`longText`，契约层直接拒绝。
-
-项级样式：`flowItemBackgroundColor` 缺省透明；`flowItemBorderWidth` 缺省 `0` pt，四边同宽；`flowItemBorderColor` 缺省沿用元素边框色或 `#333`；`flowItemBorderRadius` 缺省 `0` mm，四角同值。项框使用 `box-sizing: border-box`；背景铺满边框盒，子元素相对内容盒定位，`overflow:hidden` + 圆角裁切。
-
-### 8.4 排布算法
-
-基础量：
-
-```text
-contentWidth = flowContentWidthMm(element.width, flowPadding)
-columns      = flowDirection === 'row' ? resolveFlowColumns(flowColumns) : 1
-gapX         = flowDirection === 'row' ? resolveFlowGapX(flowGapX) : 0
-gapY         = resolveFlowGapY(flowGapY)        // 缺省 0
-colW         = (contentWidth - (columns - 1) * gapX) / columns
-itemHeight   = flowItemHeight ?? flowRowHeight ?? 8
-```
-
-`colW <= 0` 时按 1 列、`gapX = 0` 兜底并记诊断，不输出负宽度。
-
-跨列（仅 `row`）：
-
-```text
-if flowAutoSpan !== true:
-    span = 1
-else if flowItemWidth <= colW:
-    span = 1
-else:
-    span = ceil((flowItemWidth + gapX) / (colW + gapX))
-    span = min(span, flowMaxSpan, columns)
-```
-
-对应不等式：`span * colW + (span - 1) * gapX >= flowItemWidth`。
-
-边界：
-
-- `flowItemWidth` 缺省取 `colW`，即默认单列。
-- `flowMaxSpan` 缺省沿用现有 `resolveFlowMaxSpan` 口径，受 `columns` 上限约束。
-- 计算出的 `span > columns` 时钳到 `columns`，并记「项宽超过可分配宽度」诊断。
-- `flowAutoSpan !== true` 且 `flowItemWidth > colW`：固定 1 列，记「项将裁切」诊断，不偷偷改用户值。
-
-行排布（`row`，占位式）：
-
-1. 维护当前行剩余列数 `remaining = columns`。
-2. 对每个项计算 `span`。
-3. 若 `span > remaining`，结束当前行，新开一行，`remaining = columns`。
-4. 将项放入当前行，`remaining -= span`。
-5. 行内项之间用 `flowGapX`；行与行之间用 `flowGapY`。
-6. 末行不补足：最后一行按实际项数排布，剩余列位自然留空；不生成空项框、不拉伸已有项宽。
-
-`column` 方向：每项单独一行；`span = 1`，实际项框宽 = `contentWidth`；忽略 `flowColumns`、`flowAutoSpan`、`flowMaxSpan`；项间用 `flowGapY`。
-
-实际项框：
-
-- `row`：`span * colW + (span - 1) * gapX`；`column`：`contentWidth`；高均为 `itemHeight`。
-- `flowItemHeight` 在项模板模式是固定高度，不是旧文本模式的 `min-height` 语义；旧模式仍按 `flowRowHeight` 的最小高撑开。
-- `flowItemWidth` 只是跨列需求宽度，不是最终渲染宽度；项框可以更宽，多出区域由项背景/边框铺满，子元素保持左上角坐标，不缩放。
-- 子元素超出项框内容区时按自身 `textFit` 或 `overflow:hidden` 裁切。
-
-默认值：
-
-| 字段 | 缺省 |
-| --- | --- |
-| `flowDirection` | `row` |
-| `flowColumns` | 4 |
-| `flowItemWidth` | 单列宽 `colW` |
-| `flowItemHeight` | `flowRowHeight`，再缺省 8mm |
-| `flowGapX` | 沿用现有 `resolveFlowGapX` |
-| `flowGapY` | 0 |
-| `flowAutoSpan` | `false` |
-| `flowMaxSpan` | 沿用现有 `resolveFlowMaxSpan` |
-| `flowItemBackgroundColor` | 透明 |
-| `flowItemBorderWidth` | 0pt |
-| `flowItemBorderColor` | 沿用元素边框色或 `#333` |
-| `flowItemBorderRadius` | 0mm |
-
-默认值变更需同步 `createDefaultOptions('flowList')`（`packages/core/src/designer/utils/element-factory.ts`）与 `element-factory.spec.ts` 快照；不改默认值的字段保持缺省即旧行为。
-
-### 8.5 数据绑定
-
-入口仍是 `packages/core/src/render/data-binder.ts` 的 `bindFlowListData`，以 `Array.isArray(el.options.flowItemTemplate)` 分流。
-
-**旧文本模式**：`flowItemTemplate` 不存在时完全走现有逻辑，`formatter` 逐项求值，固定模式写 `_flowItems`，动态模式写 `_flowRows`；不为旧模板补任何新字段。
-
-**复合项模式**：
-
-1. 解析列表源：
-   - 显式 `dataSource` 优先，沿用 `resolveListSource` 的「显式键不存在就返回空列表」语义，不再扫顶层数组兜底。
-   - 未显式声明时，从项模板子元素的表达式里收集候选数组键：`text` 看 `formatter`，`image` 看 `src`，`barcode` / `qrcode` 看 `formatter`，形状不参与。
-   - 候选键唯一：用它作为列表源。
-   - 候选键多于一个：回退 `resolveListSource` 的「顶层第一个数组」，并记诊断，提示显式配置 `dataSource`。
-   - 没有候选键：同样回退顶层第一个数组，保持与旧模式一致的兜底口径。
-2. 逐项生成绑定实例：
-   - 深拷贝 `flowItemTemplate`，避免多个项共享同一份子元素对象。
-   - 每项上下文沿用 `{ ...data, ...item, [key]: item }`，并连同 `key` 一起写入实例（`itemCtx` / `key`），供页码最终趟还原 `{列表.字段}` 前缀。
-   - 对每个子元素调用现有 `bindElement` 的内容绑定语义（含 `baseUrl` 图片基址贯通）；项内子元素只做内容求值，不应用 `dynamic` 几何/可见性规则，避免项内布局在逐项求值后变化。
-   - 引用了 `{pageIndex}` / `{totalPages}` 的子元素沿用 `rawFormatter` 机制：绑定阶段保留原表达式，渲染趟在项内用 `{ ...pageVars, data: itemCtx }` 重新求值（唯一求值点）。
-   - 子元素 `left/top/width/height` 不做表达式求值，保持模板作者填写的 mm 数值。
-3. 写入内部字段：
-   - `_flowItemInstances`：按项序号保存 `{ index, key?, itemCtx, children }`，供渲染、测量回写和页码重算使用。
-   - `_flowItemRows`：动态模式下的排布行，元素为 `{ items: [{ index, span }] }`；固定模式不写。
-   - 不再写 `_flowItems` / `_flowRows`，防止旧渲染分支误读；无 `flowItemTemplate` 时也不写任何 `_flowItem*` 字段。
-4. 诊断：
-   - `flowItemTemplate` 与 `formatter` 同时存在：模板优先，提示「项模板已接管，旧单元模板被忽略」。
-   - 候选列表源不唯一：提示显式 `dataSource`。
-   - 列表为空：照常输出空实例数组，由渲染阶段决定空容器表现。
-   - 诊断写入 `_flowItemDiagnostics`（仅非空时），由属性台展示；不写回设计态 JSON。
-
-内部类型（命名以实施计划为准）：
-
-```ts
-interface FlowItemInstance {
-  index: number
-  key?: string                                  // 列表源字段名，用于还原 {list.field} 上下文
-  itemCtx: Record<string, unknown>               // { ...data, ...item, [key]: item }
-  children: TemplateElement[]
-}
-
-interface FlowItemPlacement {
-  index: number
-  span: number
-}
-
-interface FlowItemRow {
-  items: FlowItemPlacement[]
-}
-```
-
-`_flowItemInstances` 与 `_flowItemRows` 只存在于绑定后的运行态模板，不写回设计态 JSON。
-
-### 8.6 渲染
-
-`packages/core/src/render/html-generator.ts` 的 `case 'flowList'` 继续保留旧分支；仅当 `_flowItemInstances` 存在时走新的项模板渲染。动态切片 `renderFlowListSlice` 与 `paginateFlowList` 同样按 `_flowItemRows` 是否存在分流。
-
-项框：
-
-```text
-position: relative
-box-sizing: border-box
-width: 实际分配宽度
-height: flowItemHeight
-background: flowItemBackgroundColor
-border: flowItemBorderWidth(pt) solid flowItemBorderColor
-border-radius: flowItemBorderRadius(mm)
-overflow: hidden
-```
-
-- 子元素绝对定位在项框内，`left/top/width/height` 直接输出 mm。
-- 子元素坐标基准是项框内容盒（边框以内）；`overflow:hidden` 与圆角共同裁切越界内容。
-- 跨列只改变项框宽度，不改变子元素坐标和尺寸。
-- 项框宽度由排布结果决定，不使用 `flowItemWidth` 直接落纸。
-
-固定模式：
-
-- 容器沿用现有定位、宽、高、`overflow:hidden`。
-- 网格：`display:grid`、`grid-template-columns:repeat(N,minmax(0,1fr))`、`column-gap:flowGapX`、`row-gap:flowGapY`、`grid-auto-rows:flowItemHeight`。
-- 每个项框按 `span` 写 `grid-column:span k`。
-- 超出容器高度的行由 `overflow:hidden` 裁掉，允许出现半行；不因裁切换页。
-- 空列表仍渲染空容器框，保留背景、边框和内边距。
-
-动态模式：
-
-- 容器不写死高度，`height:auto`、`overflow:visible`，使用现有 `flowSliceChromeStyle` 的边框、背景、内边距和 `box-sizing:border-box`。
-- 每一排项输出一个 `.print-flow-row`，行内用网格排布；行高固定为 `flowItemHeight`，便于测量和分页。
-- `flowGapY` 加在行与行之间：同一片内第一行前不加，最后一行后不加；分页切片跨页时，新片第一行前不加。
-- 每个分页切片重复容器边框、背景和内边距；切片的 `startFlowRow` / `endFlowRow` 仍是全局行索引。
-- 单行高于整页可用高度时，按现有分页口径留在空页并标 `overflow`，不拆项、不拆行。
-- 空列表不输出空切片，也不产出只有边框的空白页。
-
-子元素渲染：
-
-- 复用现有 `renderElement` 整壳渲染子元素（不另抽内容助手），由 `RenderCtx.elementKeyPrefix` 提供项内复合键；项框负责外层定位与尺寸，子元素不写页面定位。
-- `text` 的 `textFit` 只允许 `clip` / `shrink`；`autoHeight` 在契约层拒绝，渲染层兜底按 `clip` 并提示，防止撑高项框。
-- `shrink` 的 `data-fit-key` 使用项模板复合键，例如 `fi|flowId|itemIndex|childId`，不能直接用子元素 `id`：同一个子元素在 N 个项实例里会重复。`flowId` / `childId` 不得含 `|`。
-- 项内子元素只输出 `data-fit-key`，不输出 `data-measure-id`：测量结果按顶层元素 id 归一，子元素记录只会成为垃圾条目；前缀 `data-element-id` 还会让最终趟跳过容器自身的落位回读。
-- 测量趟把复合键对应的字号写回 `_flowItemInstances[itemIndex].children` 的对应子元素；最终趟用同一键读取 `_fitFontSize`。
-- 页码表达式只在渲染趟处理：`renderFlowItemInstance` 对子元素 `rawFormatter` 用 `{ ...pageVars, data: itemCtx }` 重新求值。`withPageNumbers` / `templateReferencesPageNumbers` 不递归项实例（它们只有顶层上下文，递归会用错数据），避免双重求值串值。
-- 旧 `flowRowsHtml` 只服务文本模式；新增项模板行输出，避免改动旧输出。
-
-### 8.7 测量与分页
-
-测量：
-
-- 项模板模式下每一行高度固定为 `flowItemHeight`，不随子元素内容撑高。
-- 测量趟仍渲染完整的动态列表（所有行、所有项实例），以便子元素 `shrink` 字号能按实际 DOM 宽度/高度求解、`dom-executor` 仍按 `.print-flow-row[data-flow-row-index]` 读取行高、`normalizeMeasurements` 继续把行高写入 `measuredFlowRowHeights`。
-- 行高实测值应与 `flowItemHeight` 一致；若测量链路缺行，分页回退到 `flowItemHeight`，不按短数组截断。
-- `applyTextFitSizes` 增加项模板复合键解析；**先**处理 `fi|...`，再走现有元素级/单元格级逻辑（现有实现只在元素 id 命中时才 `continue`，顺序反了会把 `fi|...` 当作未知元素 id 静默丢弃）。
-- 项模板子元素 `id` 在单个模板内必须唯一；跨项实例允许重复，由复合键区分。
-
-分页（`paginateFlowList`）：
-
-1. 行数据源从 `_flowRows` 改为 `_flowItemRows ?? _flowRows`，旧文本模式行为不变。
-2. 行数仍由 `_flowItemRows.length` 决定；空行区间不产出切片。
-3. 计算可用高度时，`flowGapY` 计入行间开销：`need(r) = rowHeight(r) + (r > sliceStart ? gapY : 0)`。
-4. 当前页放不下 `need(r)` 时，先把已积累的行收片，再换页重试；换页后的第一行不加 `gapY`。
-5. 单行高于整页时，仍按现有「留在空页 + overflow」处理；`gapY` 不参与该判断。
-6. 尾部让位/最后一行移页逻辑中的 `finalRowsH` 必须把行间 `gapY` 计入，避免最后一页假溢出或假放得下。
-7. `flowGapY` 只在同一片内生效；分片边界不补间距。
-8. 尾行移页分支中 `sliceRows` 的增减必须按 `need(r)` 换算，不能减裸 `rowHeight`；项模式下测量缺行回落 `flowItemHeight`。
-
-`isDynamicFlowList` 判据不需要改：`type === 'flowList' && flowLayoutMode === 'dynamic'` 对两种模式都成立。
-
-### 8.8 设计器
-
-编辑态：
-
-- 双击 `flowList`：已有 `flowItemTemplate`（含空数组）时进入项模板编辑态；没有该字段时保留现有 `formatter` 弹窗。
-- 进入编辑态只切换状态，不写入 `flowItemTemplate`；首个项内子元素添加时才创建数组并记录一次可撤销的历史，退出编辑态不改模板。
-- 属性台提供「编辑项模板」按钮；旧模板另提供「转为项模板」入口。
-- 进入编辑态后，画布只显示一个项框，隐藏其他项实例；项框尺寸：`row` 取 `flowItemWidth`（缺省单列宽）× `flowItemHeight`；`column` 取容器内容宽 × `flowItemHeight`。
-- 画布显示列边界、`flowGapX`、实际跨列宽度参考线；跨列后实际宽度与设计宽度不同时，明确标出右侧/底部留白或裁切区。
-- 素材面板只允许拖入白名单类型；`longText / html / table / flowList` 拒绝并提示。
-- 子元素坐标用现有 mm 吸附/网格；允许拖出项框，但标「出纸将裁切」警告。
-- 项模板子元素不进入顶层图层；编辑态图层树只显示当前项模板的子元素，退出后恢复顶层图层。
-- 选中、拖拽、缩放、属性修改、撤销重做都在项模板上下文内完成；N 个虚拟项实例不参与选中和撤销栈。
-
-属性台：
-
-- 方向 `row` / `column`；列数（仅 `row`）；项宽（仅 `row`，提示「跨列需求宽度，实际项框可能更宽」）；项高；横向间距（仅 `row`）；纵向间距（两种方向）；自动跨列、最大跨列（仅 `row`）；项背景、项边框宽度（pt）、项边框色、项圆角（mm）；编辑项模板按钮；显式 `dataSource` 输入（允许留空自动识别，歧义时显示 `_flowItemDiagnostics`）。
-- `column` 下隐藏 `flowColumns`、`flowItemWidth`、`flowGapX`、`flowAutoSpan`、`flowMaxSpan`；保留 `flowGapY`、项高和项样式。
-
-预览与提示：
-
-- 非编辑态按测试数据渲染实际项布局；无数据时渲染一个空项框，保证画布可见。
-- 画布预览必须与出纸共用 `layoutFlowItems` / `flowSpanWidthMm`，不能另写一份跨列算法。
-- 提示项：项宽超过最大可跨列宽度；`flowAutoSpan` 关闭且 `flowItemWidth > colW`；子元素超出项框；项内 `textFit=autoHeight`；`flowItemTemplate` 与 `formatter` 并存；列表源识别歧义。
-
-### 8.9 兼容性与迁移
-
-- 没有 `flowItemTemplate` 的模板：绑定、排布、渲染、分页、画布预览全部保持旧路径；新增字段不参与，旧快照应逐字通过。设计器仅进入/退出编辑态不会创建 `flowItemTemplate`，因此不会触发项模式分流。
-- `flowItemTemplate` 存在：`formatter` 不再参与渲染；保留字段用于回退和「转为项模板」。
-- `flowItemWidth` 缺省取单列宽；`flowItemHeight` 缺省回落 `flowRowHeight`，再缺省 8mm；不改变旧文本模式的行高语义。
-- `flowColumns` 继续保留现有必填契约，`column` 模式忽略该值但仍保留字段，避免静态能力清单与存量模板分叉。
-- 既有等分需求文档里的 `flowAxis`、`flowEqualSize` 尚未实现；本设计不实现等分。若两条需求都落地，`flowAxis` 与本设计的 `flowDirection` 合并为一个字段，不保留双字段。
-- 「转为项模板」建议：把旧 `formatter` 转成一个 `text` 子元素，坐标 `0,0`，宽高为项框内容区，`textFit='clip'`；保留原 `formatter`，用户可回退。该操作是显式入口且一次可撤销；模板与 `formatter` 并存会触发 `FLOW_ITEM_TEMPLATE_BOTH` 提示。
-
-### 8.10 契约、i18n、MCP、PARITY
-
-契约：
-
-- `packages/contract/src/schema/element.ts`：`flowItemTemplate` 登记到 `STRUCTURED_OVERRIDES['flowItemTemplate']`（该表按 option 键扁平索引，不按元素类型嵌套）；子元素 schema 只允许白名单类型；`flowDirection` 为 `row|column` 枚举。
-- 子元素 options 复用 `elementOptionsSchema` 的字段定义，几何必填按子类型走 `ELEMENT_KINDS` 口径（hline 不要求 `height`、vline 不要求 `width`），不做「四键一律必填」。
-- `packages/contract/src/kinds.ts`：`flowList` 说明补充项模板与方向；`flowColumns` 必填口径保持不变，`dataSource` 移除必填。
-- `packages/contract/src/inspect.ts` 新增诊断并同步 `InspectCode`：
-  - `FLOW_ITEM_TEMPLATE_BOTH`：模板与 `formatter` 并存（warning）。
-  - `FLOW_ITEM_UNSUPPORTED_TYPE`：子元素类型不在白名单（error）。
-  - `FLOW_ITEM_TEXT_FIT_AUTOHEIGHT`：项内 `text` 使用 `autoHeight`（error 或归一化 warning）。
-  - `FLOW_ITEM_WIDTH_CLIPPED`：项宽超过可分配宽度或关闭自动跨列（warning）。
-  - `FLOW_ITEM_CHILD_OUT_OF_BOUNDS`：子元素超出项框（warning）。
-  - `FLOW_ITEM_DUPLICATE_ID`：同一项模板内子元素 id 重复（error）。
-  - `FLOW_ITEM_ON_NON_FLOW_ELEMENT`：非 `flowList` 元素携带 `flowItemTemplate`（error）。
-- 数值校验：`flowItemWidth/Height` 为正 mm，`flowGapY >= 0`，`flowItemBorderWidth >= 0` pt，`flowItemBorderRadius >= 0` mm；非法值按缺省/0 兜底并报错。
-- 旧模板无 `flowItemTemplate` 时，不得因新增字段缺失报错。
-
-i18n：新增属性标签、分组标题、提示文案、诊断文案落在 `packages/core/src/i18n/messages/`；`locale-keys.json` 同步；执行 `npm run i18n:keys -w @worm-print-platform/core`；三语 zh-CN / en-US / th-TH 不得留空或出现裸 key；新增键用语义命名（如 `flow.direction`），存量编号键 `flowList.kNN` 不批量重命名。
-
-MCP：更新 `skills/worm-print/references/topics/mcp-template-schema.md`，补充 `flowDirection`、`flowItemWidth/Height`、`flowGapY`、`flowItemTemplate` 子元素白名单、单位、项样式字段；`print_element_kinds` 不新增类型；`print_draft_template` 的 flowList 选项说明补充项模板；明确 AI 不得生成 `longText / html / table / nested flowList` 作为项模板子元素。
-
-PARITY：`packages/canvas` 原生实现为权威；`packages/canvas/src/vue3` 门面只负责属性透传与事件，不复制项模板编辑 UI。逐字 parity 测试覆盖：旧文本模式输出不变；项模板模式的 fixed/dynamic、row/column、跨列、间距、项样式。
+> **本节已迁出，本期不实现，未获 owner 批准不得开发。**
+
+流式列表复合项（`flowList.flowItemTemplate`）的完整设计已迁出至存档 spec：`docs/superpowers/specs/2026-12-11-flow-list-composite-item-archive-design.md`。本节仅保留章节位置与编号，不再承载实现细节；原 8.1–8.10 内容逐字迁出，供将来 owner 批准后重启评审。
+
+被迁出的 10 个小节：
+
+- 8.1 已确认决策
+- 8.2 目标、非目标与反目标
+- 8.3 数据模型
+- 8.4 排布算法
+- 8.5 数据绑定
+- 8.6 渲染
+- 8.7 测量与分页
+- 8.8 设计器
+- 8.9 兼容性与迁移
+- 8.10 契约、i18n、MCP、PARITY
 
 ## 9. 冲突裁决与组合规则
 
 | 主题 | 来源分歧 | 裁决 | 理由 |
 | --- | --- | --- | --- |
-| 样品明细的载体与分页 | 记录网格用 table 固定页组；流式复合项用 flowList 按行分页 | **以记录网格为准**：样品明细主链路用 table，不用 flowList 承载 | 权威来源；表格需要重复表头、格线与纵向合并 |
-| `table` 与 `flowList` 的关系 | 记录网格明确「不把 table 与 flowList 任意嵌套」 | 记录网格不进流式项模板；流式列表不进表格单元格 | 避免二级布局与分页，保持两条管线独立 |
-| 是否新增通用容器元素 | 复选框文档否决 `cellBox`；流式文档扩展现有 `flowList`；记录网格不新增 `repeat-grid` | 不新增通用容器元素；容器能力分别挂在 `TableCell.children` 与 `flowList.flowItemTemplate` | 复用现有元素模型，避免第三套坐标与分页 |
+| （D 延后，不影响 A/C 裁决）样品明细的载体与分页 | 记录网格用 table 固定页组；流式复合项用 flowList 按行分页 | **以记录网格为准**：样品明细主链路用 table，不用 flowList 承载 | 权威来源；表格需要重复表头、格线与纵向合并 |
+| （D 延后，不影响 A/C 裁决）`table` 与 `flowList` 的关系 | 记录网格明确「不把 table 与 flowList 任意嵌套」 | 记录网格不进流式项模板；流式列表不进表格单元格 | 避免二级布局与分页，保持两条管线独立 |
+| （D 延后，不影响 A/C 裁决）是否新增通用容器元素 | 复选框文档否决 `cellBox`；流式文档扩展现有 `flowList`；记录网格不新增 `repeat-grid` | 不新增通用容器元素；容器能力分别挂在 `TableCell.children` 与 `flowList.flowItemTemplate` | 复用现有元素模型，避免第三套坐标与分页 |
 | 复选框的交付批次 | 记录网格文档写「本期不实现复选框」；合并文档包含复选框设计 | 记录网格阶段**不依赖**复选框；复选框作为独立阶段交付 | 「本期」是交付批次约束，不是能力否决；两能力可独立验收 |
-| 容器子元素白名单 | 单元格允许 `longText/checkbox/checkboxLabel`；流式项不允许 | 按容器分别定义（§4.2），不强行统一 | 行高假设不同：表格行固定但有标签需求；流式项 v1 保持最小 |
+| （D 延后，不影响 A/C 裁决）容器子元素白名单 | 单元格允许 `longText/checkbox/checkboxLabel`；流式项不允许 | 按容器分别定义（§4.2），不强行统一 | 行高假设不同：表格行固定但有标签需求；流式项 v1 保持最小 |
 | 单元格内文本的 `textFit` | 记录网格要求 `shrink` 或 `clip`；单元格容器忽略 `shrink` | 含子元素的样品格只能 `clip`；普通样品格可用 `shrink` 或 `clip`；一律禁止 `autoHeight` | 记录网格的固定行高约束优先；被忽略的 `shrink` 不能作为验收依据 |
-| 空数组的输出 | 记录网格输出一页 14 行空网格；流式固定模式输出空框、动态模式无空页 | 各自保留：table 记录网格按一页空网格；flowList 按 fixed/dynamic 现有语义 | 两者是不同元素，空态语义本就不同；table 行为由权威来源确认 |
-| 子元素寻址 | 单元格用 `ElementPath`；流式项用 `fi\|flowId\|itemIndex\|childId` 复合键 | 两者都保留，但统一原则：子元素 id 只在容器作用域内唯一，禁止全局 id 定位 | 单元格需要可选中路径；流式项同一子元素跨 N 个实例重复，必须用复合键 |
+| （D 延后，不影响 A/C 裁决）空数组的输出 | 记录网格输出一页 14 行空网格；流式固定模式输出空框、动态模式无空页 | 各自保留：table 记录网格按一页空网格；flowList 按 fixed/dynamic 现有语义 | 两者是不同元素，空态语义本就不同；table 行为由权威来源确认 |
+| （D 延后，不影响 A/C 裁决）子元素寻址 | 单元格用 `ElementPath`；流式项用项模板复合键 | 两者都保留，但统一原则：子元素 id 只在容器作用域内唯一，禁止全局 id 定位 | 单元格需要可选中路径；流式项同一子元素跨 N 个实例重复，必须用复合键（见存档 spec） |
 | `tableMode` | 记录网格文档声明已废弃；流式列表用 `flowLayoutMode` | table 不再以 `tableMode` 作开关；flowList 继续用 `flowLayoutMode` | 两字段属于不同元素，不冲突 |
-| 行高语义 | 记录网格每页固定 14 行；流式项固定 `flowItemHeight`；单元格行高固定 | 三者一致：父框几何固定，子元素不撑高 | 同一条测量原则，避免破坏分页预算 |
+| （D 延后，不影响 A/C 裁决）行高语义 | 记录网格每页固定 14 行；流式项固定 `flowItemHeight`；单元格行高固定 | 三者一致：父框几何固定，子元素不撑高 | 同一条测量原则，避免破坏分页预算 |
 
 组合规则：
 
 1. 采样登记表的样品明细 = table 记录网格（A）+ 需要时单元格容器（C）+ 复选框（B）。
-2. 任何非表格的重复卡片/清单 = flowList 复合项（D）；它不能包含 table，也不进入 table 单元格。
+2. 任何非表格的重复卡片/清单 = flowList 复合项（D，本期不实现）；它不能包含 table，也不进入 table 单元格。
 3. 一个模板可以同时出现多种能力，但它们各自的容器与分页独立，不共享内部运行态字段。
 4. 所有能力共享 §3 的单位、分层、同构、契约与 i18n 约束。
 
@@ -814,7 +484,7 @@ PARITY：`packages/canvas` 原生实现为权威；`packages/canvas/src/vue3` �
 
 ### 10.1 包级影响
 
-| 包 | A 记录网格 | B 复选框 | C 单元格容器 | D 流式复合项 |
+| 包 | A 记录网格 | B 复选框 | C 单元格容器 | D 流式复合项（延后） |
 | --- | --- | --- | --- | --- |
 | `packages/core` | 配置类型、绑定展开、页组分页、诊断 | 两个元素类型、option 键、纯函数、HTML 分支 | `children`、白名单、`ElementPath`、`renderElementBody`、递归绑定 | `flowItemTemplate`、排布、绑定、渲染、分页、复合键 |
 | `packages/contract` | 结构 schema、跨字段校验 | `elementTypeSchema`、`OPTION_META`、`STRUCTURED_OVERRIDES` | `tableCellSchema.children`、白名单漂移闸门、体检递归 | `STRUCTURED_OVERRIDES['flowItemTemplate']`、子元素 schema、诊断码 |
@@ -826,14 +496,14 @@ PARITY：`packages/canvas` 原生实现为权威；`packages/canvas/src/vue3` �
 
 ### 10.2 交付顺序
 
-建议四个可独立验收的阶段：
+建议的阶段如下（本期交付 P1–P3，P4 延后）：
 
 1. **P1 复选框**：为 C 提供可用子元素类型，并先打通三端勾选图形。
 2. **P2 表格记录网格**：样品明细主链路；不依赖 P1。
 3. **P3 单元格容器**：依赖 P1 的类型已存在；完成寻址、迁移与只读 MCP 边界。
-4. **P4 流式列表复合项**：独立于表格链路，可并行，但共享 §4 的容器原则。
+4. **P4 流式列表复合项**：**延后，不在本期**；本期按 P1 → P3 交付，P4 仅保留设计存档，待 owner 批准后再评估。
 
-每个阶段都必须单独通过 §11 对应矩阵；不把四个阶段的改动塞进一次提交。新模板只应在 browser/render/client 均支持对应能力的版本中启用；旧运行时不得静默按旧语义渲染。
+每个本期阶段都必须单独通过 §11 对应矩阵；不把多个阶段的改动塞进一次提交。新模板只应在 browser/render/client 均支持对应能力的版本中启用；旧运行时不得静默按旧语义渲染。
 
 ## 11. 测试矩阵与验收
 
@@ -882,6 +552,8 @@ npm run i18n:keys -w @worm-print-platform/core
 
 ### 11.5 流式复合项（D）
 
+> 以下为 D 的验收口径，随存档 spec 一并延后；本期不验收。
+
 - `packages/core/src/render/__tests__/flow-list.spec.ts`（扩展）：row 的 1 列、多列、跨 k 列、当前行剩余不足整项下移、`flowMaxSpan` 钳制、`flowColumns` 上限、`flowAutoSpan=false` 固定 1 列；column 一项一行、忽略列数与自动跨列；间距 `flowGapX` 只影响 row、`flowGapY` 行间生效且首行前/末行后不加；边界 `colW<=0`、项宽缺省、项宽超可分配宽度、空模板。
 - `packages/core/src/render/__tests__/flow-item-binding.spec.ts`（新建）：显式 `dataSource` 优先且显式键不存在返回空列表；从 `text.formatter` / `image.src` / 码制 `formatter` 自动识别唯一数组键；多候选回退顶层第一个数组并记诊断；每项上下文同时暴露列表前缀与行内字段；模板与 `formatter` 并存时模板优先；旧模式绑定产物不变且无 `_flowItem*` 字段；页码表达式保留 `rawFormatter` 并写入正确项实例；相对图片地址按 `baseUrl` 拼接。
 - `packages/core/src/render/__tests__/flow-item-render.spec.ts`（新建）：fixed 的容器裁切、项框样式、子元素 mm 绝对定位、半行裁切；dynamic 的逐行输出、行高、`flowGapY`、切片重复容器边框/背景/内边距；跨列项框变宽、子元素不缩放、超出裁切；空列表 fixed 空框 / dynamic 无切片；项内 `clip/shrink` 与 `autoHeight` 兜底；页码逐页重算；子元素只输出 `data-fit-key`。
@@ -891,7 +563,9 @@ npm run i18n:keys -w @worm-print-platform/core
 
 ### 11.6 三端出纸与手工验收
 
-- 浏览器打印、服务端 PDF、桌面客户端静默打印各跑一份包含 A/B/C/D 的最小样例；客户端一路至少运行 `npm test -w @worm-print-platform/client`，链路未覆盖时在验收记录中写「未验证」。
+> 涉及 D 的条目随存档 spec 延后；本期只执行 A/B/C 部分，D 条目保留原文供将来重启。
+
+- 浏览器打印、服务端 PDF、桌面客户端静默打印各跑一份包含 A/B/C（D 延后）的最小样例；客户端一路至少运行 `npm test -w @worm-print-platform/client`，链路未覆盖时在验收记录中写「未验证」。
 - PDF 截图/字节校验：勾选位置与线宽、记录网格 14 行与空槽、单元格子元素裁切、流式项跨列与分页切片重复容器一致。
 - 手工验收清单：
   1. 旧模板（无新字段）的绑定、渲染、分页、画布预览与改动前一致。
@@ -911,27 +585,27 @@ npm run i18n:keys -w @worm-print-platform/core
 - **`rect/oval` 出纸不读 `backgroundColor`**（`html-generator.ts:552-555` 与画布 `shapeStyle` 的 `elements.ts:142-154` 不一致）：本设计不顺手改，另立缺陷任务；`checkbox` 自己的背景色按新分支读取。
 - **OFD 端差**：`stroke-linecap`/`linejoin` 不被 `export-ofd` 解析，勾的圆头在 OFD 里退化为平头；勾的存在、位置、线宽必须一致，端点形状不在判据内。若将来要求逐像素一致，再扩该插件的 SVG 子集。
 - **MCP 只读边界**：只读 = 逐元素写工具拒绝子元素路径；整份写入走契约校验，允许带 `children`。不要理解成「子元素不能出现在 MCP 写入的模板里」。
-- **流式项模板编辑态复杂度**：要接入选中、拖拽、属性台、撤销重做。缓解：复用表格单元格编辑的上下文模式，虚拟项实例不进入顶层命令栈。
-- **编辑态高度自愈**：`measureFlowList` 会回写 `options.height`。缓解：编辑态渲染路径不挂探针，并加「进出编辑态 height 不变」断言。
-- **嵌套 text shrink 回写**：同一子元素在 N 个项实例里重复，必须用复合键。缓解：`apply-text-fit` 增加专门解析与单测。
-- **项内页码重算**：`withPageNumbers` 只有顶层上下文。缓解：项内页码由渲染趟用 `itemCtx` 求值，不扩展 `withPageNumbers`，并加逐页测试。
-- **分页间距边界**：`flowGapY` 在切片首尾容易多算/少算。缓解：对首行、末行、跨页首行分别断言。
-- **契约嵌套 schema**：`flowItemTemplate` 不是顶层元素，`OPTION_META` 无法表达嵌套结构。缓解：登记到按 option 键扁平索引的 `STRUCTURED_OVERRIDES['flowItemTemplate']` + 独立子元素 schema，避免字符串化 JSON。
-- **设计宽度与实际宽度混淆**：`flowItemWidth` 不是最终宽度。缓解：属性台显示实际跨列宽度，编辑态画参考线。
-- **三端圆角/边框差异**：Chromium 打印、Electron、PDF 对 `overflow:hidden + border-radius` 的裁切可能有细微差异。缓解：PDF 截图对比，优先使用简单 CSS。
-- **空列表语义**：fixed 空框、dynamic 无空页是刻意选择；table 记录网格则是空数组一页空网格。需在属性台分别说明，避免用户混淆。
-- **性能**：N 项 × M 子元素会放大绑定与 DOM 测量。沿用现有批量上限；若实测明显退化，再考虑虚拟化测量，不提前抽象。
-- **版本门槛**：新模板在旧运行时可能按一项一行或忽略子元素渲染。缓解：模板启用前检查三端版本；旧运行时至少记诊断，不静默。
+- **流式项模板编辑态复杂度**（随 D 延后）：要接入选中、拖拽、属性台、撤销重做。缓解：复用表格单元格编辑的上下文模式，虚拟项实例不进入顶层命令栈。
+- **编辑态高度自愈**（随 D 延后）：`measureFlowList` 会回写 `options.height`。缓解：编辑态渲染路径不挂探针，并加「进出编辑态 height 不变」断言。
+- **嵌套 text shrink 回写**（随 D 延后）：同一子元素在 N 个项实例里重复，必须用复合键。缓解：`apply-text-fit` 增加专门解析与单测。
+- **项内页码重算**（随 D 延后）：`withPageNumbers` 只有顶层上下文。缓解：项内页码由渲染趟用 `itemCtx` 求值，不扩展 `withPageNumbers`，并加逐页测试。
+- **分页间距边界**（随 D 延后）：`flowGapY` 在切片首尾容易多算/少算。缓解：对首行、末行、跨页首行分别断言。
+- **契约嵌套 schema**（随 D 延后）：`flowItemTemplate` 不是顶层元素，`OPTION_META` 无法表达嵌套结构。缓解：登记到按 option 键扁平索引的 `STRUCTURED_OVERRIDES['flowItemTemplate']` + 独立子元素 schema，避免字符串化 JSON。
+- **设计宽度与实际宽度混淆**（随 D 延后）：`flowItemWidth` 不是最终宽度。缓解：属性台显示实际跨列宽度，编辑态画参考线。
+- **三端圆角/边框差异**（随 D 延后）：Chromium 打印、Electron、PDF 对 `overflow:hidden + border-radius` 的裁切可能有细微差异。缓解：PDF 截图对比，优先使用简单 CSS。
+- **空列表语义**（随 D 延后）：fixed 空框、dynamic 无空页是刻意选择；table 记录网格则是空数组一页空网格。需在属性台分别说明，避免用户混淆。
+- **性能**（随 D 延后）：N 项 × M 子元素会放大绑定与 DOM 测量。沿用现有批量上限；若实测明显退化，再考虑虚拟化测量，不提前抽象。
+- **版本门槛**（随 D 延后）：新模板在旧运行时可能按一项一行或忽略子元素渲染。缓解：模板启用前检查三端版本；旧运行时至少记诊断，不静默。
 
 ### 12.2 留给实现者的决定
 
 - `checked` 的真值判定补充哪些字符（当前 `true/1/'是'/'Y'`）。
 - `checkboxLabel` 在 `labelPosition` 下的文本对齐默认值。
 - 容器编辑态下表格列宽/行高手柄是否仍可用（建议禁用，最小实现）。
-- 是否把 `flowItemBackgroundColor / BorderWidth / BorderColor / BorderRadius` 收进嵌套 `flowItemStyle` 对象。当前用扁平字段，契约和属性台更简单；若后续要支持分边/分角，再迁移。
-- 「转为项模板」是否进入首个实现批次。建议进入，能显著降低旧模板迁移成本，但不阻塞核心渲染。
-- 项内子元素 `rotate`：v1 允许，旋转外接盒超出项框的部分由 `overflow:hidden` 裁切，与其它越界一致，不额外加诊断。
-- `flowDirection` 与既有等分需求 `flowAxis` 的最终命名合并时机。二者都未发布前，建议直接统一为 `flowDirection`。
+- （随 D 延后）是否把 `flowItemBackgroundColor / BorderWidth / BorderColor / BorderRadius` 收进嵌套 `flowItemStyle` 对象。当前用扁平字段，契约和属性台更简单；若后续要支持分边/分角，再迁移。
+- （随 D 延后）「转为项模板」是否进入首个实现批次。建议进入，能显著降低旧模板迁移成本，但不阻塞核心渲染。
+- （随 D 延后）项内子元素 `rotate`：v1 允许，旋转外接盒超出项框的部分由 `overflow:hidden` 裁切，与其它越界一致，不额外加诊断。
+- （随 D 延后）`flowDirection` 与既有等分需求 `flowAxis` 的最终命名合并时机。二者都未发布前，建议直接统一为 `flowDirection`。
 - 记录网格是否在首期支持「每组字段数不同」或「列优先」：当前明确不支持；若业务出现，另立设计。
 
 ## 13. 附录
@@ -943,15 +617,15 @@ npm run i18n:keys -w @worm-print-platform/core
 | `checkbox` / `checkboxLabel` options | `checked`、`checkedStyle`、`checkedColor`、`checkedLineWidth`、`checkedPadding`、`checkboxRadius`、`labelPosition`、`labelGap` | B |
 | `table` options | `tableRecordGrid.leadingCells`、`tableRecordGrid.cellsPerRecord`、`tablePagination.enabled`、`tablePagination.rowsPerPage` | A |
 | `TableCell` | `children?: PrintElementData[]` | C |
-| `flowList` options | 新增 `flowDirection`、`flowGapY`、`flowItemTemplate`、`flowItemWidth`、`flowItemHeight`、`flowItemBackgroundColor`、`flowItemBorderWidth`、`flowItemBorderColor`、`flowItemBorderRadius`；复用 `flowColumns`、`flowGapX`、`flowAutoSpan`、`flowMaxSpan`、`flowLayoutMode` | D |
+| `flowList` options | 新增 `flowDirection`、`flowGapY`、`flowItemTemplate`、`flowItemWidth`、`flowItemHeight`、`flowItemBackgroundColor`、`flowItemBorderWidth`、`flowItemBorderColor`、`flowItemBorderRadius`；复用 `flowColumns`、`flowGapX`、`flowAutoSpan`、`flowMaxSpan`、`flowLayoutMode` | D（随 D 延后） |
 
 ### 13.2 术语
 
 - **记录组**：一个样品的多个数据单元格，绑定同一数组项，不可拆。
 - **页组**：记录网格中固定 14 个物理数据行组成的不可拆分页单元。
 - **容器子元素**：位于单元格或流式项内部的元素，不进入顶层 `elements`。
-- **复合键**：流式项内 `fi|flowId|itemIndex|childId` 形式的字号回写键。
-- **项模板**：`flowItemTemplate`，流式列表每个循环项的子元素布局。
+- **复合键**（随 D 延后）：流式项内用于字号回写的实例级键，具体格式见存档 spec。
+- **项模板**（随 D 延后）：`flowItemTemplate`，流式列表每个循环项的子元素布局。
 
 ### 13.3 原始参考与验收
 
