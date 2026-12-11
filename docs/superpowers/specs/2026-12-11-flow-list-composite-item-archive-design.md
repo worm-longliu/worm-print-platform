@@ -17,7 +17,7 @@ A（表格记录网格）+ C（表格单元格容器）可以承接规整子集�
 - **非等宽项**：D 的项可以按 `flowItemWidth` 跨列，同一列表内宽度不等；A 的记录组禁止 `colspan`，无法表达。
 - **流动分页**：D 按整行移页，`gapY` 计入分页预算，末行不补空；A 是固定页组 + 补空，分页语义不同。
 
-UUID 不需要；但必须写清三处无等价字段的具体缺口：
+三处无等价字段的具体缺口：
 
 1. **项壳圆角**：`matrixCellStyle` 没有 `border-radius`（`packages/core/src/render/html-generator.ts:817-855`），表格单元格无法做出 D 的圆角裁切壳。
 2. **行间留白**：表格使用 `border-collapse: collapse`（`packages/core/src/render/html-generator.ts:977`），相邻格共边，无法表达 D 的独立项间距。
