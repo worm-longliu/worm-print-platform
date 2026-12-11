@@ -252,6 +252,31 @@ describe('plugin-export-ofd', () => {
     expect(pageXml).toContain('签名')
   })
 
+  it('checkboxLabel 显式边长：方框按 checkboxSize 收窄，不再跟容器高度', async () => {
+    const tpl = makeBlankTemplate({
+      fonts: [TEST_FONT_DECL],
+      elements: [{
+        id: 'cb-3',
+        type: 'checkboxLabel',
+        options: {
+          left: 10, top: 10, width: 20, height: 8, checked: true, formatter: '签名',
+          fontFamily: 'SimSun', borderWidth: 0.75, borderColor: '#333', checkboxSize: 3,
+        },
+        printElementType: { type: 'checkboxLabel' },
+      }],
+    })
+    const res = await exportToOfd(
+      { pages: [{ html: '' }], template: tpl, printData: {} },
+      { fonts: { SimSun: { bytes: FAKE_TTF_BYTES, format: 'ttf' } } },
+    )
+    const files = await unzipOfd(res.blob)
+    const pageXml = strFromU8(files['Doc_0/Pages/Page_0/Content.xml']!)
+    // 方框矩形与勾都是 PathObject，方框边长应为 3 且垂直居中（不再是旧的 8×8）
+    const boundaries = pageXml.match(/Boundary="[^"]+"/g) ?? []
+    expect(boundaries).toContain('Boundary="10 12.5 3 3"')
+    expect(boundaries.some(b => b.endsWith(' 8 8"'))).toBe(false)
+  })
+
   it('严格字体声明校验：未声明字体抛出 OfdFontValidationError(FONT_UNDECLARED) 且不产出 OFD', async () => {
     const tpl = makeSampleTemplate(false)
     await expect(

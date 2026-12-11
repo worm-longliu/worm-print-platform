@@ -13,7 +13,7 @@ import {
   ELEMENT_BORDER_APPLY_HINT_KEY,
   resolveFlowColumns, resolveFlowGapX, resolveFlowLayoutMode, resolveFlowMaxSpan, resolveFlowPadding, resolveFlowRowHeight, suggestFlowColumns,
   resolveCellGroupMode, matchKeywords,
-  isCheckedValue, resolveCheckboxGeometry,
+  isCheckedValue, resolveCheckboxGeometry, resolveLabelCheckboxEdgeMm,
 } from '@worm-print-platform/core/designer'
 import { computeMaxColumns } from '@worm-print-platform/core'
 import type { BorderPreset, ElementBorderFieldKey, ElementBorderSide, ElementOptions, RuntimeElement } from '@worm-print-platform/core/designer'
@@ -239,6 +239,7 @@ function elementPane(ctx: ShellCtx, el: RuntimeElement) {
       variant: labelText.trim() === '' ? 'box' : 'label',
       width: o.width ?? 0,
       height: o.height ?? 0,
+      boxEdgeMm: labelText.trim() === '' ? undefined : resolveLabelCheckboxEdgeMm(o),
       checkedPadding: typeof o.checkedPadding === 'number' ? o.checkedPadding : 0.6,
       checkedLineWidth: typeof o.checkedLineWidth === 'number' ? o.checkedLineWidth : 0.6,
     })
@@ -266,6 +267,29 @@ function elementPane(ctx: ShellCtx, el: RuntimeElement) {
           { value: 'right', label: tr(ctx, 'propertyPanel.k344') },
         ], o.labelPosition || 'left', v => patch({ labelPosition: v as 'left' | 'right' })), undefined, reset('labelPosition', 'cb-label-position'))),
         gateItem(ctx, 'cb-label-gap', numField(ctx, tr(ctx, 'propertyPanel.k345'), o.labelGap, v => patch({ labelGap: v }), { min: 0, max: 50, step: 0.5 }, reset('labelGap', 'cb-label-gap'))),
+        // 标签文字走 textLikeStyle/textStyle 出纸，字体项在这里可设；不套整个外观组是因为
+        // textFit / wordWrap 等控件对本元素无效（出纸侧标签固定 clip），不给作者假控件
+        gateItem(ctx, 'cb-font-family', field(tr(ctx, 'propertyPanel.k197'), renderFontSelect({
+          id: 'prop-cb-font',
+          state: ctx.state,
+          fonts: ctx.host.fonts,
+          value: typeof o.fontFamily === 'string' ? o.fontFamily : undefined,
+          placeholder: tr(ctx, 'propertyPanel.k198'),
+          onChange: v => patch({ fontFamily: v }),
+        }), undefined, reset('fontFamily', 'cb-font-family'))),
+        gateItem(ctx, 'cb-font-size', numField(ctx, tr(ctx, 'propertyPanel.k199'), o.fontSize, v => patch({ fontSize: v }), { min: 8, max: 72 }, reset('fontSize', 'cb-font-size'))),
+        gateItem(ctx, 'cb-font-weight', selectField(ctx, tr(ctx, 'propertyPanel.k200'), String(o.fontWeight ?? ''), [
+          { value: 'normal', label: tr(ctx, 'propertyPanel.k201') }, { value: 'bold', label: tr(ctx, 'propertyPanel.k202') },
+          { value: 'bolder', label: tr(ctx, 'propertyPanel.k203') }, { value: 'lighter', label: tr(ctx, 'propertyPanel.k204') },
+        ], v => patch({ fontWeight: v }), undefined, reset('fontWeight', 'cb-font-weight'))),
+        gateItem(ctx, 'cb-label-color', field(tr(ctx, 'propertyPanel.k352'), colorTrigger(o.color, v => patch({ color: v }), tr(ctx, 'propertyPanel.k215')), undefined, reset('color', 'cb-label-color'))),
+        gateItem(ctx, 'cb-box-size', selectField(ctx, tr(ctx, 'propertyPanel.k347'), String(o.checkboxSizeMode ?? 'height'), [
+          { value: 'height', label: tr(ctx, 'propertyPanel.k348') },
+          { value: 'fontSize', label: tr(ctx, 'propertyPanel.k349') },
+        ], v => patch({ checkboxSizeMode: v === 'height' ? undefined : v as 'fontSize' }), undefined, reset('checkboxSizeMode', 'cb-box-size'))),
+        // 上限跟容器高度：与 core 的边长夹取同口径，不在面板里写出会溢出纸面的值
+        gateItem(ctx, 'cb-box-size-mm', numField(ctx, tr(ctx, 'propertyPanel.k350'), o.checkboxSize, v => patch({ checkboxSize: v }), { min: 0, max: Math.max(o.height ?? 0, 0.5), step: 0.5 }, reset('checkboxSize', 'cb-box-size-mm'))),
+        h('p', { class: 'pd-hint', text: tr(ctx, 'propertyPanel.k351') }),
         geometry.ok ? '' : h('p', { class: 'pd-hint', text: tr(ctx, 'propertyPanel.k346') }),
       ].flat().filter(Boolean)),
     ]))

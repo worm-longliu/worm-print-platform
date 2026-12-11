@@ -48,11 +48,15 @@ describe('property-search 纯逻辑（core searchProperties 的门控口径）',
     expect(res.groups.length).toBeGreaterThan(0)
   })
 
-  it('关键字命中集合与 Vue 3 轨 注册表同源', () => {
+  it('关键字命中集合与 core 注册表同源', () => {
     const res = propertySearch('字体')
     expect(res.searching).toBe(true)
-    expect(res.groups).toEqual(['appearance'])
-    expect([...res.keys].sort()).toEqual(['ap-font-family', 'ap-font-size', 'ap-font-weight'])
+    // 复选框组自带字体项（cb-font-*），故「字体」同时点亮 appearance 与 checkbox 两组
+    expect(res.groups).toEqual(['appearance', 'checkbox'])
+    expect([...res.keys].sort()).toEqual([
+      'ap-font-family', 'ap-font-size', 'ap-font-weight',
+      'cb-font-family', 'cb-font-size', 'cb-font-weight',
+    ])
   })
 
   it('Common 分组 key → 注册表分组 key 的映射：表格设置挂在 content 下', () => {

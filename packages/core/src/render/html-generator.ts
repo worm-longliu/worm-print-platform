@@ -62,10 +62,13 @@ import { getElementPlugin } from '../designer/element-plugin-registry.js'
 import { resolveAssetUrl } from './asset-url.js'
 import {
   isCheckedValue,
+  isCheckboxSizeOverridden,
+  resolveCheckboxBoxSizeFromOptions,
   resolveCheckboxBoxStyle,
   resolveCheckboxGeometry,
   resolveCheckboxLabelLayout,
   resolveCheckboxSvgSpec,
+  resolveLabelCheckboxEdgeMm,
 } from './checkbox.js'
 
 /** 渲染上下文：贯穿两遍渲染的可选依赖 */
@@ -504,13 +507,13 @@ function checkboxMm(value: number): string {
 function checkboxSvgMarkup(
   variant: 'box' | 'label',
   opts: Record<string, any>,
-  width: number,
-  height: number,
+  boxEdgeMm: number,
 ): string {
   const geometry = resolveCheckboxGeometry({
     variant,
-    width,
-    height,
+    width: boxEdgeMm,
+    height: boxEdgeMm,
+    boxEdgeMm,
     checkedPadding: typeof opts.checkedPadding === 'number' ? opts.checkedPadding : 0.6,
     checkedLineWidth: typeof opts.checkedLineWidth === 'number' ? opts.checkedLineWidth : 0.6,
   })
@@ -606,19 +609,34 @@ function renderElement(el: TemplateElement, isMeasure: boolean, containerStyle?:
       // 纯方框模式：标签为空（含纯空白）时元素盒就是方框，边框/圆角/背景/勾全部落外层，
       // 与旧 checkbox 分支逐项一致；不做类型别名，单类型内部切换。
       if (label.trim() === '') {
-        let pureStyle = `${style}box-sizing:border-box;display:flex;align-items:center;justify-content:center;`
-        if (box.border) pureStyle += `border:${box.border};`
-        pureStyle += `border-radius:${box.borderRadius};`
-        if (box.backgroundColor) pureStyle += `background-color:${box.backgroundColor};`
-        return `<div class="print-element" style="${pureStyle}"${measureAttr}>${checkboxSvgMarkup('box', opts, width, height ?? 0)}</div>`
+        const overridden = isCheckboxSizeOverridden(opts)
+        // 边长单点在 core：显式 mm > 跟随字号 > 旧口径（元素盒短边）
+        const edgeMm = resolveCheckboxBoxSizeFromOptions('box', opts).edgeMm
+        const radiusCss = `border-radius:${box.borderRadius};`
+        let outerStyle = `${style}box-sizing:border-box;display:flex;align-items:center;justify-content:center;`
+        // 旧口径边框留在外层；显式尺寸时边框只属于下沉的正方形，否则元素盒会多画一圈矩形边框
+        if (!overridden && box.border) outerStyle += `border:${box.border};`
+        if (!overridden) outerStyle += radiusCss
+        if (box.backgroundColor) outerStyle += `background-color:${box.backgroundColor};`
+        const svg = checkboxSvgMarkup('box', opts, edgeMm)
+        // 旧口径：元素盒就是方框，边框/圆角/背景/勾全部落外层，与改前逐字一致
+        if (!overridden) {
+          return `<div class="print-element" style="${outerStyle}"${measureAttr}>${svg}</div>`
+        }
+        // 显式尺寸：外层铺背景并居中，边框与圆角下沉到 edgeMm 正方形上
+        const innerStyle = `width:${checkboxMm(edgeMm)};height:${checkboxMm(edgeMm)};`
+          + 'box-sizing:border-box;display:flex;align-items:center;justify-content:center;'
+          + (box.border ? `border:${box.border};` : '') + radiusCss
+        return `<div class="print-element" style="${outerStyle}"${measureAttr}><div style="${innerStyle}">${svg}</div></div>`
       }
-      // 复合模式：外层只铺背景；方框是内层 height×height 的 div，标签占剩余宽度
+      // 复合模式：外层只铺背景；方框是内层 edgeMm×edgeMm 的 div（垂直由外层居中），标签占剩余宽度
       const layout = resolveCheckboxLabelLayout({
         width,
         height: height ?? 0,
         label,
         labelGap: opts.labelGap,
         labelPosition: opts.labelPosition,
+        boxEdgeMm: resolveLabelCheckboxEdgeMm(opts),
       })
       const boxStyle = [
         `width:${checkboxMm(layout.boxSize)}`,
@@ -638,7 +656,7 @@ function renderElement(el: TemplateElement, isMeasure: boolean, containerStyle?:
         'flex:1;min-width:0;',
         layout.order[0] === 'box' ? `margin-left:${checkboxMm(gap)};` : `margin-right:${checkboxMm(gap)};`,
       ].join('')
-      const boxHtml = `<div class="print-checkbox-box" style="${boxStyle}">${checkboxSvgMarkup('label', opts, width, height ?? 0)}</div>`
+      const boxHtml = `<div class="print-checkbox-box" style="${boxStyle}">${checkboxSvgMarkup('label', opts, layout.boxSize)}</div>`
       const labelHtml = `<div class="print-checkbox-label-text" style="${labelStyle}">${esc(label)}</div>`
       const children = layout.order[0] === 'box' ? boxHtml + labelHtml : labelHtml + boxHtml
       const outerStyle = `${style}box-sizing:border-box;display:flex;align-items:center;${opts.backgroundColor ? `background-color:${opts.backgroundColor};` : ''}`

@@ -124,3 +124,66 @@ describe('复选框出纸：复合模式（标签非空）', () => {
     expect(out).toContain('margin-right:1.5mm')
   })
 })
+
+describe('复选框出纸：方框尺寸策略', () => {
+  it('不写新字段时沿用容器高度，存量模板逐字不变', () => {
+    const out = html({ checked: true, formatter: '签名', width: 20, height: 8 })
+    expect(openingTag(out, 'print-checkbox-box')).toContain('width:8mm;height:8mm')
+  })
+
+  it('跟随字号时边长按 pt 换算，且垂直居中由外层 flex 承担', () => {
+    const out = html({
+      checked: true, formatter: '签名', width: 20, height: 8,
+      checkboxSizeMode: 'fontSize', fontSize: 10,
+    })
+    expect(openingTag(out, 'print-checkbox-box')).toContain('width:3.528mm;height:3.528mm')
+    expect(openingTag(out, 'print-element')).toContain('align-items:center')
+  })
+
+  it('显式 mm 优先于跟随字号，并扣进标签可用宽度', () => {
+    const out = html({
+      checked: true, formatter: '签名', width: 20, height: 8,
+      checkboxSizeMode: 'fontSize', fontSize: 10, checkboxSize: 5, labelGap: 1.5,
+    })
+    expect(openingTag(out, 'print-checkbox-box')).toContain('width:5mm;height:5mm')
+    expect(out).toContain('flex:1;min-width:0;')
+  })
+
+  it('显式边长超过容器高度时收窄到高度，不溢出纸面', () => {
+    const out = html({ checked: true, formatter: '签名', width: 20, height: 8, checkboxSize: 30 })
+    expect(openingTag(out, 'print-checkbox-box')).toContain('width:8mm;height:8mm')
+  })
+
+  it('容器高而窄时边长按高度放行（上限是高度，不是短边）', () => {
+    const out = html({ checked: true, formatter: '签名', width: 5, height: 12, checkboxSize: 10 })
+    expect(openingTag(out, 'print-checkbox-box')).toContain('width:10mm;height:10mm')
+  })
+
+  it('纯方框模式填了显式边长才下沉一层正方形，边框跟着方框走', () => {
+    const out = html({
+      checked: true, formatter: '', width: 12, height: 6,
+      checkboxSize: 4, borderWidth: 0.75, borderColor: '#333', backgroundColor: '#ff0000',
+    })
+    const outer = openingTag(out, 'print-element')
+    expect(outer).toContain('background-color:#ff0000')
+    expect(outer).not.toContain('border:0.75pt')
+    expect(out).toMatch(/<div style="width:4mm;height:4mm[^"]*border:0\.75pt solid #333/)
+  })
+
+  it('纯方框模式未改尺寸时仍是元素盒铺满，不新增包装层', () => {
+    const out = html({ checked: true, formatter: '', width: 12, height: 6, borderWidth: 0.75 })
+    expect(openingTag(out, 'print-element')).toContain('border:0.75pt solid #333')
+    expect(out.match(/<div style=/g)).toBeNull()
+  })
+
+  it('标签落字体：字号/字重/颜色进标签样式，勾选框同步按字号取边长', () => {
+    const out = html({
+      checked: true, formatter: '签名', width: 20, height: 12,
+      checkboxSizeMode: 'fontSize', fontSize: 14, fontWeight: 'bold', color: '#00aa00',
+    })
+    expect(out).toContain('font-size:14pt')
+    expect(out).toContain('font-weight:bold')
+    expect(out).toContain('color:#00aa00')
+    expect(openingTag(out, 'print-checkbox-box')).toContain('width:4.939mm;height:4.939mm')
+  })
+})

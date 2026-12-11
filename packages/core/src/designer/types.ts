@@ -482,6 +482,13 @@ export interface ElementOptions {
   labelPosition?: 'left' | 'right'
   /** 仅 checkboxLabel：方框与标签间距（mm），缺省 1.5；标签为空时按 0 处理 */
   labelGap?: number
+  /**
+   * 仅 checkboxLabel：方框边长来源。缺省（未写字段）沿用旧口径 height / 元素盒短边，
+   * 保证存量模板纸面版式不变；新模板由 defaultOptions 显式写 'fontSize' 与标签字号等大。
+   */
+  checkboxSizeMode?: 'height' | 'fontSize'
+  /** 仅 checkboxLabel：方框显式边长（mm），优先级高于 checkboxSizeMode */
+  checkboxSize?: number
   styler?: string
   rowStyler?: string
   /** 属性动态规则：键为允许的渲染属性，值为不带花括号的纯表达式 */

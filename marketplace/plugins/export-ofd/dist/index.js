@@ -19,12 +19,14 @@ import {
   getPaperDimensions,
   isBlockingFontIssue,
   isCheckedValue,
+  isCheckboxSizeOverridden,
   isContinuousPaper,
   mergeFontDeclarations,
   mergeHostAndTemplateFonts,
   normalizeFontQuery,
   normalizeTemplate,
   paginate,
+  resolveCheckboxBoxSizeFromOptions,
   resolveCheckboxGeometry,
   resolveCheckboxLabelLayout,
   resolveCheckboxSvgSpec,
@@ -1621,15 +1623,17 @@ function buildNodeFallbackPages(artifact, options, emitWarning) {
       if (type === "checkboxLabel") {
         const label = String(o.formatter ?? o.testData ?? "");
         const isEmpty = label.trim() === "";
+        const boxEdgeMm = resolveCheckboxBoxSizeFromOptions(isEmpty ? "box" : "label", o).edgeMm;
         const layout = isEmpty ? void 0 : resolveCheckboxLabelLayout({
           width: wMm,
           height: hMm,
           label,
           labelGap: typeof o.labelGap === "number" ? o.labelGap : void 0,
-          labelPosition: o.labelPosition === "right" ? "right" : "left"
+          labelPosition: o.labelPosition === "right" ? "right" : "left",
+          boxEdgeMm
         });
-        const boxW = layout ? layout.boxSize : wMm;
-        const boxH = layout ? layout.boxSize : hMm;
+        const boxW = layout ? layout.boxSize : isCheckboxSizeOverridden(o) ? boxEdgeMm : wMm;
+        const boxH = layout ? layout.boxSize : isCheckboxSizeOverridden(o) ? boxEdgeMm : hMm;
         const boxX = layout && layout.order[0] === "label" ? xMm + wMm - boxW : xMm;
         const boxY = yMm + (hMm - boxH) / 2;
         const bw = Number(o.borderWidth ?? 0.75);
@@ -1654,6 +1658,8 @@ function buildNodeFallbackPages(artifact, options, emitWarning) {
           variant: layout ? "label" : "box",
           width: wMm,
           height: hMm,
+          // 标签模式方框恒为 core 解析出的正方形；纯方框模式仅显式改过尺寸时按边长收窄
+          boxEdgeMm: layout ? layout.boxSize : isCheckboxSizeOverridden(o) ? boxEdgeMm : void 0,
           checkedPadding: typeof o.checkedPadding === "number" ? o.checkedPadding : 0.6,
           checkedLineWidth: typeof o.checkedLineWidth === "number" ? o.checkedLineWidth : 0.6
         });

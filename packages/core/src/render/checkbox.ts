@@ -5,6 +5,16 @@ import { pointsToMm } from '../unit-system.js'
 
 export type CheckboxCheckedStyle = 'check' | 'cross' | 'fill'
 export type CheckboxLabelPosition = 'left' | 'right'
+/**
+ * 方框边长来源：
+ * - height：旧口径，复合模式取元素高度、纯方框模式取元素盒短边
+ * - fontSize：与标签字号等大（pt 换算 mm）
+ * checkboxSize（mm）一旦出现即优先于本模式；两档都再按容器高度夹取，边长不超过高度。
+ */
+export type CheckboxSizeMode = 'height' | 'fontSize'
+
+/** 出纸/画布/OFD 共用的字号缺省：未声明 fontSize 时按 12pt 走（与 html-generator 同口径）。 */
+export const CHECKBOX_DEFAULT_FONT_SIZE_PT = 12
 
 /** 勾选点集（viewBox 0 0 100 100）：只用 path/rect，OFD 的 SVG 子集才认。 */
 export const CHECKBOX_PATHS = {
@@ -22,8 +32,85 @@ export function isCheckedValue(value: unknown): boolean {
   return CHECKBOX_TRUTHY_VALUES.has(value)
 }
 
+export interface CheckboxSizeInput {
+  readonly variant: 'box' | 'label'
+  /** mm */
+  readonly width: number
+  /** mm */
+  readonly height: number
+  /** pt */
+  readonly fontSizePt?: number
+  readonly checkboxSizeMode?: CheckboxSizeMode
+  /** mm，显式边长 */
+  readonly checkboxSize?: number
+}
+
+export interface CheckboxBoxSize {
+  /** mm，方框边长（正方形，已按容器高度夹取）；居中落位由各端承担：HTML 走 flex，OFD 用 (容器-边长)/2 */
+  readonly edgeMm: number
+}
+
+/**
+ * 方框边长单点：显式 mm > 模式（fontSize / height 旧口径），再按容器高度夹取，
+ * 边长绝不允许超过容器高度。三端只认这里的结果，禁止各自再算一份。
+ */
+export function resolveCheckboxBoxSize(input: CheckboxSizeInput): CheckboxBoxSize {
+  const explicit = input.checkboxSize
+  let edge =
+    typeof explicit === 'number' && Number.isFinite(explicit) && explicit > 0
+      ? explicit
+      : resolveModeEdge(input)
+  if (input.height > 0) edge = Math.min(edge, input.height)
+  return { edgeMm: edge }
+}
+
+function resolveModeEdge(input: CheckboxSizeInput): number {
+  // 缺省走旧口径（存量模板无该字段 → 纸面版式不变），新模板由 defaultOptions 显式写 fontSize
+  if (input.checkboxSizeMode !== 'fontSize') {
+    return input.variant === 'label' ? input.height : Math.min(input.width, input.height)
+  }
+  const fontSizePt = input.fontSizePt ?? CHECKBOX_DEFAULT_FONT_SIZE_PT
+  if (!(fontSizePt > 0)) return Math.min(input.width, input.height)
+  return pointsToMm(fontSizePt)
+}
+
+/** 尺寸解析只读这几个字段，故取结构下界：ElementOptions 与出纸侧的宽松 opts 记录都能直接传入。 */
+export interface CheckboxSizingFields {
+  readonly width?: number
+  readonly height?: number
+  readonly fontSize?: number
+  readonly checkboxSizeMode?: CheckboxSizeMode
+  readonly checkboxSize?: number
+}
+
+/** 作者是否显式改过方框尺寸（true → 画布/OFD 要下沉一层正方形，false → 沿用旧的"铺满元素盒"画法）。 */
+export function isCheckboxSizeOverridden(o: CheckboxSizingFields): boolean {
+  return (typeof o.checkboxSize === 'number' && Number.isFinite(o.checkboxSize) && o.checkboxSize > 0)
+    || o.checkboxSizeMode === 'fontSize'
+}
+
+/** 三端从元素 options 直接取尺寸，避免各自复制一份 mode/fontSize 读取逻辑。 */
+export function resolveCheckboxBoxSizeFromOptions(
+  variant: 'box' | 'label',
+  o: CheckboxSizingFields,
+): CheckboxBoxSize {
+  return resolveCheckboxBoxSize({
+    variant,
+    width: typeof o.width === 'number' ? o.width : 0,
+    height: typeof o.height === 'number' ? o.height : 0,
+    fontSizePt: typeof o.fontSize === 'number' ? o.fontSize : undefined,
+    checkboxSizeMode: o.checkboxSizeMode === 'fontSize' ? 'fontSize' : undefined,
+    checkboxSize: typeof o.checkboxSize === 'number' ? o.checkboxSize : undefined,
+  })
+}
+
+/** 复合模式方框边长（mm）：排版与勾选几何共用这一个值。 */
+export function resolveLabelCheckboxEdgeMm(o: CheckboxSizingFields): number {
+  return resolveCheckboxBoxSizeFromOptions('label', o).edgeMm
+}
+
 export interface CheckboxGeometryInput {
-  /** box：元素盒就是方框；label：方框恒为 height×height */
+  /** box：元素盒就是方框；label：方框按 resolveCheckboxBoxSize 取正方形 */
   readonly variant?: 'box' | 'label'
   readonly width: number
   readonly height: number
@@ -31,6 +118,8 @@ export interface CheckboxGeometryInput {
   readonly checkedPadding: number
   /** pt */
   readonly checkedLineWidth: number
+  /** 传入时替代 variant 推导出的边长（尺寸策略已在调用方解析完） */
+  readonly boxEdgeMm?: number
 }
 
 export type CheckboxGeometry =
@@ -53,8 +142,9 @@ export type CheckboxGeometry =
  * S <= 0 时返回退化结果，调用方只画框、不画勾。
  */
 export function resolveCheckboxGeometry(input: CheckboxGeometryInput): CheckboxGeometry {
-  const boxWidthMm = input.variant === 'label' ? input.height : input.width
-  const boxHeightMm = input.height
+  const explicit = input.boxEdgeMm !== undefined && input.boxEdgeMm > 0
+  const boxWidthMm = explicit ? input.boxEdgeMm! : (input.variant === 'label' ? input.height : input.width)
+  const boxHeightMm = explicit ? input.boxEdgeMm! : input.height
   const sizeMm = Math.min(boxWidthMm, boxHeightMm) - 2 * input.checkedPadding
   if (!(sizeMm > 0)) {
     return {
@@ -160,6 +250,8 @@ export interface CheckboxLabelLayoutInput {
   /** mm */
   readonly labelGap?: number
   readonly labelPosition?: CheckboxLabelPosition
+  /** 方框边长（mm），由 resolveCheckboxBoxSize 给出；缺省回落旧的 height×height */
+  readonly boxEdgeMm?: number
 }
 
 export interface CheckboxLabelLayout {
@@ -172,13 +264,14 @@ export interface CheckboxLabelLayout {
   readonly order: readonly ['box', 'label'] | readonly ['label', 'box']
 }
 
-/** 标签排版：方框恒为 height×height，标签占剩余宽度；空标签不占间距。 */
+/** 标签排版：方框为 boxEdgeMm 的正方形（缺省旧口径 height），标签占剩余宽度；空标签不占间距。 */
 export function resolveCheckboxLabelLayout(input: CheckboxLabelLayoutInput): CheckboxLabelLayout {
   const gap = input.label.trim().length === 0 ? 0 : (input.labelGap ?? 1.5)
+  const boxSize = input.boxEdgeMm !== undefined && input.boxEdgeMm > 0 ? input.boxEdgeMm : input.height
   return {
-    boxSize: input.height,
+    boxSize,
     gap,
-    labelWidth: Math.max(0, input.width - input.height - gap),
+    labelWidth: Math.max(0, input.width - boxSize - gap),
     order: input.labelPosition === 'right' ? ['label', 'box'] : ['box', 'label'],
   }
 }

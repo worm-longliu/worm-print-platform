@@ -62,3 +62,51 @@ describe('复选框画布渲染', () => {
     expect((box as HTMLElement).style.border).toContain('0.75pt solid')
   })
 })
+
+describe('复选框画布渲染：方框尺寸策略', () => {
+  it('未写字段时沿用容器高度（存量模板观感不变）', () => {
+    const root = mount({ checked: true, formatter: 'A', width: 20, height: 8 })
+    expect((root.querySelector('.print-checkbox-box') as HTMLElement).style.width).toBe('8mm')
+  })
+
+  it('跟随字号时方框与标签等大，按 pt 换算 mm', () => {
+    const root = mount({
+      checked: true, formatter: 'A', width: 20, height: 8,
+      checkboxSizeMode: 'fontSize', fontSize: 10,
+    })
+    expect((root.querySelector('.print-checkbox-box') as HTMLElement).style.width).toBe('3.527778mm')
+  })
+
+  it('显式边长优先于模式，并按容器高度夹取', () => {
+    const exact = mount({ checked: true, formatter: 'A', width: 20, height: 8, checkboxSize: 5 })
+    expect((exact.querySelector('.print-checkbox-box') as HTMLElement).style.width).toBe('5mm')
+    const clamped = mount({ checked: true, formatter: 'A', width: 20, height: 8, checkboxSize: 30 })
+    expect((clamped.querySelector('.print-checkbox-box') as HTMLElement).style.width).toBe('8mm')
+  })
+
+  it('纯方框模式改过尺寸后下沉一层正方形，边框归正方形、背景留外层', () => {
+    const root = mount({
+      checked: true, formatter: '', width: 12, height: 6,
+      checkboxSize: 4, backgroundColor: '#ff0000',
+    })
+    const outer = root.firstElementChild as HTMLElement
+    expect(outer.style.border).toBe('')
+    expect(outer.style.backgroundColor).toBe('#ff0000')
+    const inner = outer.querySelector(':scope > div') as HTMLElement
+    expect(inner.style.width).toBe('4mm')
+    expect(inner.style.height).toBe('4mm')
+    expect(inner.style.border).toContain('0.75pt solid')
+  })
+
+  it('标签文字吃字体设置：字号/字重/颜色落到标签节点，且方框随字号走', () => {
+    const root = mount({
+      checked: true, formatter: 'A', width: 20, height: 12,
+      checkboxSizeMode: 'fontSize', fontSize: 14, fontWeight: 'bold', color: '#00aa00',
+    })
+    const label = root.querySelector('.print-checkbox-label-text') as HTMLElement
+    expect(label.style.fontSize).toBe('14pt')
+    expect(label.style.fontWeight).toBe('bold')
+    expect(label.style.color).toBe('#00aa00')
+    expect((root.querySelector('.print-checkbox-box') as HTMLElement).style.width).toBe('4.938889mm')
+  })
+})

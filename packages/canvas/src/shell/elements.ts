@@ -17,6 +17,8 @@ import {
   resolveElementWhiteSpace,
   resolveElementNowrap,
   resolveShrinkMinFontSize,
+  resolveCheckboxBoxSizeFromOptions,
+  isCheckboxSizeOverridden,
   resolveCheckboxBoxStyle,
   resolveCheckboxGeometry,
   resolveCheckboxLabelLayout,
@@ -170,13 +172,15 @@ function checkboxBoxStyle(el: RuntimeElement, withBackground: boolean): Record<s
   }
 }
 
-/** OFD 安全的勾选 SVG：path/rect + 标签属性描边，坐标全部来自 core */
+/** OFD 安全的勾选 SVG：path/rect + 标签属性描边，边长与几何一律取 core 单点 */
 function checkboxSvg(el: RuntimeElement, variant: 'box' | 'label') {
   const o = el.options
+  const edgeMm = resolveCheckboxBoxSizeFromOptions(variant, o).edgeMm
   const geometry = resolveCheckboxGeometry({
     variant,
-    width: o.width ?? 0,
-    height: o.height ?? 0,
+    width: edgeMm,
+    height: edgeMm,
+    boxEdgeMm: edgeMm,
     checkedPadding: typeof o.checkedPadding === 'number' ? o.checkedPadding : 0.6,
     checkedLineWidth: typeof o.checkedLineWidth === 'number' ? o.checkedLineWidth : 0.6,
   })
@@ -201,24 +205,38 @@ function checkboxSvg(el: RuntimeElement, variant: 'box' | 'label') {
 function checkboxLabelContent(el: RuntimeElement, host?: ContentHost) {
   const o = el.options
   const label = String(o.formatter ?? o.testData ?? '')
-  // 纯方框模式：标签为空（含纯空白）时元素盒就是方框，边框/圆角/背景/勾全部落外层
+  const widthMm = o.width ?? 0
+  const heightMm = o.height ?? 0
+  // 纯方框模式：标签为空（含纯空白）时元素盒就是方框，边框/圆角/背景/勾全部落外层；
+  // 仅当尺寸策略算出的边长与元素盒不符时，才下沉一层把边框/圆角改画在正方形上（背景仍留在外层）
   if (label.trim() === '') {
+    const edgeMm = resolveCheckboxBoxSizeFromOptions('box', o).edgeMm
+    const innerBox = isCheckboxSizeOverridden(o)
     const svg = checkboxSvg(el, 'box')
+    const shell = { display: 'flex', alignItems: 'center', justifyContent: 'center' }
+    if (!innerBox) {
+      return h('div', {
+        class: 'print-checkbox',
+        style: {
+          width: '100%', height: '100%', ...shell,
+          ...checkboxBoxStyle(el, true),
+        },
+      }, svg ? [svg] : [])
+    }
     return h('div', {
       class: 'print-checkbox',
-      style: {
-        width: '100%', height: '100%',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        ...checkboxBoxStyle(el, true),
-      },
-    }, svg ? [svg] : [])
+      style: { width: '100%', height: '100%', ...shell, backgroundColor: o.backgroundColor || 'transparent' },
+    }, [h('div', {
+      style: { width: `${edgeMm}mm`, height: `${edgeMm}mm`, ...shell, ...checkboxBoxStyle(el, false) },
+    }, svg ? [svg] : [])])
   }
   const layout = resolveCheckboxLabelLayout({
-    width: o.width ?? 0,
-    height: o.height ?? 0,
+    width: widthMm,
+    height: heightMm,
     label,
     labelGap: o.labelGap,
     labelPosition: o.labelPosition,
+    boxEdgeMm: resolveCheckboxBoxSizeFromOptions('label', o).edgeMm,
   })
   const svg = checkboxSvg(el, 'label')
   const box = h('div', {

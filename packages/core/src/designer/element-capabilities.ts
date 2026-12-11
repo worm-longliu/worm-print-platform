@@ -209,8 +209,11 @@ export const BUILTIN_ELEMENT_CAPABILITIES: Readonly<Record<string, ElementCapabi
       width: 20, height: 3.5, borderWidth: 0.75, borderColor: '#333',
       checkedStyle: 'check', checkedLineWidth: 0.6, checkedPadding: 0.6, checkboxRadius: 0,
       labelPosition: 'left', labelGap: 1.5, formatter: '',
+      // 新建元素默认与标签字号等大（10pt ≈ 3.53mm，视觉与旧口径的 3.5mm 一致）；
+      // 存量模板不写该字段，仍走 resolveCheckboxBoxSize 的 height 旧口径
+      fontSize: 10, checkboxSizeMode: 'fontSize',
     }),
-    title: '勾选标签',
+    title: '复选框',
   },
   html: {
     blocked: true,

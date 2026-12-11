@@ -35,7 +35,7 @@ export const OPTION_META: Record<OptionKey, Meta> = {
   ...mm('marginTop', 'marginRight', 'marginBottom', 'marginLeft'),
   ...mm('barHeight', 'maxWidth', 'maxHeight', 'flowRowHeight', 'flowGapX'),
   ...mm('flowPaddingTop', 'flowPaddingRight', 'flowPaddingBottom', 'flowPaddingLeft'),
-  ...mm('checkedPadding', 'checkboxRadius', 'labelGap'),
+  ...mm('checkedPadding', 'checkboxRadius', 'labelGap', 'checkboxSize'),
   ...mm('tableDefaultPadding'),
   ...mm('contentPaddingLeft', 'contentPaddingTop', 'contentPaddingRight', 'contentPaddingBottom'),
   // 字号行距（pt）
@@ -55,6 +55,7 @@ export const OPTION_META: Record<OptionKey, Meta> = {
   flowLayoutMode: { kind: 'enum', enum: ['fixed', 'dynamic'] },
   checkedStyle: { kind: 'enum', enum: ['check', 'cross', 'fill'] },
   labelPosition: { kind: 'enum', enum: ['left', 'right'] },
+  checkboxSizeMode: { kind: 'enum', enum: ['height', 'fontSize'] },
   textAlign: { kind: 'enum', enum: ['left', 'center', 'right', 'justify'] },
   verticalAlign: { kind: 'enum', enum: ['top', 'middle', 'bottom'] },
   textFit: { kind: 'enum', enum: ['clip', 'shrink', 'autoHeight'] },

@@ -4,10 +4,13 @@ import { createDefaultOptions } from '../designer/utils/element-factory.js'
 import {
   CHECKBOX_PATHS,
   isCheckedValue,
+  isCheckboxSizeOverridden,
   resolveCheckboxBorder,
+  resolveCheckboxBoxSize,
   resolveCheckboxGeometry,
   resolveCheckboxLabelLayout,
   resolveCheckboxSvgSpec,
+  resolveLabelCheckboxEdgeMm,
 } from './checkbox.js'
 
 describe('复选框：出厂默认值快照', () => {
@@ -16,7 +19,77 @@ describe('复选框：出厂默认值快照', () => {
       width: 20, height: 3.5, borderWidth: 0.75, borderColor: '#333',
       checkedStyle: 'check', checkedLineWidth: 0.6, checkedPadding: 0.6, checkboxRadius: 0,
       labelPosition: 'left', labelGap: 1.5, formatter: '',
+      // 新建元素默认与标签字号等大（10pt ≈ 3.53mm，视觉等于旧口径的 3.5mm）
+      fontSize: 10, checkboxSizeMode: 'fontSize',
     })
+  })
+})
+
+describe('复选框：方框尺寸策略', () => {
+  it('缺省（未写字段）沿用旧口径：label 取容器高度，box 取短边', () => {
+    expect(resolveCheckboxBoxSize({ variant: 'label', width: 20, height: 8 }).edgeMm).toBe(8)
+    expect(resolveCheckboxBoxSize({ variant: 'box', width: 6, height: 3.5 }).edgeMm).toBe(3.5)
+  })
+
+  it('fontSize 模式按 pt 换算 mm，与标签字号等大', () => {
+    const edge = resolveCheckboxBoxSize({
+      variant: 'label', width: 20, height: 8, checkboxSizeMode: 'fontSize', fontSizePt: 12,
+    }).edgeMm
+    expect(edge).toBeCloseTo(pointsToMm(12), 10)
+  })
+
+  it('fontSize 模式未写字号时按 12pt 缺省', () => {
+    expect(resolveLabelCheckboxEdgeMm({ width: 20, height: 20, checkboxSizeMode: 'fontSize' }))
+      .toBeCloseTo(pointsToMm(12), 10)
+  })
+
+  it('显式 mm 优先于模式，两者都再按容器高度夹取', () => {
+    expect(resolveCheckboxBoxSize({
+      variant: 'label', width: 20, height: 8, checkboxSizeMode: 'fontSize', fontSizePt: 12, checkboxSize: 5,
+    }).edgeMm).toBe(5)
+    expect(resolveCheckboxBoxSize({
+      variant: 'label', width: 20, height: 8, checkboxSize: 30,
+    }).edgeMm).toBe(8)
+    expect(resolveCheckboxBoxSize({
+      variant: 'label', width: 20, height: 8, checkboxSizeMode: 'fontSize', fontSizePt: 40,
+    }).edgeMm).toBe(8)
+  })
+
+  it('容器高而窄时边长仍可到容器高度（不再被短边卡住）', () => {
+    expect(resolveCheckboxBoxSize({ variant: 'label', width: 5, height: 20, checkboxSize: 12 }).edgeMm).toBe(12)
+  })
+
+  it('显式边长小于容器高度时原样生效', () => {
+    expect(resolveCheckboxBoxSize({ variant: 'label', width: 20, height: 8, checkboxSize: 4 }).edgeMm).toBe(4)
+  })
+
+  it('非有限/非正的显式值视为未填，回落模式口径', () => {
+    for (const bad of [0, -3, Number.NaN]) {
+      expect(resolveCheckboxBoxSize({ variant: 'label', width: 20, height: 8, checkboxSize: bad }).edgeMm)
+        .toBe(8)
+    }
+  })
+
+  it('overridden 只在显式边长或跟随字号时为真', () => {
+    expect(isCheckboxSizeOverridden({})).toBe(false)
+    expect(isCheckboxSizeOverridden({ checkboxSizeMode: 'height' })).toBe(false)
+    expect(isCheckboxSizeOverridden({ checkboxSizeMode: 'fontSize' })).toBe(true)
+    expect(isCheckboxSizeOverridden({ checkboxSize: 4 })).toBe(true)
+  })
+
+  it('排版与几何共用同一边长，方框为正方形', () => {
+    const edge = resolveLabelCheckboxEdgeMm({ width: 20, height: 8, checkboxSize: 4 })
+    const layout = resolveCheckboxLabelLayout({ width: 20, height: 8, label: 'A', boxEdgeMm: edge })
+    expect(layout.boxSize).toBe(4)
+    expect(layout.labelWidth).toBeCloseTo(20 - 4 - 1.5, 10)
+    const g = resolveCheckboxGeometry({
+      variant: 'label', width: 20, height: 8, boxEdgeMm: edge, checkedPadding: 0.6, checkedLineWidth: 0.6,
+    })
+    expect(g.ok).toBe(true)
+    if (!g.ok) return
+    expect(g.boxWidthMm).toBe(4)
+    expect(g.boxHeightMm).toBe(4)
+    expect(g.sizeMm).toBeCloseTo(4 - 1.2, 10)
   })
 })
 

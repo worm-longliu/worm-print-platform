@@ -96,6 +96,12 @@ export const PROPERTY_REGISTRY: PropertyGroupDef[] = [
       { key: 'cb-checkbox-radius', keywords: ['圆角', '方框圆角', 'checkboxradius'] },
       { key: 'cb-label-position', keywords: ['标签位置', '标签在左', '标签在右', 'labelposition'] },
       { key: 'cb-label-gap', keywords: ['标签间距', '间距', 'labelgap'] },
+      { key: 'cb-box-size', keywords: ['方框尺寸', '框大小', '跟随字号', '容器高度', 'checkboxsizemode'] },
+      { key: 'cb-box-size-mm', keywords: ['显式边长', '边长', '方框边长', 'checkboxsize'] },
+      { key: 'cb-font-family', keywords: ['字体', '标签字体', 'fontfamily'] },
+      { key: 'cb-font-size', keywords: ['字号', '字体大小', '标签字号', 'fontsize'] },
+      { key: 'cb-font-weight', keywords: ['字体粗细', '粗体', '字重', 'fontweight'] },
+      { key: 'cb-label-color', keywords: ['标签颜色', '文字颜色', 'color'] },
     ],
   },
   {

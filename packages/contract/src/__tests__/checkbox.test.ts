@@ -51,4 +51,12 @@ describe('复选框契约', () => {
     const bad = validateTemplateJson(withCheckbox('checkboxLabel', { checkedPadding: '0.6mm' }))
     expect(bad.ok).toBe(false)
   })
+
+  it('方框尺寸键：checkboxSize 走 mm，checkboxSizeMode 走枚举', () => {
+    expect(validateTemplateJson(withCheckbox('checkboxLabel', {
+      checkboxSizeMode: 'fontSize', checkboxSize: 4,
+    })).ok).toBe(true)
+    expect(validateTemplateJson(withCheckbox('checkboxLabel', { checkboxSizeMode: 'legacy' })).ok).toBe(false)
+    expect(validateTemplateJson(withCheckbox('checkboxLabel', { checkboxSize: '4mm' })).ok).toBe(false)
+  })
 })
