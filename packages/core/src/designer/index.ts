@@ -22,6 +22,9 @@ export * from './element-capabilities.js'
 
 // ─── 文字溢出显示形式的判定（与渲染端共用同一份，避免设计态/出纸两套规则） ───
 export * from '../render/text-fit.js'
+
+// ─── 复选框几何/勾选图形/标签排版的纯逻辑（画布不得再写一份坐标） ───
+export * from '../render/checkbox.js'
 // 流式列表的排布纯逻辑：三端出纸与两套设计器外壳共用同一份列数/跨列/估算口径
 export * from '../render/flow-list.js'
 

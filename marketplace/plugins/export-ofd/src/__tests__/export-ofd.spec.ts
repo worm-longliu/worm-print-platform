@@ -212,6 +212,26 @@ describe('plugin-export-ofd', () => {
     expect(pageXml).toContain('<ofd:PathObject')
   })
 
+  it('复选框的方框与勾都进入 OFD：borderStyle:none 时只剩勾', async () => {
+    const checkbox = (options: Record<string, unknown>) => makeBlankTemplate({
+      elements: [{
+        id: 'cb-1',
+        type: 'checkbox',
+        options: { left: 10, top: 10, width: 5, height: 5, checked: true, checkedStyle: 'check', borderWidth: 0.75, borderColor: '#333', ...options },
+        printElementType: { type: 'checkbox' },
+      }],
+    })
+    const exportXml = async (options: Record<string, unknown>): Promise<string> => {
+      const res = await exportToOfd({ pages: [{ html: '' }], template: checkbox(options), printData: {} })
+      const files = await unzipOfd(res.blob)
+      return strFromU8(files['Doc_0/Pages/Page_0/Content.xml']!)
+    }
+    const withBox = await exportXml({})
+    expect((withBox.match(/<ofd:PathObject/g) ?? []).length).toBeGreaterThanOrEqual(2)
+    const withoutBox = await exportXml({ borderStyle: 'none' })
+    expect((withoutBox.match(/<ofd:PathObject/g) ?? []).length).toBe(1)
+  })
+
   it('严格字体声明校验：未声明字体抛出 OfdFontValidationError(FONT_UNDECLARED) 且不产出 OFD', async () => {
     const tpl = makeSampleTemplate(false)
     await expect(

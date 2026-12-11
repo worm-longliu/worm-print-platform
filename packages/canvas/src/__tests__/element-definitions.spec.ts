@@ -37,13 +37,13 @@ afterEach(() => {
 })
 
 describe('统一元素定义注册表：内置基线', () => {
-  it('13 类内置定义，11 类可进素材台，顺序与旧静态表一致', () => {
-    expect(BUILTIN_ELEMENT_DEFINITIONS).toHaveLength(13)
+  it('15 类内置定义，13 类可进素材台，顺序与旧静态表一致', () => {
+    expect(BUILTIN_ELEMENT_DEFINITIONS).toHaveLength(15)
     expect(getMaterialElementDefinitions().map(d => d.type)).toEqual([
       'text', 'barcode', 'qrcode', 'image', 'table', 'longText', 'flowList',
-      'hline', 'vline', 'rect', 'oval',
+      'hline', 'vline', 'rect', 'oval', 'checkbox', 'checkboxLabel',
     ])
-    expect(getElementDefinitions()).toHaveLength(13)
+    expect(getElementDefinitions()).toHaveLength(15)
   })
 
   it('属性台分组 / 双击字段 / 图层图标逐项对齐旧硬编码', () => {
@@ -56,6 +56,8 @@ describe('统一元素定义注册表：内置基线', () => {
     expect(getElementDblEditableField('text')).toBe('formatter')
     expect(getElementDblEditableField('flowList')).toBe('formatter')
     expect(getElementDblEditableField('image')).toBe('src')
+    expect(getElementDblEditableField('checkbox')).toBeUndefined()
+    expect(getElementDblEditableField('checkboxLabel')).toBe('formatter')
     expect(getElementDblEditableField('table')).toBeUndefined()
     expect(getElementLayerIcon('html')).toBe('Code')
     expect(getElementLayerIcon('flowList')).toBe('List')
@@ -63,7 +65,7 @@ describe('统一元素定义注册表：内置基线', () => {
   })
 
   it('内置渲染器已注入：text / image / line / shape 均走注册表分派', () => {
-    for (const type of ['text', 'longText', 'hline', 'vline', 'rect', 'oval', 'image', 'qrcode', 'barcode', 'html', 'pageNumber', 'table', 'flowList']) {
+    for (const type of ['text', 'longText', 'hline', 'vline', 'rect', 'oval', 'checkbox', 'checkboxLabel', 'image', 'qrcode', 'barcode', 'html', 'pageNumber', 'table', 'flowList']) {
       expect(getElementDefinition(type)?.renderContent, type).toBeTypeOf('function')
     }
   })

@@ -13,6 +13,7 @@ import {
   ELEMENT_BORDER_APPLY_HINT_KEY,
   resolveFlowColumns, resolveFlowGapX, resolveFlowLayoutMode, resolveFlowMaxSpan, resolveFlowPadding, resolveFlowRowHeight, suggestFlowColumns,
   resolveCellGroupMode, matchKeywords,
+  isCheckedValue, resolveCheckboxGeometry,
 } from '@worm-print-platform/core/designer'
 import { computeMaxColumns } from '@worm-print-platform/core'
 import type { BorderPreset, ElementBorderFieldKey, ElementBorderSide, ElementOptions, RuntimeElement } from '@worm-print-platform/core/designer'
@@ -231,6 +232,44 @@ function elementPane(ctx: ShellCtx, el: RuntimeElement) {
       type === 'flowList' ? h('p', { class: 'pd-empty', text: tr(ctx, 'propertyPanel.k232') }) : '',
     ].filter(Boolean)),
   ]))
+
+  if (type === 'checkbox' || type === 'checkboxLabel') {
+    const isLabel = type === 'checkboxLabel'
+    const geometry = resolveCheckboxGeometry({
+      variant: isLabel ? 'label' : 'box',
+      width: o.width ?? 0,
+      height: o.height ?? 0,
+      checkedPadding: typeof o.checkedPadding === 'number' ? o.checkedPadding : 0.6,
+      checkedLineWidth: typeof o.checkedLineWidth === 'number' ? o.checkedLineWidth : 0.6,
+    })
+    rows.push(group(ctx, 'checkbox', tr(ctx, 'propertyPanel.k331'), 'SquareCheck', [
+      h('form', { class: 'pd-form', onSubmit: (ev: Event) => ev.preventDefault() }, [
+        gateItem(ctx, 'cb-checked-style', selectField(ctx, tr(ctx, 'propertyPanel.k332'), String(o.checkedStyle ?? 'check'), [
+          { value: 'check', label: tr(ctx, 'propertyPanel.k333') },
+          { value: 'cross', label: tr(ctx, 'propertyPanel.k334') },
+          { value: 'fill', label: tr(ctx, 'propertyPanel.k335') },
+        ], v => patch({ checkedStyle: v as 'check' | 'cross' | 'fill' }), undefined, reset('checkedStyle', 'cb-checked-style'))),
+        gateItem(ctx, 'cb-checked-color', field(tr(ctx, 'propertyPanel.k336'), colorTrigger(o.checkedColor, v => patch({ checkedColor: v }), '#333333'), undefined, reset('checkedColor', 'cb-checked-color'))),
+        gateItem(ctx, 'cb-checked-line-width', numField(ctx, tr(ctx, 'propertyPanel.k337'), o.checkedLineWidth, v => patch({ checkedLineWidth: v }), { min: 0, max: 20, step: 0.1 }, reset('checkedLineWidth', 'cb-checked-line-width'))),
+        gateItem(ctx, 'cb-checked-padding', numField(ctx, tr(ctx, 'propertyPanel.k338'), o.checkedPadding, v => patch({ checkedPadding: v }), { min: 0, max: 20, step: 0.1 }, reset('checkedPadding', 'cb-checked-padding'))),
+        gateItem(ctx, 'cb-checkbox-radius', numField(ctx, tr(ctx, 'propertyPanel.k339'), o.checkboxRadius, v => patch({ checkboxRadius: v }), { min: 0, max: 20, step: 0.5 }, reset('checkboxRadius', 'cb-checkbox-radius'))),
+        // 布尔开关写字面值；表达式走下一行文本输入，二者都落同一个 checked 键
+        gateItem(ctx, 'cb-checked', switchField(ctx, tr(ctx, 'propertyPanel.k340'), isCheckedValue(o.checked), v => patch({ checked: v }))),
+        gateItem(ctx, 'cb-checked-expression', field(tr(ctx, 'propertyPanel.k341'), h('input', {
+          class: 'pd-input',
+          value: typeof o.checked === 'string' ? o.checked : '',
+          placeholder: '{isVaccinated}',
+          onChange: (ev: Event) => patch({ checked: (ev.target as HTMLInputElement).value || undefined }),
+        }))),
+        isLabel ? gateItem(ctx, 'cb-label-position', field(tr(ctx, 'propertyPanel.k342'), radioGroup('cb-label-pos', [
+          { value: 'left', label: tr(ctx, 'propertyPanel.k343') },
+          { value: 'right', label: tr(ctx, 'propertyPanel.k344') },
+        ], o.labelPosition || 'left', v => patch({ labelPosition: v as 'left' | 'right' })), undefined, reset('labelPosition', 'cb-label-position'))) : '',
+        isLabel ? gateItem(ctx, 'cb-label-gap', numField(ctx, tr(ctx, 'propertyPanel.k345'), o.labelGap, v => patch({ labelGap: v }), { min: 0, max: 50, step: 0.5 }, reset('labelGap', 'cb-label-gap'))) : '',
+        geometry.ok ? '' : h('p', { class: 'pd-hint', text: tr(ctx, 'propertyPanel.k346') }),
+      ].flat().filter(Boolean)),
+    ]))
+  }
 
   if (isCode) {
     const isBarcode = type === 'barcode'

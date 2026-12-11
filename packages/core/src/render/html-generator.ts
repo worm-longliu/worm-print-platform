@@ -60,6 +60,13 @@ import { resolveElementRotation } from './rotation.js'
 import { assetSpecKey } from '../print/assets.js'
 import { getElementPlugin } from '../designer/element-plugin-registry.js'
 import { resolveAssetUrl } from './asset-url.js'
+import {
+  isCheckedValue,
+  resolveCheckboxBoxStyle,
+  resolveCheckboxGeometry,
+  resolveCheckboxLabelLayout,
+  resolveCheckboxSvgSpec,
+} from './checkbox.js'
 
 /** 渲染上下文：贯穿两遍渲染的可选依赖 */
 export interface RenderCtx {
@@ -481,6 +488,46 @@ function fitAttrs(fit: string, key: string, baseFontSizePt: number, opts: Record
   return ` data-fit="shrink" data-fit-key="${esc(key)}" data-fit-base="${baseFontSizePt}" data-fit-min="${min}"`
 }
 
+/** 复选框数值落纸：最多 3 位小数，避免浮点噪声进入内联样式/属性 */
+function checkboxNumber(value: number): string {
+  return String(Number(value.toFixed(3)))
+}
+
+function checkboxMm(value: number): string {
+  return `${checkboxNumber(value)}mm`
+}
+
+/**
+ * 勾选图形的 SVG 子集：只用 path/rect，stroke/stroke-width 写成标签属性，
+ * OFD 的 SVG 解析器才认（见 export-ofd svg-vector）。S <= 0 或未勾选时返回空串。
+ */
+function checkboxSvgMarkup(
+  variant: 'box' | 'label',
+  opts: Record<string, any>,
+  width: number,
+  height: number,
+): string {
+  const geometry = resolveCheckboxGeometry({
+    variant,
+    width,
+    height,
+    checkedPadding: typeof opts.checkedPadding === 'number' ? opts.checkedPadding : 0.6,
+    checkedLineWidth: typeof opts.checkedLineWidth === 'number' ? opts.checkedLineWidth : 0.6,
+  })
+  if (!geometry.ok || !isCheckedValue(opts.checked)) return ''
+  const spec = resolveCheckboxSvgSpec({
+    checkedStyle: opts.checkedStyle,
+    checkedColor: opts.checkedColor,
+    strokeWidth: geometry.strokeWidth,
+  })
+  const size = checkboxMm(geometry.sizeMm)
+  const open = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="${size}" height="${size}" style="display:block;flex:none;">`
+  if (spec.kind === 'rect') {
+    return `${open}<rect x="0" y="0" width="100" height="100" fill="${spec.fill}"></rect></svg>`
+  }
+  return `${open}<path d="${spec.d}" fill="none" stroke="${spec.stroke}" stroke-width="${checkboxNumber(spec.strokeWidth)}" stroke-linecap="round"></path></svg>`
+}
+
 function renderElement(el: TemplateElement, isMeasure: boolean, containerStyle?: string, overrideTop?: number, ctx?: RenderCtx): string {
   const opts = el.options ?? {}
   const left = opts.left ?? 0
@@ -553,6 +600,50 @@ function renderElement(el: TemplateElement, isMeasure: boolean, containerStyle?:
       return `<div class="print-element" style="${style};border:${opts.borderWidth || 1}pt ${opts.borderStyle || 'solid'} ${opts.borderColor || '#333'};"${measureAttr}></div>`
     case 'oval':
       return `<div class="print-element" style="${style};border:${opts.borderWidth || 1}pt ${opts.borderStyle || 'solid'} ${opts.borderColor || '#333'};border-radius:50%;"${measureAttr}></div>`
+    case 'checkbox': {
+      // 元素盒就是方框：边框/圆角/背景都由本分支追加，不走 elementPositionStyle 与 textStyle
+      const box = resolveCheckboxBoxStyle({ ...opts, borderWidth: opts.borderWidth ?? 0.75 })
+      let checkboxStyle = `${style}box-sizing:border-box;display:flex;align-items:center;justify-content:center;`
+      if (box.border) checkboxStyle += `border:${box.border};`
+      checkboxStyle += `border-radius:${box.borderRadius};`
+      if (box.backgroundColor) checkboxStyle += `background-color:${box.backgroundColor};`
+      return `<div class="print-element" style="${checkboxStyle}"${measureAttr}>${checkboxSvgMarkup('box', opts, width, height)}</div>`
+    }
+    case 'checkboxLabel': {
+      // 外层只铺背景；方框是内层 height×height 的 div，标签占剩余宽度
+      const label = String(opts.formatter ?? opts.testData ?? '')
+      const layout = resolveCheckboxLabelLayout({
+        width,
+        height: height ?? 0,
+        label,
+        labelGap: opts.labelGap,
+        labelPosition: opts.labelPosition,
+      })
+      const box = resolveCheckboxBoxStyle({ ...opts, borderWidth: opts.borderWidth ?? 0.75 })
+      const boxStyle = [
+        `width:${checkboxMm(layout.boxSize)}`,
+        `height:${checkboxMm(layout.boxSize)}`,
+        'flex:none',
+        'box-sizing:border-box',
+        'display:flex',
+        'align-items:center',
+        'justify-content:center',
+        box.border ? `border:${box.border}` : '',
+        `border-radius:${box.borderRadius}`,
+      ].filter(Boolean).join(';') + ';'
+      const gap = layout.gap
+      const labelStyle = [
+        textStyle({ ...opts, backgroundColor: undefined }, undefined, ctx?.fonts),
+        elementFitStyle('clip', opts),
+        'flex:1;min-width:0;',
+        layout.order[0] === 'box' ? `margin-left:${checkboxMm(gap)};` : `margin-right:${checkboxMm(gap)};`,
+      ].join('')
+      const boxHtml = `<div style="${boxStyle}">${checkboxSvgMarkup('label', opts, width, height ?? 0)}</div>`
+      const labelHtml = `<div style="${labelStyle}">${esc(label)}</div>`
+      const children = layout.order[0] === 'box' ? boxHtml + labelHtml : labelHtml + boxHtml
+      const outerStyle = `${style}box-sizing:border-box;display:flex;align-items:center;${opts.backgroundColor ? `background-color:${opts.backgroundColor};` : ''}`
+      return `<div class="print-element" style="${outerStyle}"${measureAttr}>${children}</div>`
+    }
     case 'longText':
       return `<div class="print-element" style="${style}${textStyle(opts, '1.5', ctx?.fonts)}${indentStyle(opts)}${whiteSpaceStyle(opts)}${elementFitStyle(fit, opts)}"${measureAttr}${fitAttr}>${esc(opts.formatter ?? opts.testData ?? '')}</div>`
     case 'flowList': {

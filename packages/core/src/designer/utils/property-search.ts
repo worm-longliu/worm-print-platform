@@ -84,6 +84,21 @@ export const PROPERTY_REGISTRY: PropertyGroupDef[] = [
     ],
   },
   {
+    group: 'checkbox',
+    groupLabel: '勾选',
+    items: [
+      { key: 'cb-checked', keywords: ['勾选', '选中', '打勾', 'checked'] },
+      { key: 'cb-checked-expression', keywords: ['勾选表达式', '表达式', '条件', 'checked'] },
+      { key: 'cb-checked-style', keywords: ['勾选样式', '勾', '叉', '实心', 'checkedstyle'] },
+      { key: 'cb-checked-color', keywords: ['勾选颜色', '颜色', 'checkedcolor'] },
+      { key: 'cb-checked-line-width', keywords: ['线宽', '勾选线宽', 'checkedlinewidth'] },
+      { key: 'cb-checked-padding', keywords: ['内边距', '勾选内边距', 'checkedpadding'] },
+      { key: 'cb-checkbox-radius', keywords: ['圆角', '方框圆角', 'checkboxradius'] },
+      { key: 'cb-label-position', keywords: ['标签位置', '标签在左', '标签在右', 'labelposition'] },
+      { key: 'cb-label-gap', keywords: ['标签间距', '间距', 'labelgap'] },
+    ],
+  },
+  {
     group: 'flow-list',
     groupLabel: '流式列表',
     items: [

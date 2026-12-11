@@ -201,6 +201,27 @@ export const BUILTIN_ELEMENT_CAPABILITIES: Readonly<Record<string, ElementCapabi
     defaultOptions: (): Partial<ElementOptions> => ({ width: 28.2, height: 28.2, borderWidth: 1, borderColor: '#333' }),
     title: '椭圆',
   },
+  checkbox: {
+    zoneAllowed: true,
+    // 方框由复选框渲染分支自己画（与 rect/oval 同档），元素级边框不再叠第二圈
+    acceptsElementBorder: false,
+    defaultOptions: (): Partial<ElementOptions> => ({
+      width: 3.5, height: 3.5, borderWidth: 0.75, borderColor: '#333',
+      checkedStyle: 'check', checkedLineWidth: 0.6, checkedPadding: 0.6, checkboxRadius: 0,
+    }),
+    title: '复选框',
+  },
+  checkboxLabel: {
+    zoneAllowed: true,
+    acceptsElementBorder: false,
+    bindings: [{ targetPath: 'options.formatter', label: '标签内容', labelKey: 'constants.label.content', dataSource: 'main' }],
+    defaultOptions: (): Partial<ElementOptions> => ({
+      width: 20, height: 3.5, borderWidth: 0.75, borderColor: '#333',
+      checkedStyle: 'check', checkedLineWidth: 0.6, checkedPadding: 0.6, checkboxRadius: 0,
+      labelPosition: 'left', labelGap: 1.5, formatter: '',
+    }),
+    title: '勾选标签',
+  },
   html: {
     blocked: true,
     defaultOptions: (): Partial<ElementOptions> => ({ width: 28.2, height: 28.2 }),

@@ -6,12 +6,16 @@ import {
   generateHtml,
   getPaperDimensions,
   isBlockingFontIssue,
+  isCheckedValue,
   isContinuousPaper,
   mergeFontDeclarations,
   mergeHostAndTemplateFonts,
   normalizeFontQuery,
   normalizeTemplate,
   paginate,
+  resolveCheckboxGeometry,
+  resolveCheckboxLabelLayout,
+  resolveCheckboxSvgSpec,
   resolveFontDeclaration,
   selectNearestFontFile,
   type ExportInput,
@@ -501,6 +505,68 @@ function buildNodeFallbackPages(
           fillColor: parseCssColor(o.backgroundColor),
           borders, opacity: 1, elementId: el.id,
         })
+        return
+      }
+
+
+      if (type === 'checkbox' || type === 'checkboxLabel') {
+        const isLabel = type === 'checkboxLabel'
+        const label = String(o.formatter ?? o.testData ?? '')
+        const layout = resolveCheckboxLabelLayout({
+          width: wMm, height: hMm, label,
+          labelGap: typeof o.labelGap === 'number' ? o.labelGap : undefined,
+          labelPosition: o.labelPosition === 'right' ? 'right' : 'left',
+        })
+        const boxW = isLabel ? layout.boxSize : wMm
+        const boxH = isLabel ? layout.boxSize : hMm
+        const boxX = isLabel && layout.order[0] === 'label' ? xMm + wMm - boxW : xMm
+        const boxY = yMm + (hMm - boxH) / 2
+        const bw = Number(o.borderWidth ?? 0.75)
+        const bc = parseCssColor(o.borderColor) ?? { r: 51, g: 51, b: 51, a: 1 }
+        const hasBorder = String(o.borderStyle ?? 'solid') !== 'none' && Number.isFinite(bw) && bw > 0
+        const edge: ProbedBorderEdge = { widthPt: bw, style: String(o.borderStyle ?? 'solid'), color: bc }
+        const fillColor = parseCssColor(o.backgroundColor)
+        if (hasBorder || fillColor) {
+          commands.push({
+            kind: 'rect', xMm: boxX, yMm: boxY, widthMm: boxW, heightMm: boxH,
+            fillColor,
+            borders: hasBorder ? { top: edge, right: edge, bottom: edge, left: edge } : undefined,
+            opacity: 1, elementId: el.id,
+          })
+        }
+        const geometry = resolveCheckboxGeometry({
+          variant: isLabel ? 'label' : 'box',
+          width: wMm, height: hMm,
+          checkedPadding: typeof o.checkedPadding === 'number' ? o.checkedPadding : 0.6,
+          checkedLineWidth: typeof o.checkedLineWidth === 'number' ? o.checkedLineWidth : 0.6,
+        })
+        if (geometry.ok && isCheckedValue(o.checked)) {
+          const spec = resolveCheckboxSvgSpec({
+            checkedStyle: o.checkedStyle, checkedColor: o.checkedColor, strokeWidth: geometry.strokeWidth,
+          })
+          const inner = spec.kind === 'rect'
+            ? `<rect x="0" y="0" width="100" height="100" fill="${spec.fill}"></rect>`
+            : `<path d="${spec.d}" fill="none" stroke="${spec.stroke}" stroke-width="${spec.strokeWidth}" stroke-linecap="round"></path>`
+          const svg = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="${geometry.sizeMm}" height="${geometry.sizeMm}">${inner}</svg>`
+          commands.push({
+            kind: 'svg', svgHtml: svg,
+            xMm: boxX + (boxW - geometry.sizeMm) / 2,
+            yMm: boxY + (boxH - geometry.sizeMm) / 2,
+            widthMm: geometry.sizeMm, heightMm: geometry.sizeMm,
+            opacity: 1, elementId: el.id,
+          })
+        }
+        if (isLabel && label.trim()) {
+          commands.push({
+            kind: 'textLine', text: label,
+            xMm: layout.order[0] === 'box' ? boxX + boxW + layout.gap : xMm,
+            yMm, widthMm: layout.labelWidth, heightMm: hMm,
+            fontFamily: String(o.fontFamily ?? ''), fontSizePt: Number(o.fontSize ?? 12),
+            fontWeight: o.fontWeight === 'bold' ? 700 : 400,
+            color: parseCssColor(o.color) ?? { r: 51, g: 51, b: 51, a: 1 },
+            opacity: 1, elementId: el.id,
+          })
+        }
         return
       }
 

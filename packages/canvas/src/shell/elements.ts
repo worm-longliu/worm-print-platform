@@ -17,6 +17,11 @@ import {
   resolveElementWhiteSpace,
   resolveElementNowrap,
   resolveShrinkMinFontSize,
+  resolveCheckboxBoxStyle,
+  resolveCheckboxGeometry,
+  resolveCheckboxLabelLayout,
+  resolveCheckboxSvgSpec,
+  resolveDesignChecked,
 } from '@worm-print-platform/core/designer'
 import type { RuntimeElement } from '@worm-print-platform/core/designer'
 import { resolveCanvasFontFamily, safeEval } from '@worm-print-platform/core'
@@ -153,6 +158,100 @@ function shapeStyle(el: RuntimeElement): Record<string, string> {
   }
 }
 
+/** 复选框方框样式（画布与出纸共用 core 判据）：边框/圆角/背景，none 与 0 宽不画边 */
+function checkboxBoxStyle(el: RuntimeElement, withBackground: boolean): Record<string, string> {
+  const o = el.options
+  const box = resolveCheckboxBoxStyle({ ...o, borderWidth: o.borderWidth ?? 0.75 })
+  return {
+    boxSizing: 'border-box',
+    borderRadius: box.borderRadius,
+    ...(box.border ? { border: box.border } : {}),
+    ...(withBackground ? { backgroundColor: box.backgroundColor || 'transparent' } : {}),
+  }
+}
+
+/** OFD 安全的勾选 SVG：path/rect + 标签属性描边，坐标全部来自 core */
+function checkboxSvg(el: RuntimeElement, variant: 'box' | 'label') {
+  const o = el.options
+  const geometry = resolveCheckboxGeometry({
+    variant,
+    width: o.width ?? 0,
+    height: o.height ?? 0,
+    checkedPadding: typeof o.checkedPadding === 'number' ? o.checkedPadding : 0.6,
+    checkedLineWidth: typeof o.checkedLineWidth === 'number' ? o.checkedLineWidth : 0.6,
+  })
+  if (!geometry.ok || !resolveDesignChecked(o.checked)) return undefined
+  const spec = resolveCheckboxSvgSpec({
+    checkedStyle: o.checkedStyle,
+    checkedColor: o.checkedColor,
+    strokeWidth: geometry.strokeWidth,
+  })
+  const size = `${geometry.sizeMm}mm`
+  return h('svg', {
+    viewBox: '0 0 100 100', preserveAspectRatio: 'none', width: size, height: size,
+    style: { display: 'block', flex: 'none' },
+  }, spec.kind === 'rect'
+    ? [h('rect', { x: 0, y: 0, width: 100, height: 100, fill: spec.fill })]
+    : [h('path', {
+      d: spec.d, fill: 'none', stroke: spec.stroke,
+      'stroke-width': spec.strokeWidth, 'stroke-linecap': 'round',
+    })])
+}
+
+function checkboxContent(el: RuntimeElement) {
+  const svg = checkboxSvg(el, 'box')
+  return h('div', {
+    class: 'print-checkbox',
+    style: {
+      width: '100%', height: '100%',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      ...checkboxBoxStyle(el, true),
+    },
+  }, svg ? [svg] : [])
+}
+
+function checkboxLabelContent(el: RuntimeElement, host?: ContentHost) {
+  const o = el.options
+  const label = String(o.formatter ?? o.testData ?? '')
+  const layout = resolveCheckboxLabelLayout({
+    width: o.width ?? 0,
+    height: o.height ?? 0,
+    label,
+    labelGap: o.labelGap,
+    labelPosition: o.labelPosition,
+  })
+  const svg = checkboxSvg(el, 'label')
+  const box = h('div', {
+    class: 'print-checkbox-box',
+    style: {
+      width: `${layout.boxSize}mm`, height: `${layout.boxSize}mm`, flex: 'none',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      ...checkboxBoxStyle(el, false),
+    },
+  }, svg ? [svg] : [])
+  const { style: textStyle } = textLikeStyle(el, host?.fonts)
+  const labelNode = h('div', {
+    class: 'print-checkbox-label-text',
+    style: {
+      ...textStyle,
+      width: 'auto', height: 'auto', flex: '1 1 0', minWidth: '0',
+      backgroundColor: 'transparent',
+      ...(layout.order[0] === 'box'
+        ? { marginLeft: `${layout.gap}mm` }
+        : { marginRight: `${layout.gap}mm` }),
+    },
+    text: label,
+  })
+  return h('div', {
+    class: 'print-checkbox-label',
+    style: {
+      width: '100%', height: '100%', boxSizing: 'border-box',
+      display: 'flex', alignItems: 'center',
+      backgroundColor: o.backgroundColor || 'transparent',
+    },
+  }, layout.order[0] === 'box' ? [box, labelNode] : [labelNode, box])
+}
+
 export function imageStyle(el: RuntimeElement): Record<string, string> {
   const o = el.options
   return {
@@ -209,6 +308,8 @@ const BUILTIN_CONTENT_RENDERERS: Readonly<Record<string, ElementContentRenderer>
   vline: (el) => h('div', { class: 'print-line', style: lineStyle(el) }),
   rect: (el) => h('div', { class: 'print-shape', style: shapeStyle(el) }),
   oval: (el) => h('div', { class: 'print-shape', style: shapeStyle(el) }),
+  checkbox: (el) => checkboxContent(el),
+  checkboxLabel: (el, _designMode, host) => checkboxLabelContent(el, host),
   image: (el, _designMode, host) => {
     const o = el.options
     const raw = String(o.src ?? '')

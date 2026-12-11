@@ -184,6 +184,11 @@ function bindElement(
       cloned.options.formatter = evaluateTemplate(raw, data, example)
     }
   }
+  // 复选框 checked：字符串按当前行数据求值（真值判定在渲染分支统一走 isCheckedValue）。
+  // 缺字段求值失败回落空串，即按假处理，不把 `{expr}` 原文泄漏到纸面。
+  if (typeof cloned.options.checked === 'string' && cloned.options.checked !== '') {
+    cloned.options.checked = evaluateTemplate(cloned.options.checked, data, '')
+  }
   // 图片元素 src：{字段} 表达式求值（动态传参），相对路径拼接服务端 base URL
   const isImage = cloned.type === 'image' || cloned.printElementType?.type === 'image'
   if (isImage && typeof cloned.options.src === 'string') {

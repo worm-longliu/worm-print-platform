@@ -7,6 +7,7 @@ import type { OptionMeta } from '../units.js'
 /** 主体内置元素类型：与 core `BuiltinElementType` 逐字对齐（文件末尾有双向漂移闸门） */
 export const elementTypeSchema = z.enum([
   'text', 'image', 'longText', 'table', 'flowList', 'hline', 'vline', 'rect', 'oval',
+  'checkbox', 'checkboxLabel',
   'barcode', 'qrcode', 'html', 'pageNumber',
 ])
 
@@ -78,6 +79,8 @@ const bordersSchema = z.object({
  * 存量兼容优先：内部字段一律 optional，只校验「出现了就必须是合法形状」。
  */
 const STRUCTURED_OVERRIDES: Record<string, z.ZodTypeAny> = {
+  // checked 同时接受布尔字面值与表达式字符串；OPTION_META 只有 text 一档，单档放不下
+  checked: z.union([z.boolean(), z.string()]),
   dynamic: z.object(Object.fromEntries(
     DYNAMIC_OPTION_KEYS.map(key => [key, z.string().optional()]),
   )).strict(),

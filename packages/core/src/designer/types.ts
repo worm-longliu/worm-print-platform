@@ -128,6 +128,7 @@ export interface PluginElementTypeMap {}
 export type BuiltinElementType =
   | 'text' | 'image' | 'longText' | 'table' | 'flowList'
   | 'hline' | 'vline' | 'rect' | 'oval'
+  | 'checkbox' | 'checkboxLabel'
   | 'barcode' | 'qrcode' | 'html'
   | 'pageNumber'
 
@@ -312,7 +313,7 @@ export const DYNAMIC_OPTION_KEYS = [
   'keepLineBreaks', 'repeatOnEveryPage', 'fixed', 'zIndex',
   'borderWidth', 'borderStyle', 'borderColor', 'borders',
   'contentPaddingLeft', 'contentPaddingTop', 'contentPaddingRight', 'contentPaddingBottom',
-  'textDecoration', 'src', 'formatter', 'rotate',
+  'textDecoration', 'src', 'formatter', 'checked', 'rotate',
   'textType', 'barcodeType', 'barWidth', 'barQuietZone', 'barHeight', 'barAutoWidth',
   'showBarcodeText', 'printerDpi', 'qrCodeLevel', 'qrQuietZone',
   'fit', 'objectPosition', 'fitScale', 'maxWidth', 'maxHeight', 'hideTitle',
@@ -464,6 +465,23 @@ export interface ElementOptions {
   /** @deprecated 兼容存量表格模型；列表数据源优先使用 dataSource */
   fields?: ElementFieldBinding[]
   formatter?: string
+  // ─── 复选框（checkbox / checkboxLabel）特有 ───
+  /** 是否勾选：布尔字面值或表达式；缺省 false。表达式在绑定阶段按当前行数据求值 */
+  checked?: boolean | string
+  /** 勾选图形：勾 / 叉 / 实心，缺省 check */
+  checkedStyle?: 'check' | 'cross' | 'fill'
+  /** 勾选图形颜色，缺省 #333333 */
+  checkedColor?: string
+  /** 勾选线宽（pt），缺省 0.6 */
+  checkedLineWidth?: number
+  /** 勾选图形到方框内沿的留白（mm），缺省 0.6 */
+  checkedPadding?: number
+  /** 方框圆角（mm），缺省 0 */
+  checkboxRadius?: number
+  /** 仅 checkboxLabel：标签相对方框的位置，缺省 left（方框在前） */
+  labelPosition?: 'left' | 'right'
+  /** 仅 checkboxLabel：方框与标签间距（mm），缺省 1.5；标签为空时按 0 处理 */
+  labelGap?: number
   styler?: string
   rowStyler?: string
   /** 属性动态规则：键为允许的渲染属性，值为不带花括号的纯表达式 */

@@ -35,10 +35,11 @@ export const OPTION_META: Record<OptionKey, Meta> = {
   ...mm('marginTop', 'marginRight', 'marginBottom', 'marginLeft'),
   ...mm('barHeight', 'maxWidth', 'maxHeight', 'flowRowHeight', 'flowGapX'),
   ...mm('flowPaddingTop', 'flowPaddingRight', 'flowPaddingBottom', 'flowPaddingLeft'),
+  ...mm('checkedPadding', 'checkboxRadius', 'labelGap'),
   ...mm('tableDefaultPadding'),
   ...mm('contentPaddingLeft', 'contentPaddingTop', 'contentPaddingRight', 'contentPaddingBottom'),
   // 字号行距（pt）
-  ...pt('fontSize', 'lineHeight', 'letterSpacing', 'shrinkMinFontSize', 'borderWidth'),
+  ...pt('fontSize', 'lineHeight', 'letterSpacing', 'shrinkMinFontSize', 'borderWidth', 'checkedLineWidth'),
   ...pt('tableDefaultFontSize'),
   // 无量纲整数
   ...count('barWidth', 'barQuietZone', 'qrQuietZone', 'flowColumns', 'flowMaxSpan'),
@@ -47,11 +48,13 @@ export const OPTION_META: Record<OptionKey, Meta> = {
     'showBarcodeText'),
   ...text('exampleValue', 'testData', 'fontFamily', 'fontWeight', 'borderStyle', 'textDecoration', 'textType',
     'barcodeType', 'barAutoWidth', 'src', 'objectPosition', 'axis', 'groupId', 'dataSource',
-    'formatter', 'styler', 'rowStyler', 'tableDefaultFontFamily', 'tableDefaultColor'),
-  ...color('color', 'backgroundColor', 'borderColor'),
+    'formatter', 'checked', 'styler', 'rowStyler', 'tableDefaultFontFamily', 'tableDefaultColor'),
+  ...color('color', 'backgroundColor', 'borderColor', 'checkedColor'),
   ...obj('borders', 'pagination', 'tablePagination', 'tableRows', 'tableColWidths', 'tableDefaultBorders', 'dynamic'),
   // 扩展元素专属属性键不登记在主体：插件描述符的 optionMeta 是唯一来源（validate 的注册态并入）
   flowLayoutMode: { kind: 'enum', enum: ['fixed', 'dynamic'] },
+  checkedStyle: { kind: 'enum', enum: ['check', 'cross', 'fill'] },
+  labelPosition: { kind: 'enum', enum: ['left', 'right'] },
   textAlign: { kind: 'enum', enum: ['left', 'center', 'right', 'justify'] },
   verticalAlign: { kind: 'enum', enum: ['top', 'middle', 'bottom'] },
   textFit: { kind: 'enum', enum: ['clip', 'shrink', 'autoHeight'] },

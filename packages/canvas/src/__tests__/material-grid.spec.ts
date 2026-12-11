@@ -49,15 +49,16 @@ describe('print-designer 素材台两列栅格（对照 Vue 3 轨）', () => {
     expect(panes[2]!.classList.contains('material-grid')).toBe(false)
   })
 
-  it('内置素材里只有「流式列表」文本较长，独占整行', async () => {
+  it('内置素材里「流式列表」与「勾选标签」文本较长，独占整行', async () => {
     const { root } = await mountDesigner()
     const cards = Array.from(root.querySelectorAll<HTMLElement>('.material-card'))
-    expect(cards).toHaveLength(11)
+    expect(cards).toHaveLength(13)
     const wide = cards
       .filter(card => card.classList.contains('material-card--wide'))
       .map(card => card.querySelector('.material-label')?.textContent)
-    expect(wide).toEqual(['流式列表'])
+    expect(wide).toEqual(['流式列表', '勾选标签'])
     expect(root.querySelector('[data-test="material-flowList"]')!.classList.contains('material-card--wide')).toBe(true)
+    expect(root.querySelector('[data-test="material-checkboxLabel"]')!.classList.contains('material-card--wide')).toBe(true)
   })
 
   it('素材顺序为表格后紧跟长文，且不再提供 HTML 素材入口', async () => {

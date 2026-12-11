@@ -83,6 +83,25 @@ export {
 } from './render/rotation.js'
 export type { RotatedAabb } from './render/rotation.js'
 export {
+  CHECKBOX_PATHS,
+  CHECKBOX_TRUTHY_VALUES,
+  isCheckedValue,
+  resolveCheckboxGeometry,
+  resolveCheckboxSvgSpec,
+  resolveCheckboxBorder,
+  resolveCheckboxBoxStyle,
+  resolveCheckboxLabelLayout,
+  resolveDesignChecked,
+} from './render/checkbox.js'
+export type {
+  CheckboxCheckedStyle,
+  CheckboxLabelPosition,
+  CheckboxGeometry,
+  CheckboxSvgSpec,
+  CheckboxBoxStyle,
+  CheckboxLabelLayout,
+} from './render/checkbox.js'
+export {
   DEFAULT_SHRINK_MIN_FONT_SIZE_PT,
   MIN_SHRINK_FONT_SIZE_PT,
   resolveElementTextFit,
