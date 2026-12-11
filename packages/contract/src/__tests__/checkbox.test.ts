@@ -24,20 +24,20 @@ function withCheckbox(type: string, options: Record<string, unknown>) {
 describe('复选框契约', () => {
   it('checked 接受布尔与表达式字符串', () => {
     for (const checked of [true, false, '{isVaccinated}', 'Y']) {
-      const r = validateTemplateJson(withCheckbox('checkbox', { checked }))
+      const r = validateTemplateJson(withCheckbox('checkboxLabel', { checked }))
       expect(r.ok, String(checked)).toBe(true)
     }
   })
 
   it('checked 拒绝对象', () => {
-    const r = validateTemplateJson(withCheckbox('checkbox', { checked: {} }))
+    const r = validateTemplateJson(withCheckbox('checkboxLabel', { checked: {} }))
     expect(r.ok).toBe(false)
     expect(r.issues.some(i => i.path === 'elements[0].options.checked' && i.level === 'error')).toBe(true)
   })
 
   it('枚举键只接受声明值', () => {
-    expect(validateTemplateJson(withCheckbox('checkbox', { checkedStyle: 'check' })).ok).toBe(true)
-    const badStyle = validateTemplateJson(withCheckbox('checkbox', { checkedStyle: 'star' }))
+    expect(validateTemplateJson(withCheckbox('checkboxLabel', { checkedStyle: 'check' })).ok).toBe(true)
+    const badStyle = validateTemplateJson(withCheckbox('checkboxLabel', { checkedStyle: 'star' }))
     expect(badStyle.ok).toBe(false)
     const badPosition = validateTemplateJson(withCheckbox('checkboxLabel', { labelPosition: 'top' }))
     expect(badPosition.ok).toBe(false)
@@ -48,7 +48,7 @@ describe('复选框契约', () => {
       checkedPadding: 0.6, checkboxRadius: 0, labelGap: 1.5, checkedLineWidth: 0.6,
     }))
     expect(ok.ok).toBe(true)
-    const bad = validateTemplateJson(withCheckbox('checkbox', { checkedPadding: '0.6mm' }))
+    const bad = validateTemplateJson(withCheckbox('checkboxLabel', { checkedPadding: '0.6mm' }))
     expect(bad.ok).toBe(false)
   })
 })

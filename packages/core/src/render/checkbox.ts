@@ -1,4 +1,4 @@
-// 复选框（checkbox / checkboxLabel）的纯逻辑单点：判真、几何、OFD 安全 SVG 与标签排版。
+// 复选框（checkboxLabel，单类型兼容纯方框与带标签）的纯逻辑单点：判真、几何、OFD 安全 SVG 与标签排版。
 // 出纸（html-generator）与画布（canvas shell）共用本文件，禁止任何一端再写一份坐标或线宽公式。
 
 import { pointsToMm } from '../unit-system.js'
@@ -174,7 +174,7 @@ export interface CheckboxLabelLayout {
 
 /** 标签排版：方框恒为 height×height，标签占剩余宽度；空标签不占间距。 */
 export function resolveCheckboxLabelLayout(input: CheckboxLabelLayoutInput): CheckboxLabelLayout {
-  const gap = input.label.length === 0 ? 0 : (input.labelGap ?? 1.5)
+  const gap = input.label.trim().length === 0 ? 0 : (input.labelGap ?? 1.5)
   return {
     boxSize: input.height,
     gap,

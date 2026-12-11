@@ -17,7 +17,6 @@
 
 | 编号 | 任务 | 依据 | 下一步 |
 | --- | --- | --- | --- |
-| 1 | P1 收尾：把已落地的 `checkbox` / `checkboxLabel` 双类型收敛为单类型 `checkboxLabel`（owner 已裁决），保留空标签纯方框模式，并重跑浏览器回归 | `docs/superpowers/plans/2026-12-11-p1-checkbox-pdca-prompt.md` | worker 已接 follow-up（dispatch `ctx_a37a973c28dd`）；回报后复核并推送 |
 | 2 | P2 表格记录网格：`tableRecordGrid{leadingCells,cellsPerRecord}` + `tablePagination.rowsPerPage`，扁平数组分组、页组不可拆、空槽补足 | 定稿 §5、§10.2 | 契约跨字段校验先行，再改 binder 与分页；`tableDesignBottom` 要按展开后的物理行算 |
 | 3 | P3 单元格容器：`TableCell.children` + `ElementPath` 寻址 + 原格内容迁移 + MCP 逐元素只读边界 | 定稿 §7、§10.2 | 依赖 P1 的类型已落地；补 `children` 契约 schema，避免 `.catchall` 静默通过 |
 | 4 | 采样登记表的**最终模板**本身：字段位置、字号、格线按 PDF 对齐 | 定稿 §1、§13.3；`docs/print-template-requirements/sample-registration-form.pdf` | 设计定稿明确"不是最终模板"，A/B/C 可用后另起模板打磨任务 |
@@ -34,8 +33,6 @@
 | 编号 | 待决问题 | 建议 |
 | --- | --- | --- |
 | 7 | 容器编辑态下，表格列宽/行高手柄是否仍可用 | 建议禁用（最小实现，避免"改一处动全场"） |
-| 8 | `checkboxLabel` 在不同 `labelPosition` 下的文本对齐默认值 | 建议 `left` 对齐标签起点、`right` 对齐方框 |
-| 9 | `checked` 真值字符集的边界（当前 `true/1/'是'/'Y'`） | 建议维持现状并写进文档，扩字符集走单独需求 |
 
 ### 已挂起（不占本期排期）
 

@@ -80,7 +80,7 @@ const ELEMENT_LABEL_KEYS: Record<string, string> = {
   image: 'elementDefinitions.k556', table: 'elementDefinitions.k557', longText: 'elementDefinitions.k558',
   flowList: 'elementDefinitions.k559', hline: 'elementDefinitions.k560', vline: 'elementDefinitions.k561',
   rect: 'elementDefinitions.k562', oval: 'elementDefinitions.k563', pageNumber: 'elementDefinitions.k564',
-  checkbox: 'elementDefinitions.k568', checkboxLabel: 'elementDefinitions.k569',
+  checkboxLabel: 'elementDefinitions.k568',
   // 图表插件十类（键在 echarts 插件语言包；旧的数字后缀键已废弃，统一用语义键）
   barChart: 'echarts.series.typeNames.bar', barHChart: 'echarts.series.typeNames.barH',
   lineChart: 'echarts.series.typeNames.line', areaChart: 'echarts.series.typeNames.area',

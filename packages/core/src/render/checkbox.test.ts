@@ -11,13 +11,6 @@ import {
 } from './checkbox.js'
 
 describe('复选框：出厂默认值快照', () => {
-  it('checkbox 默认值', () => {
-    expect(createDefaultOptions('checkbox')).toMatchObject({
-      width: 3.5, height: 3.5, borderWidth: 0.75, borderColor: '#333',
-      checkedStyle: 'check', checkedLineWidth: 0.6, checkedPadding: 0.6, checkboxRadius: 0,
-    })
-  })
-
   it('checkboxLabel 默认值', () => {
     expect(createDefaultOptions('checkboxLabel')).toMatchObject({
       width: 20, height: 3.5, borderWidth: 0.75, borderColor: '#333',
@@ -124,10 +117,12 @@ describe('复选框：边框判据与 parseBorder 同语义', () => {
 })
 
 describe('复选框：checkboxLabel 排版', () => {
-  it('标签为空时间距归零', () => {
-    const layout = resolveCheckboxLabelLayout({ width: 20, height: 3.5, label: '', labelGap: 1.5 })
-    expect(layout.gap).toBe(0)
-    expect(layout.labelWidth).toBeCloseTo(20 - 3.5, 10)
+  it('标签为空（含纯空白）时间距归零', () => {
+    for (const label of ['', '   ']) {
+      const layout = resolveCheckboxLabelLayout({ width: 20, height: 3.5, label, labelGap: 1.5 })
+      expect(layout.gap).toBe(0)
+      expect(layout.labelWidth).toBeCloseTo(20 - 3.5, 10)
+    }
   })
 
   it('标签非空时用 labelGap，宽度扣掉方框与间距', () => {

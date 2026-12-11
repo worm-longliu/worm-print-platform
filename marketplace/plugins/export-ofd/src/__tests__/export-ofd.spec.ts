@@ -212,13 +212,13 @@ describe('plugin-export-ofd', () => {
     expect(pageXml).toContain('<ofd:PathObject')
   })
 
-  it('复选框的方框与勾都进入 OFD：borderStyle:none 时只剩勾', async () => {
+  it('checkboxLabel 纯方框模式：方框与勾都进入 OFD，borderStyle:none 时只剩勾', async () => {
     const checkbox = (options: Record<string, unknown>) => makeBlankTemplate({
       elements: [{
         id: 'cb-1',
-        type: 'checkbox',
+        type: 'checkboxLabel',
         options: { left: 10, top: 10, width: 5, height: 5, checked: true, checkedStyle: 'check', borderWidth: 0.75, borderColor: '#333', ...options },
-        printElementType: { type: 'checkbox' },
+        printElementType: { type: 'checkboxLabel' },
       }],
     })
     const exportXml = async (options: Record<string, unknown>): Promise<string> => {
@@ -230,6 +230,26 @@ describe('plugin-export-ofd', () => {
     expect((withBox.match(/<ofd:PathObject/g) ?? []).length).toBeGreaterThanOrEqual(2)
     const withoutBox = await exportXml({ borderStyle: 'none' })
     expect((withoutBox.match(/<ofd:PathObject/g) ?? []).length).toBe(1)
+  })
+
+  it('checkboxLabel 复合模式：方框、勾与标签文本都进入 OFD', async () => {
+    const tpl = makeBlankTemplate({
+      fonts: [TEST_FONT_DECL],
+      elements: [{
+        id: 'cb-2',
+        type: 'checkboxLabel',
+        options: { left: 10, top: 10, width: 20, height: 5, checked: true, checkedStyle: 'cross', formatter: '签名', fontFamily: 'SimSun', borderWidth: 0.75, borderColor: '#333' },
+        printElementType: { type: 'checkboxLabel' },
+      }],
+    })
+    const res = await exportToOfd(
+      { pages: [{ html: '' }], template: tpl, printData: {} },
+      { fonts: { SimSun: { bytes: FAKE_TTF_BYTES, format: 'ttf' } } },
+    )
+    const files = await unzipOfd(res.blob)
+    const pageXml = strFromU8(files['Doc_0/Pages/Page_0/Content.xml']!)
+    expect((pageXml.match(/<ofd:PathObject/g) ?? []).length).toBeGreaterThanOrEqual(2)
+    expect(pageXml).toContain('签名')
   })
 
   it('严格字体声明校验：未声明字体抛出 OfdFontValidationError(FONT_UNDECLARED) 且不产出 OFD', async () => {

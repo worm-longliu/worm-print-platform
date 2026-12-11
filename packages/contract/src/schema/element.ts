@@ -7,7 +7,7 @@ import type { OptionMeta } from '../units.js'
 /** 主体内置元素类型：与 core `BuiltinElementType` 逐字对齐（文件末尾有双向漂移闸门） */
 export const elementTypeSchema = z.enum([
   'text', 'image', 'longText', 'table', 'flowList', 'hline', 'vline', 'rect', 'oval',
-  'checkbox', 'checkboxLabel',
+  'checkboxLabel',
   'barcode', 'qrcode', 'html', 'pageNumber',
 ])
 

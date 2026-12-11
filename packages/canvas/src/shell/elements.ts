@@ -198,21 +198,21 @@ function checkboxSvg(el: RuntimeElement, variant: 'box' | 'label') {
     })])
 }
 
-function checkboxContent(el: RuntimeElement) {
-  const svg = checkboxSvg(el, 'box')
-  return h('div', {
-    class: 'print-checkbox',
-    style: {
-      width: '100%', height: '100%',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      ...checkboxBoxStyle(el, true),
-    },
-  }, svg ? [svg] : [])
-}
-
 function checkboxLabelContent(el: RuntimeElement, host?: ContentHost) {
   const o = el.options
   const label = String(o.formatter ?? o.testData ?? '')
+  // 纯方框模式：标签为空（含纯空白）时元素盒就是方框，边框/圆角/背景/勾全部落外层
+  if (label.trim() === '') {
+    const svg = checkboxSvg(el, 'box')
+    return h('div', {
+      class: 'print-checkbox',
+      style: {
+        width: '100%', height: '100%',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        ...checkboxBoxStyle(el, true),
+      },
+    }, svg ? [svg] : [])
+  }
   const layout = resolveCheckboxLabelLayout({
     width: o.width ?? 0,
     height: o.height ?? 0,
@@ -308,7 +308,6 @@ const BUILTIN_CONTENT_RENDERERS: Readonly<Record<string, ElementContentRenderer>
   vline: (el) => h('div', { class: 'print-line', style: lineStyle(el) }),
   rect: (el) => h('div', { class: 'print-shape', style: shapeStyle(el) }),
   oval: (el) => h('div', { class: 'print-shape', style: shapeStyle(el) }),
-  checkbox: (el) => checkboxContent(el),
   checkboxLabel: (el, _designMode, host) => checkboxLabelContent(el, host),
   image: (el, _designMode, host) => {
     const o = el.options

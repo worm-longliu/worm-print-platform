@@ -600,18 +600,19 @@ function renderElement(el: TemplateElement, isMeasure: boolean, containerStyle?:
       return `<div class="print-element" style="${style};border:${opts.borderWidth || 1}pt ${opts.borderStyle || 'solid'} ${opts.borderColor || '#333'};"${measureAttr}></div>`
     case 'oval':
       return `<div class="print-element" style="${style};border:${opts.borderWidth || 1}pt ${opts.borderStyle || 'solid'} ${opts.borderColor || '#333'};border-radius:50%;"${measureAttr}></div>`
-    case 'checkbox': {
-      // 元素盒就是方框：边框/圆角/背景都由本分支追加，不走 elementPositionStyle 与 textStyle
-      const box = resolveCheckboxBoxStyle({ ...opts, borderWidth: opts.borderWidth ?? 0.75 })
-      let checkboxStyle = `${style}box-sizing:border-box;display:flex;align-items:center;justify-content:center;`
-      if (box.border) checkboxStyle += `border:${box.border};`
-      checkboxStyle += `border-radius:${box.borderRadius};`
-      if (box.backgroundColor) checkboxStyle += `background-color:${box.backgroundColor};`
-      return `<div class="print-element" style="${checkboxStyle}"${measureAttr}>${checkboxSvgMarkup('box', opts, width, height)}</div>`
-    }
     case 'checkboxLabel': {
-      // 外层只铺背景；方框是内层 height×height 的 div，标签占剩余宽度
       const label = String(opts.formatter ?? opts.testData ?? '')
+      const box = resolveCheckboxBoxStyle({ ...opts, borderWidth: opts.borderWidth ?? 0.75 })
+      // 纯方框模式：标签为空（含纯空白）时元素盒就是方框，边框/圆角/背景/勾全部落外层，
+      // 与旧 checkbox 分支逐项一致；不做类型别名，单类型内部切换。
+      if (label.trim() === '') {
+        let pureStyle = `${style}box-sizing:border-box;display:flex;align-items:center;justify-content:center;`
+        if (box.border) pureStyle += `border:${box.border};`
+        pureStyle += `border-radius:${box.borderRadius};`
+        if (box.backgroundColor) pureStyle += `background-color:${box.backgroundColor};`
+        return `<div class="print-element" style="${pureStyle}"${measureAttr}>${checkboxSvgMarkup('box', opts, width, height ?? 0)}</div>`
+      }
+      // 复合模式：外层只铺背景；方框是内层 height×height 的 div，标签占剩余宽度
       const layout = resolveCheckboxLabelLayout({
         width,
         height: height ?? 0,
@@ -619,7 +620,6 @@ function renderElement(el: TemplateElement, isMeasure: boolean, containerStyle?:
         labelGap: opts.labelGap,
         labelPosition: opts.labelPosition,
       })
-      const box = resolveCheckboxBoxStyle({ ...opts, borderWidth: opts.borderWidth ?? 0.75 })
       const boxStyle = [
         `width:${checkboxMm(layout.boxSize)}`,
         `height:${checkboxMm(layout.boxSize)}`,
@@ -638,8 +638,8 @@ function renderElement(el: TemplateElement, isMeasure: boolean, containerStyle?:
         'flex:1;min-width:0;',
         layout.order[0] === 'box' ? `margin-left:${checkboxMm(gap)};` : `margin-right:${checkboxMm(gap)};`,
       ].join('')
-      const boxHtml = `<div style="${boxStyle}">${checkboxSvgMarkup('label', opts, width, height ?? 0)}</div>`
-      const labelHtml = `<div style="${labelStyle}">${esc(label)}</div>`
+      const boxHtml = `<div class="print-checkbox-box" style="${boxStyle}">${checkboxSvgMarkup('label', opts, width, height ?? 0)}</div>`
+      const labelHtml = `<div class="print-checkbox-label-text" style="${labelStyle}">${esc(label)}</div>`
       const children = layout.order[0] === 'box' ? boxHtml + labelHtml : labelHtml + boxHtml
       const outerStyle = `${style}box-sizing:border-box;display:flex;align-items:center;${opts.backgroundColor ? `background-color:${opts.backgroundColor};` : ''}`
       return `<div class="print-element" style="${outerStyle}"${measureAttr}>${children}</div>`

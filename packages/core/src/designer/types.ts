@@ -128,7 +128,7 @@ export interface PluginElementTypeMap {}
 export type BuiltinElementType =
   | 'text' | 'image' | 'longText' | 'table' | 'flowList'
   | 'hline' | 'vline' | 'rect' | 'oval'
-  | 'checkbox' | 'checkboxLabel'
+  | 'checkboxLabel'
   | 'barcode' | 'qrcode' | 'html'
   | 'pageNumber'
 
@@ -465,7 +465,7 @@ export interface ElementOptions {
   /** @deprecated 兼容存量表格模型；列表数据源优先使用 dataSource */
   fields?: ElementFieldBinding[]
   formatter?: string
-  // ─── 复选框（checkbox / checkboxLabel）特有 ───
+  // ─── 复选框（checkboxLabel，单类型兼容纯方框与带标签两种模式）特有 ───
   /** 是否勾选：布尔字面值或表达式；缺省 false。表达式在绑定阶段按当前行数据求值 */
   checked?: boolean | string
   /** 勾选图形：勾 / 叉 / 实心，缺省 check */

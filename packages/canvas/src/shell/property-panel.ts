@@ -233,16 +233,16 @@ function elementPane(ctx: ShellCtx, el: RuntimeElement) {
     ].filter(Boolean)),
   ]))
 
-  if (type === 'checkbox' || type === 'checkboxLabel') {
-    const isLabel = type === 'checkboxLabel'
+  if (type === 'checkboxLabel') {
+    const labelText = String(o.formatter ?? o.testData ?? '')
     const geometry = resolveCheckboxGeometry({
-      variant: isLabel ? 'label' : 'box',
+      variant: labelText.trim() === '' ? 'box' : 'label',
       width: o.width ?? 0,
       height: o.height ?? 0,
       checkedPadding: typeof o.checkedPadding === 'number' ? o.checkedPadding : 0.6,
       checkedLineWidth: typeof o.checkedLineWidth === 'number' ? o.checkedLineWidth : 0.6,
     })
-    rows.push(group(ctx, 'checkbox', tr(ctx, 'propertyPanel.k331'), 'SquareCheck', [
+    rows.push(group(ctx, 'checkbox', tr(ctx, 'propertyPanel.k331'), 'SquareCheckBig', [
       h('form', { class: 'pd-form', onSubmit: (ev: Event) => ev.preventDefault() }, [
         gateItem(ctx, 'cb-checked-style', selectField(ctx, tr(ctx, 'propertyPanel.k332'), String(o.checkedStyle ?? 'check'), [
           { value: 'check', label: tr(ctx, 'propertyPanel.k333') },
@@ -261,11 +261,11 @@ function elementPane(ctx: ShellCtx, el: RuntimeElement) {
           placeholder: '{isVaccinated}',
           onChange: (ev: Event) => patch({ checked: (ev.target as HTMLInputElement).value || undefined }),
         }))),
-        isLabel ? gateItem(ctx, 'cb-label-position', field(tr(ctx, 'propertyPanel.k342'), radioGroup('cb-label-pos', [
+        gateItem(ctx, 'cb-label-position', field(tr(ctx, 'propertyPanel.k342'), radioGroup('cb-label-pos', [
           { value: 'left', label: tr(ctx, 'propertyPanel.k343') },
           { value: 'right', label: tr(ctx, 'propertyPanel.k344') },
-        ], o.labelPosition || 'left', v => patch({ labelPosition: v as 'left' | 'right' })), undefined, reset('labelPosition', 'cb-label-position'))) : '',
-        isLabel ? gateItem(ctx, 'cb-label-gap', numField(ctx, tr(ctx, 'propertyPanel.k345'), o.labelGap, v => patch({ labelGap: v }), { min: 0, max: 50, step: 0.5 }, reset('labelGap', 'cb-label-gap'))) : '',
+        ], o.labelPosition || 'left', v => patch({ labelPosition: v as 'left' | 'right' })), undefined, reset('labelPosition', 'cb-label-position'))),
+        gateItem(ctx, 'cb-label-gap', numField(ctx, tr(ctx, 'propertyPanel.k345'), o.labelGap, v => patch({ labelGap: v }), { min: 0, max: 50, step: 0.5 }, reset('labelGap', 'cb-label-gap'))),
         geometry.ok ? '' : h('p', { class: 'pd-hint', text: tr(ctx, 'propertyPanel.k346') }),
       ].flat().filter(Boolean)),
     ]))

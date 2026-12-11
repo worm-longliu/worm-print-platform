@@ -509,17 +509,17 @@ function buildNodeFallbackPages(
       }
 
 
-      if (type === 'checkbox' || type === 'checkboxLabel') {
-        const isLabel = type === 'checkboxLabel'
+      if (type === 'checkboxLabel') {
         const label = String(o.formatter ?? o.testData ?? '')
-        const layout = resolveCheckboxLabelLayout({
+        const isEmpty = label.trim() === ''
+        const layout = isEmpty ? undefined : resolveCheckboxLabelLayout({
           width: wMm, height: hMm, label,
           labelGap: typeof o.labelGap === 'number' ? o.labelGap : undefined,
           labelPosition: o.labelPosition === 'right' ? 'right' : 'left',
         })
-        const boxW = isLabel ? layout.boxSize : wMm
-        const boxH = isLabel ? layout.boxSize : hMm
-        const boxX = isLabel && layout.order[0] === 'label' ? xMm + wMm - boxW : xMm
+        const boxW = layout ? layout.boxSize : wMm
+        const boxH = layout ? layout.boxSize : hMm
+        const boxX = layout && layout.order[0] === 'label' ? xMm + wMm - boxW : xMm
         const boxY = yMm + (hMm - boxH) / 2
         const bw = Number(o.borderWidth ?? 0.75)
         const bc = parseCssColor(o.borderColor) ?? { r: 51, g: 51, b: 51, a: 1 }
@@ -535,7 +535,7 @@ function buildNodeFallbackPages(
           })
         }
         const geometry = resolveCheckboxGeometry({
-          variant: isLabel ? 'label' : 'box',
+          variant: layout ? 'label' : 'box',
           width: wMm, height: hMm,
           checkedPadding: typeof o.checkedPadding === 'number' ? o.checkedPadding : 0.6,
           checkedLineWidth: typeof o.checkedLineWidth === 'number' ? o.checkedLineWidth : 0.6,
@@ -556,7 +556,7 @@ function buildNodeFallbackPages(
             opacity: 1, elementId: el.id,
           })
         }
-        if (isLabel && label.trim()) {
+        if (layout) {
           commands.push({
             kind: 'textLine', text: label,
             xMm: layout.order[0] === 'box' ? boxX + boxW + layout.gap : xMm,
