@@ -24,6 +24,7 @@ import {
   resolveCheckboxLabelLayout,
   resolveCheckboxSvgSpec,
   resolveDesignChecked,
+  CHECKBOX_LABEL_DEFAULT_VERTICAL_ALIGN,
 } from '@worm-print-platform/core/designer'
 import type { RuntimeElement } from '@worm-print-platform/core/designer'
 import { resolveCanvasFontFamily, safeEval } from '@worm-print-platform/core'
@@ -160,15 +161,15 @@ function shapeStyle(el: RuntimeElement): Record<string, string> {
   }
 }
 
-/** 复选框方框样式（画布与出纸共用 core 判据）：边框/圆角/背景，none 与 0 宽不画边 */
+/** 复选框方框样式（画布与出纸共用 core 判据）：boxBorder* 边框/圆角/boxBackgroundColor，none 与 0 宽不画边 */
 function checkboxBoxStyle(el: RuntimeElement, withBackground: boolean): Record<string, string> {
   const o = el.options
-  const box = resolveCheckboxBoxStyle({ ...o, borderWidth: o.borderWidth ?? 0.75 })
+  const box = resolveCheckboxBoxStyle(o)
   return {
     boxSizing: 'border-box',
     borderRadius: box.borderRadius,
     ...(box.border ? { border: box.border } : {}),
-    ...(withBackground ? { backgroundColor: box.backgroundColor || 'transparent' } : {}),
+    ...(withBackground && box.backgroundColor ? { backgroundColor: box.backgroundColor } : {}),
   }
 }
 
@@ -207,19 +208,20 @@ function checkboxLabelContent(el: RuntimeElement, host?: ContentHost) {
   const label = String(o.formatter ?? o.testData ?? '')
   const widthMm = o.width ?? 0
   const heightMm = o.height ?? 0
-  // 纯方框模式：标签为空（含纯空白）时元素盒就是方框，边框/圆角/背景/勾全部落外层；
-  // 仅当尺寸策略算出的边长与元素盒不符时，才下沉一层把边框/圆角改画在正方形上（背景仍留在外层）
+  // 纯方框模式：标签为空（含纯空白）时元素盒就是方框；
+  // 显式尺寸或有元素边框时下沉一层，外层承载元素边框/背景，方框边框/圆角/背景画在正方形上
   if (label.trim() === '') {
     const edgeMm = resolveCheckboxBoxSizeFromOptions('box', o).edgeMm
-    const innerBox = isCheckboxSizeOverridden(o)
+    const sink = isCheckboxSizeOverridden(o) || resolveElementBorder(el.printElementType.type, o) !== null
     const svg = checkboxSvg(el, 'box')
     const shell = { display: 'flex', alignItems: 'center', justifyContent: 'center' }
-    if (!innerBox) {
+    if (!sink) {
       return h('div', {
         class: 'print-checkbox',
         style: {
           width: '100%', height: '100%', ...shell,
-          ...checkboxBoxStyle(el, true),
+          ...checkboxBoxStyle(el, false),
+          backgroundColor: o.boxBackgroundColor || o.backgroundColor || 'transparent',
         },
       }, svg ? [svg] : [])
     }
@@ -227,7 +229,7 @@ function checkboxLabelContent(el: RuntimeElement, host?: ContentHost) {
       class: 'print-checkbox',
       style: { width: '100%', height: '100%', ...shell, backgroundColor: o.backgroundColor || 'transparent' },
     }, [h('div', {
-      style: { width: `${edgeMm}mm`, height: `${edgeMm}mm`, ...shell, ...checkboxBoxStyle(el, false) },
+      style: { width: `${edgeMm}mm`, height: `${edgeMm}mm`, ...shell, ...checkboxBoxStyle(el, true) },
     }, svg ? [svg] : [])])
   }
   const layout = resolveCheckboxLabelLayout({
@@ -244,20 +246,25 @@ function checkboxLabelContent(el: RuntimeElement, host?: ContentHost) {
     style: {
       width: `${layout.boxSize}mm`, height: `${layout.boxSize}mm`, flex: 'none',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      ...checkboxBoxStyle(el, false),
+      ...checkboxBoxStyle(el, true),
     },
   }, svg ? [svg] : [])
-  const { style: textStyle } = textLikeStyle(el, host?.fonts)
+  // 标签与文本同口径：垂直对齐缺省「中」保持存量居中外观；撑满盒高让 shrink 探针能判溢出
+  const { style: textStyle } = textLikeStyle(
+    { ...el, options: { ...o, verticalAlign: o.verticalAlign ?? CHECKBOX_LABEL_DEFAULT_VERTICAL_ALIGN } },
+    host?.fonts,
+  )
   const labelNode = h('div', {
     class: 'print-checkbox-label-text',
     style: {
       ...textStyle,
-      width: 'auto', height: 'auto', flex: '1 1 0', minWidth: '0',
+      width: 'auto', flex: '1 1 0', minWidth: '0',
       backgroundColor: 'transparent',
       ...(layout.order[0] === 'box'
         ? { marginLeft: `${layout.gap}mm` }
         : { marginRight: `${layout.gap}mm` }),
     },
+    dataset: fitDataset(el),
     text: label,
   })
   return h('div', {

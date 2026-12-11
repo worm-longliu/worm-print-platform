@@ -613,5 +613,6 @@ export const shellEn: Record<string, string> = {
   'propertyPanel.k349': "Follow font size",
   'propertyPanel.k350': "Explicit edge (mm)",
   'propertyPanel.k351': "An explicit edge overrides the size mode; it never exceeds the container height and is centered vertically",
-  'propertyPanel.k352': "Label color",
+  'propertyPanel.k353': "Box background",
+  'propertyPanel.k354': "Border here draws the checkbox box only; the border in Border & Background applies to the whole element, same as text",
 };

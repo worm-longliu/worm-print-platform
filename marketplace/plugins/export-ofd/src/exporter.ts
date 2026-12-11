@@ -526,15 +526,23 @@ function buildNodeFallbackPages(
         const boxH = layout ? layout.boxSize : (isCheckboxSizeOverridden(o) ? boxEdgeMm : hMm)
         const boxX = layout && layout.order[0] === 'label' ? xMm + wMm - boxW : xMm
         const boxY = yMm + (hMm - boxH) / 2
-        const bw = Number(o.borderWidth ?? 0.75)
-        const bc = parseCssColor(o.borderColor) ?? { r: 51, g: 51, b: 51, a: 1 }
-        const hasBorder = String(o.borderStyle ?? 'solid') !== 'none' && Number.isFinite(bw) && bw > 0
-        const edge: ProbedBorderEdge = { widthPt: bw, style: String(o.borderStyle ?? 'solid'), color: bc }
-        const fillColor = parseCssColor(o.backgroundColor)
-        if (hasBorder || fillColor) {
+        const bw = Number(o.boxBorderWidth ?? 0.75)
+        const bc = parseCssColor(o.boxBorderColor) ?? { r: 51, g: 51, b: 51, a: 1 }
+        const hasBorder = String(o.boxBorderStyle ?? 'solid') !== 'none' && Number.isFinite(bw) && bw > 0
+        const edge: ProbedBorderEdge = { widthPt: bw, style: String(o.boxBorderStyle ?? 'solid'), color: bc }
+        // 元素背景铺整个元素盒（与 HTML 出纸同口径）；方框背景只画在正方形上
+        const elementFill = parseCssColor(o.backgroundColor)
+        if (elementFill) {
+          commands.push({
+            kind: 'rect', xMm, yMm, widthMm: wMm, heightMm: hMm,
+            fillColor: elementFill, opacity: 1, elementId: el.id,
+          })
+        }
+        const boxFill = parseCssColor(o.boxBackgroundColor)
+        if (hasBorder || boxFill) {
           commands.push({
             kind: 'rect', xMm: boxX, yMm: boxY, widthMm: boxW, heightMm: boxH,
-            fillColor,
+            fillColor: boxFill,
             borders: hasBorder ? { top: edge, right: edge, bottom: edge, left: edge } : undefined,
             opacity: 1, elementId: el.id,
           })

@@ -489,6 +489,14 @@ export interface ElementOptions {
   checkboxSizeMode?: 'height' | 'fontSize'
   /** 仅 checkboxLabel：方框显式边长（mm），优先级高于 checkboxSizeMode */
   checkboxSize?: number
+  /** 仅 checkboxLabel：方框边框宽（pt），缺省 0.75；元素边框走 borderWidth，二者互不混用 */
+  boxBorderWidth?: number
+  /** 仅 checkboxLabel：方框边框线型，缺省 solid；none 表示不画方框边框 */
+  boxBorderStyle?: string
+  /** 仅 checkboxLabel：方框边框颜色，缺省 #333 */
+  boxBorderColor?: string
+  /** 仅 checkboxLabel：方框背景色；元素背景走 backgroundColor */
+  boxBackgroundColor?: string
   styler?: string
   rowStyler?: string
   /** 属性动态规则：键为允许的渲染属性，值为不带花括号的纯表达式 */

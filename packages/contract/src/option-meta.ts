@@ -39,7 +39,7 @@ export const OPTION_META: Record<OptionKey, Meta> = {
   ...mm('tableDefaultPadding'),
   ...mm('contentPaddingLeft', 'contentPaddingTop', 'contentPaddingRight', 'contentPaddingBottom'),
   // 字号行距（pt）
-  ...pt('fontSize', 'lineHeight', 'letterSpacing', 'shrinkMinFontSize', 'borderWidth', 'checkedLineWidth'),
+  ...pt('fontSize', 'lineHeight', 'letterSpacing', 'shrinkMinFontSize', 'borderWidth', 'checkedLineWidth', 'boxBorderWidth'),
   ...pt('tableDefaultFontSize'),
   // 无量纲整数
   ...count('barWidth', 'barQuietZone', 'qrQuietZone', 'flowColumns', 'flowMaxSpan'),
@@ -48,8 +48,8 @@ export const OPTION_META: Record<OptionKey, Meta> = {
     'showBarcodeText'),
   ...text('exampleValue', 'testData', 'fontFamily', 'fontWeight', 'borderStyle', 'textDecoration', 'textType',
     'barcodeType', 'barAutoWidth', 'src', 'objectPosition', 'axis', 'groupId', 'dataSource',
-    'formatter', 'checked', 'styler', 'rowStyler', 'tableDefaultFontFamily', 'tableDefaultColor'),
-  ...color('color', 'backgroundColor', 'borderColor', 'checkedColor'),
+    'formatter', 'checked', 'styler', 'rowStyler', 'tableDefaultFontFamily', 'tableDefaultColor', 'boxBorderStyle'),
+  ...color('color', 'backgroundColor', 'borderColor', 'checkedColor', 'boxBorderColor', 'boxBackgroundColor'),
   ...obj('borders', 'pagination', 'tablePagination', 'tableRows', 'tableColWidths', 'tableDefaultBorders', 'dynamic'),
   // 扩展元素专属属性键不登记在主体：插件描述符的 optionMeta 是唯一来源（validate 的注册态并入）
   flowLayoutMode: { kind: 'enum', enum: ['fixed', 'dynamic'] },

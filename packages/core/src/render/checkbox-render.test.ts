@@ -51,7 +51,7 @@ describe('复选框出纸：纯方框模式（标签为空）', () => {
   it('空标签时方框铺满元素盒：边框、圆角、背景与勾都在最外层', () => {
     const out = html({
       checked: true, formatter: '', width: 6, height: 3.5,
-      borderWidth: 0.75, borderColor: '#333', checkboxRadius: 1, backgroundColor: '#ff0000',
+      boxBorderWidth: 0.75, boxBorderColor: '#333', checkboxRadius: 1, backgroundColor: '#ff0000',
       checkedPadding: 0.6, checkedLineWidth: 0.6,
     })
     const outer = openingTag(out, 'print-element')
@@ -87,8 +87,8 @@ describe('复选框出纸：纯方框模式（标签为空）', () => {
     expect(fill).not.toContain('<path')
   })
 
-  it('borderStyle none 不输出 border，但背景色仍由本分支输出', () => {
-    const out = html({ checked: true, formatter: '', borderStyle: 'none', borderWidth: 0.75, backgroundColor: '#00ff00' })
+  it('boxBorderStyle none 不输出 border，但背景色仍由本分支输出', () => {
+    const out = html({ checked: true, formatter: '', boxBorderStyle: 'none', boxBorderWidth: 0.75, backgroundColor: '#00ff00' })
     expect(out).not.toMatch(/[;"]border:/)
     expect(out).toContain('background-color:#00ff00')
     expect(out).toContain('<path')
@@ -105,7 +105,7 @@ describe('复选框出纸：复合模式（标签非空）', () => {
   it('标签非空时边框只在内层方框，外层只铺背景', () => {
     const out = html({
       checked: true, formatter: '签名', width: 20, height: 3.5,
-      backgroundColor: '#eeeeee', borderColor: '#123456',
+      backgroundColor: '#eeeeee', boxBorderColor: '#123456',
     })
     expect(openingTag(out, 'print-element')).not.toContain('border:')
     expect(openingTag(out, 'print-element')).toContain('background-color:#eeeeee')
@@ -162,7 +162,7 @@ describe('复选框出纸：方框尺寸策略', () => {
   it('纯方框模式填了显式边长才下沉一层正方形，边框跟着方框走', () => {
     const out = html({
       checked: true, formatter: '', width: 12, height: 6,
-      checkboxSize: 4, borderWidth: 0.75, borderColor: '#333', backgroundColor: '#ff0000',
+      checkboxSize: 4, boxBorderWidth: 0.75, boxBorderColor: '#333', backgroundColor: '#ff0000',
     })
     const outer = openingTag(out, 'print-element')
     expect(outer).toContain('background-color:#ff0000')
@@ -171,7 +171,7 @@ describe('复选框出纸：方框尺寸策略', () => {
   })
 
   it('纯方框模式未改尺寸时仍是元素盒铺满，不新增包装层', () => {
-    const out = html({ checked: true, formatter: '', width: 12, height: 6, borderWidth: 0.75 })
+    const out = html({ checked: true, formatter: '', width: 12, height: 6, boxBorderWidth: 0.75 })
     expect(openingTag(out, 'print-element')).toContain('border:0.75pt solid #333')
     expect(out.match(/<div style=/g)).toBeNull()
   })
@@ -185,5 +185,96 @@ describe('复选框出纸：方框尺寸策略', () => {
     expect(out).toContain('font-weight:bold')
     expect(out).toContain('color:#00aa00')
     expect(openingTag(out, 'print-checkbox-box')).toContain('width:4.939mm;height:4.939mm')
+  })
+})
+
+describe('复选框出纸：存量边框迁移后外观不变', () => {
+  it('bindData 把旧 borderWidth/borderStyle/borderColor 迁到 boxBorder*，纯方框出纸逐字同旧口径', () => {
+    const tpl = checkboxTemplate({
+      checked: true, formatter: '', width: 6, height: 3.5,
+      borderWidth: 1, borderStyle: 'dashed', borderColor: '#ff0000', checkboxRadius: 1,
+    })
+    const bound = bindData(tpl, {})
+    const opts = bound.elements![0]!.options as Record<string, unknown>
+    expect(opts).toMatchObject({ boxBorderWidth: 1, boxBorderStyle: 'dashed', boxBorderColor: '#ff0000' })
+    expect(opts).not.toHaveProperty('borderWidth')
+    const outer = openingTag(generateHtml(bound, layout, {}), 'print-element')
+    expect(outer).toContain('border:1pt dashed #ff0000')
+    expect(outer).toContain('border-radius:1mm')
+  })
+
+  it('迁移幂等：绑定两次结果一致', () => {
+    const tpl = checkboxTemplate({ formatter: '', borderWidth: 0.75, borderColor: '#333' })
+    const once = bindData(tpl, {})
+    const twice = bindData(once, {})
+    expect(twice.elements![0]!.options).toEqual(once.elements![0]!.options)
+  })
+})
+
+describe('复选框出纸：元素边框与文本同口径', () => {
+  it('复合模式 borderWidth 画在外层元素盒，方框仍走默认方框边框', () => {
+    const out = html({ checked: true, formatter: '签名', width: 20, borderWidth: 1, borderColor: '#0000ff' })
+    expect(openingTag(out, 'print-element')).toContain('border:1pt solid #0000ff')
+    expect(openingTag(out, 'print-checkbox-box')).toContain('border:0.75pt solid #333')
+  })
+
+  it('纯方框模式带元素边框时下沉内层正方形，两圈边框各归其位', () => {
+    const out = html({ checked: true, formatter: '', width: 12, height: 6, borderWidth: 1 })
+    const outer = openingTag(out, 'print-element')
+    expect(outer).toContain('border:1pt solid #000')
+    expect(out).toMatch(/<div style="width:6mm;height:6mm[^"]*border:0\.75pt solid #333/)
+  })
+
+  it('分边 borders 落外层，与文本同一判据', () => {
+    const out = html({
+      checked: true, formatter: '签名', width: 20,
+      borders: { bottom: { width: 0.5, style: 'dashed', color: '#f00' } },
+    })
+    expect(openingTag(out, 'print-element')).toContain('border-bottom:0.5pt dashed #f00')
+  })
+
+  it('boxBackgroundColor 画方框背景，backgroundColor 画元素背景，标签不铺背景', () => {
+    const out = html({
+      checked: true, formatter: '签名', width: 20,
+      boxBackgroundColor: '#00ff00', backgroundColor: '#eeeeee',
+    })
+    expect(openingTag(out, 'print-element')).toContain('background-color:#eeeeee')
+    expect(openingTag(out, 'print-checkbox-box')).toContain('background-color:#00ff00')
+    expect(openingTag(out, 'print-checkbox-label-text')).not.toContain('background-color')
+  })
+})
+
+describe('复选框出纸：标签文本属性与文本同口径', () => {
+  it('未写 verticalAlign 时标签缺省垂直居中（存量外观）', () => {
+    const out = html({ checked: true, formatter: '签名', width: 20 })
+    expect(openingTag(out, 'print-checkbox-label-text')).toContain('align-items:center')
+  })
+
+  it('textAlign/verticalAlign 显式配置生效', () => {
+    const out = html({ checked: true, formatter: '签名', width: 20, textAlign: 'right', verticalAlign: 'bottom' })
+    const label = openingTag(out, 'print-checkbox-label-text')
+    expect(label).toContain('text-align:right')
+    expect(label).toContain('align-items:flex-end')
+    expect(label).toContain('justify-content:flex-end')
+  })
+
+  it('wordWrap:false 单行截断，keepLineBreaks 保留换行', () => {
+    const nowrap = html({ checked: true, formatter: '签名', width: 20, wordWrap: false })
+    expect(openingTag(nowrap, 'print-checkbox-label-text')).toContain('white-space:nowrap')
+    const pre = html({ checked: true, formatter: '签名', width: 20, keepLineBreaks: true })
+    expect(openingTag(pre, 'print-checkbox-label-text')).toContain('white-space:pre-wrap')
+  })
+
+  it('textFit shrink 标记落在标签 div 而非外层 flex 容器', () => {
+    const out = html({ checked: true, formatter: '签名', width: 20, textFit: 'shrink', fontSize: 10 })
+    expect(openingTag(out, 'print-checkbox-label-text')).toContain('data-fit="shrink" data-fit-key="cb-1"')
+    expect(openingTag(out, 'print-element')).not.toContain('data-fit=')
+  })
+
+  it('textFit autoHeight 被定高档降为 clip：不放开裁剪、高度仍写死', () => {
+    const out = html({ checked: true, formatter: '签名', width: 20, height: 8, textFit: 'autoHeight' })
+    expect(out).not.toContain('overflow:visible')
+    expect(out).not.toContain('data-fit=')
+    expect(openingTag(out, 'print-element')).toContain('height:8mm')
   })
 })

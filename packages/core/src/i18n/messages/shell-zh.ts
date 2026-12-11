@@ -613,5 +613,6 @@ export const shellZh = {
   'propertyPanel.k349': "跟随字号",
   'propertyPanel.k350': "显式边长 (mm)",
   'propertyPanel.k351': "填写显式边长后优先于尺寸模式；边长不超过容器高度，并在元素盒内垂直居中",
-  'propertyPanel.k352': "标签颜色",
+  'propertyPanel.k353': "方框背景色",
+  'propertyPanel.k354': "此处边框只画勾选方框；「边框与背景」组的边框作用于整个元素，与文本一致",
 };

@@ -204,26 +204,27 @@ export function resolveCheckboxSvgSpec(input: CheckboxSvgInput): CheckboxSvgSpec
 }
 
 export interface CheckboxBorderInput {
-  readonly borderWidth?: number
-  readonly borderStyle?: string
-  readonly borderColor?: string
+  /** pt；缺省 0.75（存量模板未写边框字段时方框仍画默认边） */
+  readonly boxBorderWidth?: number
+  readonly boxBorderStyle?: string
+  readonly boxBorderColor?: string
 }
 
 const VALID_BORDER_STYLES: ReadonlySet<string> = new Set(['solid', 'dashed', 'dotted', 'double'])
 
-/** 与元素级边框 parseBorder 同语义：宽度有效且线型非 none 才画。 */
+/** 方框边框（boxBorder* 专属字段）：宽度有效且线型非 none 才画；元素边框走 resolveElementBorder，互不混用。 */
 export function resolveCheckboxBorder(input: CheckboxBorderInput): string | undefined {
-  const width = input.borderWidth
-  if (typeof width !== 'number' || !Number.isFinite(width) || width <= 0) return undefined
-  if (input.borderStyle === 'none') return undefined
-  const style = typeof input.borderStyle === 'string' && VALID_BORDER_STYLES.has(input.borderStyle)
-    ? input.borderStyle
+  const width = input.boxBorderWidth ?? 0.75
+  if (!Number.isFinite(width) || width <= 0) return undefined
+  if (input.boxBorderStyle === 'none') return undefined
+  const style = typeof input.boxBorderStyle === 'string' && VALID_BORDER_STYLES.has(input.boxBorderStyle)
+    ? input.boxBorderStyle
     : 'solid'
-  return `${width}pt ${style} ${input.borderColor || CHECKBOX_DEFAULT_BORDER_COLOR}`
+  return `${width}pt ${style} ${input.boxBorderColor || CHECKBOX_DEFAULT_BORDER_COLOR}`
 }
 
 export interface CheckboxBoxStyleInput extends CheckboxBorderInput {
-  readonly backgroundColor?: string
+  readonly boxBackgroundColor?: string
   /** mm */
   readonly checkboxRadius?: number
 }
@@ -234,13 +235,47 @@ export interface CheckboxBoxStyle {
   readonly backgroundColor?: string
 }
 
-/** 方框样式：边框、圆角、背景各自独立；borderStyle:'none' 只清边框，不清背景。 */
+/** 方框样式：边框、圆角、背景各自独立；boxBorderStyle:'none' 只清边框，不清背景。 */
 export function resolveCheckboxBoxStyle(input: CheckboxBoxStyleInput): CheckboxBoxStyle {
   return {
     border: resolveCheckboxBorder(input),
     borderRadius: `${input.checkboxRadius ?? 0}mm`,
-    backgroundColor: input.backgroundColor,
+    backgroundColor: input.boxBackgroundColor,
   }
+}
+
+/** 标签垂直对齐缺省：存量模板标签恒垂直居中，未显式配置时两端都按「中」落样式。 */
+export const CHECKBOX_LABEL_DEFAULT_VERTICAL_ALIGN = 'middle'
+
+/** 迁移只读这几个边框键，取结构下界：ElementOptions 与出纸侧的宽松 opts 记录都能直接传入 */
+export interface CheckboxLegacyBorderFields {
+  borderWidth?: number
+  borderStyle?: string
+  borderColor?: string
+  boxBorderWidth?: number
+  boxBorderStyle?: string
+  boxBorderColor?: string
+}
+
+/**
+ * 存量边框语义一次性迁移：旧模板 borderWidth/borderStyle/borderColor 画的是方框边框，
+ * 新口径这组字段归元素边框（同文本）。未写 boxBorderWidth 且带旧边框字段时搬到 boxBorder*，
+ * 并清空元素边框三键，出纸外观不变；已写 boxBorderWidth 的新模板原样返回（幂等）。
+ * 出纸管线（data-binder）与设计器装载（normalizeTemplateUnits）共用本单点。
+ */
+export function migrateCheckboxLegacyOptions<T extends CheckboxLegacyBorderFields>(options: T): T {
+  if (options.boxBorderWidth !== undefined) return options
+  if (options.borderWidth === undefined && options.borderStyle === undefined && options.borderColor === undefined) {
+    return options
+  }
+  const next = { ...options }
+  next.boxBorderWidth = typeof options.borderWidth === 'number' ? options.borderWidth : 0.75
+  if (options.borderStyle !== undefined) next.boxBorderStyle = options.borderStyle
+  if (options.borderColor !== undefined) next.boxBorderColor = options.borderColor
+  delete next.borderWidth
+  delete next.borderStyle
+  delete next.borderColor
+  return next
 }
 
 export interface CheckboxLabelLayoutInput {

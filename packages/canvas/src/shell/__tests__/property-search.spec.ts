@@ -51,11 +51,18 @@ describe('property-search 纯逻辑（core searchProperties 的门控口径）',
   it('关键字命中集合与 core 注册表同源', () => {
     const res = propertySearch('字体')
     expect(res.searching).toBe(true)
-    // 复选框组自带字体项（cb-font-*），故「字体」同时点亮 appearance 与 checkbox 两组
-    expect(res.groups).toEqual(['appearance', 'checkbox'])
+    // 复选框字体项已并入外观组（与文本同口径），「字体」只点亮 appearance
+    expect(res.groups).toEqual(['appearance'])
     expect([...res.keys].sort()).toEqual([
       'ap-font-family', 'ap-font-size', 'ap-font-weight',
-      'cb-font-family', 'cb-font-size', 'cb-font-weight',
+    ])
+  })
+
+  it('「方框边框」点亮复选框组的方框专属边框项', () => {
+    const res = propertySearch('方框边框')
+    expect(res.groups).toEqual(['checkbox'])
+    expect([...res.keys].sort()).toEqual([
+      'cb-box-border-color', 'cb-box-border-style', 'cb-box-border-width',
     ])
   })
 

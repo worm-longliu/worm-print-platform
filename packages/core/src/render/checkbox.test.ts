@@ -5,6 +5,7 @@ import {
   CHECKBOX_PATHS,
   isCheckedValue,
   isCheckboxSizeOverridden,
+  migrateCheckboxLegacyOptions,
   resolveCheckboxBorder,
   resolveCheckboxBoxSize,
   resolveCheckboxGeometry,
@@ -15,13 +16,19 @@ import {
 
 describe('复选框：出厂默认值快照', () => {
   it('checkboxLabel 默认值', () => {
-    expect(createDefaultOptions('checkboxLabel')).toMatchObject({
-      width: 20, height: 3.5, borderWidth: 0.75, borderColor: '#333',
+    const defaults = createDefaultOptions('checkboxLabel')
+    expect(defaults).toMatchObject({
+      width: 20, height: 3.5, boxBorderWidth: 0.75, boxBorderColor: '#333',
       checkedStyle: 'check', checkedLineWidth: 0.6, checkedPadding: 0.6, checkboxRadius: 0,
       labelPosition: 'left', labelGap: 1.5, formatter: '',
       // 新建元素默认与标签字号等大（10pt ≈ 3.53mm，视觉等于旧口径的 3.5mm）
       fontSize: 10, checkboxSizeMode: 'fontSize',
+      // 标签缺省垂直居中，保持存量外观；显式配置才覆盖
+      verticalAlign: 'middle',
     })
+    // 元素边框三键不再进出厂值（与文本一致：默认无边框）
+    expect(defaults).not.toHaveProperty('borderWidth')
+    expect(defaults).not.toHaveProperty('borderColor')
   })
 })
 
@@ -172,20 +179,62 @@ describe('复选框：OFD 安全 SVG 规格', () => {
   })
 })
 
-describe('复选框：边框判据与 parseBorder 同语义', () => {
+describe('复选框：方框边框判据与 parseBorder 同语义', () => {
   it('有效宽度与线型输出 pt 边框', () => {
-    expect(resolveCheckboxBorder({ borderWidth: 0.75, borderStyle: 'solid', borderColor: '#333' }))
+    expect(resolveCheckboxBorder({ boxBorderWidth: 0.75, boxBorderStyle: 'solid', boxBorderColor: '#333' }))
       .toBe('0.75pt solid #333')
   })
 
   it('线型 none 或宽度不大于 0 时不输出边框', () => {
-    expect(resolveCheckboxBorder({ borderWidth: 0.75, borderStyle: 'none' })).toBeUndefined()
-    expect(resolveCheckboxBorder({ borderWidth: 0, borderStyle: 'solid' })).toBeUndefined()
-    expect(resolveCheckboxBorder({})).toBeUndefined()
+    expect(resolveCheckboxBorder({ boxBorderWidth: 0.75, boxBorderStyle: 'none' })).toBeUndefined()
+    expect(resolveCheckboxBorder({ boxBorderWidth: 0, boxBorderStyle: 'solid' })).toBeUndefined()
+  })
+
+  it('未写宽度时缺省 0.75pt（存量方框默认外观）', () => {
+    expect(resolveCheckboxBorder({})).toBe('0.75pt solid #333')
   })
 
   it('非法线型回落实线，颜色缺省 #333', () => {
-    expect(resolveCheckboxBorder({ borderWidth: 1, borderStyle: 'wavy' })).toBe('1pt solid #333')
+    expect(resolveCheckboxBorder({ boxBorderWidth: 1, boxBorderStyle: 'wavy' })).toBe('1pt solid #333')
+  })
+})
+
+describe('复选框：存量边框语义一次性迁移', () => {
+  it('旧 borderWidth/borderStyle/borderColor 搬到 boxBorder* 并清空元素边框', () => {
+    const migrated = migrateCheckboxLegacyOptions({
+      left: 0, top: 0, width: 20, height: 3.5,
+      borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#ff0000',
+    })
+    expect(migrated).toMatchObject({ boxBorderWidth: 1.5, boxBorderStyle: 'dashed', boxBorderColor: '#ff0000' })
+    expect(migrated).not.toHaveProperty('borderWidth')
+    expect(migrated).not.toHaveProperty('borderStyle')
+    expect(migrated).not.toHaveProperty('borderColor')
+  })
+
+  it('只写了 borderWidth:0 的旧模板迁为 boxBorderWidth:0，保持无边框', () => {
+    const migrated = migrateCheckboxLegacyOptions({ borderWidth: 0 })
+    expect(migrated.boxBorderWidth).toBe(0)
+    expect(migrated).not.toHaveProperty('borderWidth')
+  })
+
+  it('只写线型或颜色时宽度补 0.75 缺省', () => {
+    const migrated = migrateCheckboxLegacyOptions({ borderColor: '#123456' })
+    expect(migrated).toMatchObject({ boxBorderWidth: 0.75, boxBorderColor: '#123456' })
+  })
+
+  it('已写 boxBorderWidth 的新模板原样返回（幂等），元素边框字段保留', () => {
+    const fresh = { boxBorderWidth: 0.5, borderWidth: 2, borderColor: '#0000ff' }
+    expect(migrateCheckboxLegacyOptions(fresh)).toBe(fresh)
+  })
+
+  it('无任何边框字段的模板原样返回', () => {
+    const plain = { left: 0, top: 0, width: 20, height: 3.5 }
+    expect(migrateCheckboxLegacyOptions(plain)).toBe(plain)
+  })
+
+  it('二次迁移不重复搬运', () => {
+    const once = migrateCheckboxLegacyOptions({ borderWidth: 1, borderStyle: 'dotted' })
+    expect(migrateCheckboxLegacyOptions(once)).toBe(once)
   })
 })
 

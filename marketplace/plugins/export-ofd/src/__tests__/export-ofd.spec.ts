@@ -277,6 +277,43 @@ describe('plugin-export-ofd', () => {
     expect(boundaries.some(b => b.endsWith(' 8 8"'))).toBe(false)
   })
 
+  it('checkboxLabel 新口径：boxBorderStyle:none 直写即不画方框，只剩勾', async () => {
+    const tpl = makeBlankTemplate({
+      elements: [{
+        id: 'cb-4',
+        type: 'checkboxLabel',
+        options: { left: 10, top: 10, width: 5, height: 5, checked: true, boxBorderWidth: 0.75, boxBorderStyle: 'none' },
+        printElementType: { type: 'checkboxLabel' },
+      }],
+    })
+    const res = await exportToOfd({ pages: [{ html: '' }], template: tpl, printData: {} })
+    const files = await unzipOfd(res.blob)
+    const pageXml = strFromU8(files['Doc_0/Pages/Page_0/Content.xml']!)
+    expect((pageXml.match(/<ofd:PathObject/g) ?? []).length).toBe(1)
+  })
+
+  it('checkboxLabel 背景归属：backgroundColor 铺元素盒，boxBackgroundColor 只画方框', async () => {
+    const tpl = makeBlankTemplate({
+      elements: [{
+        id: 'cb-5',
+        type: 'checkboxLabel',
+        options: {
+          left: 10, top: 10, width: 8, height: 5, checked: false, formatter: '',
+          checkboxSize: 3, backgroundColor: '#ff0000', boxBackgroundColor: '#00ff00',
+        },
+        printElementType: { type: 'checkboxLabel' },
+      }],
+    })
+    const res = await exportToOfd({ pages: [{ html: '' }], template: tpl, printData: {} })
+    const files = await unzipOfd(res.blob)
+    const pageXml = strFromU8(files['Doc_0/Pages/Page_0/Content.xml']!)
+    // 元素背景矩形铺满 8×5 元素盒；方框背景矩形是 3×3 正方形且垂直居中
+    expect(pageXml).toContain('Boundary="10 10 8 5"')
+    expect(pageXml).toContain('FillColor Value="255 0 0"')
+    expect(pageXml).toContain('Boundary="10 11 3 3"')
+    expect(pageXml).toContain('FillColor Value="0 255 0"')
+  })
+
   it('严格字体声明校验：未声明字体抛出 OfdFontValidationError(FONT_UNDECLARED) 且不产出 OFD', async () => {
     const tpl = makeSampleTemplate(false)
     await expect(

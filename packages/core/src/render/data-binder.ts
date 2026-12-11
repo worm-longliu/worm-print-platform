@@ -17,6 +17,7 @@ import {
   resolveFlowLayoutMode,
 } from './flow-list.js'
 import { getElementPlugin } from '../designer/element-plugin-registry.js'
+import { migrateCheckboxLegacyOptions } from './checkbox.js'
 
 /**
  * 将模板中元素的 formatter 表达式求值为实际值。
@@ -164,6 +165,11 @@ function bindElement(
   baseUrl?: string,
 ): TemplateElement {
   const cloned = { ...el, options: { ...el.options } }
+  // 复选框存量边框语义迁移（borderWidth → boxBorderWidth）：出纸与 OFD 都经 bindData，
+  // 在绑定入口单点归一，渲染分支拿到的恒为新口径
+  if (cloned.type === 'checkboxLabel' || cloned.printElementType?.type === 'checkboxLabel') {
+    cloned.options = migrateCheckboxLegacyOptions(cloned.options)
+  }
   // 流式列表的 formatter 是「每行一项」的模板，不能按整份数据求值：
   // 表达式里的列表路径（{drugs.name}）对整份数据求值会得到空串，模板就被抹平了
   const isFlowList = cloned.type === 'flowList' || cloned.printElementType?.type === 'flowList'

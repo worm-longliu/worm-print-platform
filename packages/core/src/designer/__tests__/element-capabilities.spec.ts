@@ -49,6 +49,17 @@ describe('元素能力位注册表：内置基线', () => {
     expect(createDefaultOptions('pageNumber')).toEqual({ left: 7, top: 17.6, width: 42.3, height: 7.1 })
     expect(createDefaultOptions('table').tablePagination).toEqual({ enabled: true })
   })
+
+  it('checkboxLabel 与文本同口径吃元素边框，定高禁 autoHeight', () => {
+    expect(acceptsElementBorder('checkboxLabel')).toBe(true)
+    expect(resolveElementBorder('checkboxLabel', { borderWidth: 1 })?.all).toEqual({
+      borderWidth: '1pt', borderStyle: 'solid', borderColor: '#000',
+    })
+    expect(getElementCapabilities('checkboxLabel')).toMatchObject({ fixedHeight: true, defaultTextFit: 'clip' })
+    expect(resolveElementTextFit('checkboxLabel', {})).toBe('clip')
+    expect(resolveElementTextFit('checkboxLabel', { textFit: 'shrink' })).toBe('shrink')
+    expect(resolveElementTextFit('checkboxLabel', { textFit: 'autoHeight' })).toBe('clip')
+  })
 })
 
 describe('元素能力位注册表：插件与内置同权', () => {

@@ -59,4 +59,17 @@ describe('复选框契约', () => {
     expect(validateTemplateJson(withCheckbox('checkboxLabel', { checkboxSizeMode: 'legacy' })).ok).toBe(false)
     expect(validateTemplateJson(withCheckbox('checkboxLabel', { checkboxSize: '4mm' })).ok).toBe(false)
   })
+
+  it('方框边框/背景专属键与元素边框键可并存', () => {
+    expect(validateTemplateJson(withCheckbox('checkboxLabel', {
+      boxBorderWidth: 0.75, boxBorderStyle: 'dashed', boxBorderColor: '#333', boxBackgroundColor: '#eeeeee',
+      borderWidth: 1, borderStyle: 'solid', borderColor: '#000', backgroundColor: '#fff',
+    })).ok).toBe(true)
+  })
+
+  it('方框专属键按各自量纲校验：宽度 pt 数值，颜色与 borderColor 同口径', () => {
+    expect(validateTemplateJson(withCheckbox('checkboxLabel', { boxBorderWidth: '0.75pt' })).ok).toBe(false)
+    expect(validateTemplateJson(withCheckbox('checkboxLabel', { boxBorderColor: {} })).ok).toBe(false)
+    expect(validateTemplateJson(withCheckbox('checkboxLabel', { boxBackgroundColor: {} })).ok).toBe(false)
+  })
 })

@@ -69,6 +69,7 @@ import {
   resolveCheckboxLabelLayout,
   resolveCheckboxSvgSpec,
   resolveLabelCheckboxEdgeMm,
+  CHECKBOX_LABEL_DEFAULT_VERTICAL_ALIGN,
 } from './checkbox.js'
 
 /** 渲染上下文：贯穿两遍渲染的可选依赖 */
@@ -605,31 +606,34 @@ function renderElement(el: TemplateElement, isMeasure: boolean, containerStyle?:
       return `<div class="print-element" style="${style};border:${opts.borderWidth || 1}pt ${opts.borderStyle || 'solid'} ${opts.borderColor || '#333'};border-radius:50%;"${measureAttr}></div>`
     case 'checkboxLabel': {
       const label = String(opts.formatter ?? opts.testData ?? '')
-      const box = resolveCheckboxBoxStyle({ ...opts, borderWidth: opts.borderWidth ?? 0.75 })
-      // 纯方框模式：标签为空（含纯空白）时元素盒就是方框，边框/圆角/背景/勾全部落外层，
-      // 与旧 checkbox 分支逐项一致；不做类型别名，单类型内部切换。
+      const box = resolveCheckboxBoxStyle(opts)
+      // 纯方框模式：标签为空（含纯空白）时元素盒就是方框；元素边框/背景落外层，方框边框/圆角/背景按尺寸策略落位
       if (label.trim() === '') {
         const overridden = isCheckboxSizeOverridden(opts)
         // 边长单点在 core：显式 mm > 跟随字号 > 旧口径（元素盒短边）
         const edgeMm = resolveCheckboxBoxSizeFromOptions('box', opts).edgeMm
         const radiusCss = `border-radius:${box.borderRadius};`
         let outerStyle = `${style}box-sizing:border-box;display:flex;align-items:center;justify-content:center;`
-        // 旧口径边框留在外层；显式尺寸时边框只属于下沉的正方形，否则元素盒会多画一圈矩形边框
-        if (!overridden && box.border) outerStyle += `border:${box.border};`
-        if (!overridden) outerStyle += radiusCss
-        if (box.backgroundColor) outerStyle += `background-color:${box.backgroundColor};`
+        // 有元素边框时方框必须下沉内层：外层承载元素边框与元素背景，避免同一 div 上两圈 border 互相覆盖
+        const sink = overridden || elBorders !== null
         const svg = checkboxSvgMarkup('box', opts, edgeMm)
-        // 旧口径：元素盒就是方框，边框/圆角/背景/勾全部落外层，与改前逐字一致
-        if (!overridden) {
+        if (!sink) {
+          // 旧口径：元素盒就是方框，边框/圆角/背景/勾全部落外层，与改前逐字一致
+          if (box.border) outerStyle += `border:${box.border};`
+          outerStyle += radiusCss
+          const bg = box.backgroundColor || opts.backgroundColor
+          if (bg) outerStyle += `background-color:${bg};`
           return `<div class="print-element" style="${outerStyle}"${measureAttr}>${svg}</div>`
         }
-        // 显式尺寸：外层铺背景并居中，边框与圆角下沉到 edgeMm 正方形上
+        // 下沉：外层铺元素背景并居中，方框边框/圆角/背景落在 edgeMm 正方形上
+        if (opts.backgroundColor) outerStyle += `background-color:${opts.backgroundColor};`
         const innerStyle = `width:${checkboxMm(edgeMm)};height:${checkboxMm(edgeMm)};`
           + 'box-sizing:border-box;display:flex;align-items:center;justify-content:center;'
           + (box.border ? `border:${box.border};` : '') + radiusCss
+          + (box.backgroundColor ? `background-color:${box.backgroundColor};` : '')
         return `<div class="print-element" style="${outerStyle}"${measureAttr}><div style="${innerStyle}">${svg}</div></div>`
       }
-      // 复合模式：外层只铺背景；方框是内层 edgeMm×edgeMm 的 div（垂直由外层居中），标签占剩余宽度
+      // 复合模式：外层铺元素背景；方框是内层 edgeMm×edgeMm 的 div（垂直由外层居中），标签占剩余宽度
       const layout = resolveCheckboxLabelLayout({
         width,
         height: height ?? 0,
@@ -648,16 +652,20 @@ function renderElement(el: TemplateElement, isMeasure: boolean, containerStyle?:
         'justify-content:center',
         box.border ? `border:${box.border}` : '',
         `border-radius:${box.borderRadius}`,
+        box.backgroundColor ? `background-color:${box.backgroundColor}` : '',
       ].filter(Boolean).join(';') + ';'
       const gap = layout.gap
+      // 标签与文本同口径吃全套文字样式；垂直对齐缺省「中」保持存量居中外观，
+      // 撑满盒高 + 自裁剪让 shrink 测量趟能判溢出（data-fit 标记落在标签而非外层 flex 容器）
       const labelStyle = [
-        textStyle({ ...opts, backgroundColor: undefined }, undefined, ctx?.fonts),
-        elementFitStyle('clip', opts),
-        'flex:1;min-width:0;',
+        textStyle({ ...opts, verticalAlign: opts.verticalAlign ?? CHECKBOX_LABEL_DEFAULT_VERTICAL_ALIGN, backgroundColor: undefined }, undefined, ctx?.fonts),
+        whiteSpaceStyle(opts),
+        elementFitStyle(fit, opts),
+        'flex:1;min-width:0;align-self:stretch;overflow:hidden;',
         layout.order[0] === 'box' ? `margin-left:${checkboxMm(gap)};` : `margin-right:${checkboxMm(gap)};`,
       ].join('')
       const boxHtml = `<div class="print-checkbox-box" style="${boxStyle}">${checkboxSvgMarkup('label', opts, layout.boxSize)}</div>`
-      const labelHtml = `<div class="print-checkbox-label-text" style="${labelStyle}">${esc(label)}</div>`
+      const labelHtml = `<div class="print-checkbox-label-text" style="${labelStyle}"${fitAttr}>${esc(label)}</div>`
       const children = layout.order[0] === 'box' ? boxHtml + labelHtml : labelHtml + boxHtml
       const outerStyle = `${style}box-sizing:border-box;display:flex;align-items:center;${opts.backgroundColor ? `background-color:${opts.backgroundColor};` : ''}`
       return `<div class="print-element" style="${outerStyle}"${measureAttr}>${children}</div>`

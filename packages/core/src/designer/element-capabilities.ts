@@ -203,15 +203,19 @@ export const BUILTIN_ELEMENT_CAPABILITIES: Readonly<Record<string, ElementCapabi
   },
   checkboxLabel: {
     zoneAllowed: true,
-    acceptsElementBorder: false,
+    // 元素边框与文本同口径（整圈 + 分边 + 预设）；方框边框走 boxBorder* 专属字段
+    acceptsElementBorder: true,
+    // 方框边长按元素高度夹取，autoHeight 会引入高度循环依赖：只开 clip/shrink
+    fixedHeight: true,
+    defaultTextFit: 'clip',
     bindings: [{ targetPath: 'options.formatter', label: '标签内容', labelKey: 'constants.label.content', dataSource: 'main' }],
     defaultOptions: (): Partial<ElementOptions> => ({
-      width: 20, height: 3.5, borderWidth: 0.75, borderColor: '#333',
+      width: 20, height: 3.5, boxBorderWidth: 0.75, boxBorderColor: '#333',
       checkedStyle: 'check', checkedLineWidth: 0.6, checkedPadding: 0.6, checkboxRadius: 0,
       labelPosition: 'left', labelGap: 1.5, formatter: '',
       // 新建元素默认与标签字号等大（10pt ≈ 3.53mm，视觉与旧口径的 3.5mm 一致）；
       // 存量模板不写该字段，仍走 resolveCheckboxBoxSize 的 height 旧口径
-      fontSize: 10, checkboxSizeMode: 'fontSize',
+      fontSize: 10, checkboxSizeMode: 'fontSize', verticalAlign: 'middle',
     }),
     title: '复选框',
   },

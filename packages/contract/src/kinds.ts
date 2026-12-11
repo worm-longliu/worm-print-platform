@@ -26,7 +26,7 @@ const RAW: Array<Omit<ElementKindInfo, 'blocked'> & { type: BuiltinElementType }
   { type: 'vline', requiredOptionKeys: ['left', 'top', 'height'], notes: '竖线用 height 表达长度' },
   { type: 'rect', requiredOptionKeys: ['left', 'top', 'width', 'height'], notes: '矩形/边框块' },
   { type: 'oval', requiredOptionKeys: ['left', 'top', 'width', 'height'], notes: '椭圆' },
-  { type: 'checkboxLabel', requiredOptionKeys: ['left', 'top', 'width', 'height'], notes: '单类型兼容纯方框与带标签：formatter 为空时方框铺满元素盒；checked 支持布尔或表达式，checkedStyle 取 check/cross/fill；方框边长由 checkboxSizeMode（height/fontSize）或显式 checkboxSize 决定' },
+  { type: 'checkboxLabel', requiredOptionKeys: ['left', 'top', 'width', 'height'], notes: '单类型兼容纯方框与带标签：formatter 为空时按尺寸策略落方框；checked 支持布尔或表达式，checkedStyle 取 check/cross/fill；方框边长由 checkboxSizeMode（height/fontSize）或显式 checkboxSize 决定；borderWidth/borders 是元素边框（同文本），方框边框走 boxBorderWidth/boxBorderStyle/boxBorderColor，方框背景走 boxBackgroundColor；textFit 仅 clip/shrink' },
   { type: 'html', requiredOptionKeys: ['left', 'top', 'width', 'height'], notes: '可注入任意标记，AI 生成面封禁' },
   { type: 'pageNumber', requiredOptionKeys: ['left', 'top', 'width', 'height'], notes: '页码变量到分页最终趟才求值，写 {pageIndex}/{totalPages}（core data-binder.ts:344）' },
   // 扩展元素种类（如 ECharts 图表）由插件描述符提供，getElementKinds() 按注册态叠加

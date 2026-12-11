@@ -14,6 +14,7 @@ import {
   resolveFlowColumns, resolveFlowGapX, resolveFlowLayoutMode, resolveFlowMaxSpan, resolveFlowPadding, resolveFlowRowHeight, suggestFlowColumns,
   resolveCellGroupMode, matchKeywords,
   isCheckedValue, resolveCheckboxGeometry, resolveLabelCheckboxEdgeMm,
+  getElementCapabilities,
 } from '@worm-print-platform/core/designer'
 import { computeMaxColumns } from '@worm-print-platform/core'
 import type { BorderPreset, ElementBorderFieldKey, ElementBorderSide, ElementOptions, RuntimeElement } from '@worm-print-platform/core/designer'
@@ -191,7 +192,7 @@ function elementPane(ctx: ShellCtx, el: RuntimeElement) {
       ], o.textAlign || 'left', v => patch({ textAlign: v })), undefined, reset('textAlign', 'ap-align'))),
       gateItem(ctx, 'ap-vertical-align', field(tr(ctx, 'propertyPanel.k210'), radioGroup('va', [
         { value: 'top', label: tr(ctx, 'propertyPanel.k211') }, { value: 'middle', label: tr(ctx, 'propertyPanel.k212') }, { value: 'bottom', label: tr(ctx, 'propertyPanel.k213') },
-      ], o.verticalAlign || 'top', v => patch({ verticalAlign: v })), undefined, reset('verticalAlign', 'ap-vertical-align'))),
+      ], o.verticalAlign || (type === 'checkboxLabel' ? 'middle' : 'top'), v => patch({ verticalAlign: v })), undefined, reset('verticalAlign', 'ap-vertical-align'))),
       h('div', { class: 'color-row' }, [
         gateItem(ctx, 'ap-color', field(tr(ctx, 'propertyPanel.k214'), colorTrigger(o.color, v => patch({ color: v }), tr(ctx, 'propertyPanel.k215')), undefined, reset('color', 'ap-color'))),
         gateItem(ctx, 'ap-bg-color', field(tr(ctx, 'propertyPanel.k216'), colorTrigger(o.backgroundColor, v => patch({ backgroundColor: v }), tr(ctx, 'propertyPanel.k217')), undefined, reset('backgroundColor', 'ap-bg-color'))),
@@ -200,7 +201,8 @@ function elementPane(ctx: ShellCtx, el: RuntimeElement) {
       gateItem(ctx, 'ap-letter-spacing', numField(ctx, tr(ctx, 'propertyPanel.k219'), o.letterSpacing, v => patch({ letterSpacing: v || undefined }), { min: 0, max: 20, step: 0.5 }, reset('letterSpacing', 'ap-letter-spacing'))),
       gateItem(ctx, 'ap-text-fit', selectField(ctx, tr(ctx, 'propertyPanel.k220'), resolveElementTextFit(type, o), [
         { value: 'clip', label: tr(ctx, 'propertyPanel.k221') }, { value: 'shrink', label: tr(ctx, 'propertyPanel.k222') },
-        { value: 'autoHeight', label: tr(ctx, 'propertyPanel.k223') },
+        // fixedHeight 类型（复选框等）高度钉死，autoHeight 会破坏几何夹取：不出该档（与 core resolveElementTextFit 同判据）
+        ...(getElementCapabilities(type).fixedHeight === true ? [] : [{ value: 'autoHeight', label: tr(ctx, 'propertyPanel.k223') }]),
       ], v => patch({ textFit: v }), undefined, reset('textFit', 'ap-text-fit'))),
       o.textFit === 'shrink' ? gateItem(ctx, 'ap-shrink-min', field(tr(ctx, 'propertyPanel.k224'), stepper({
         value: o.shrinkMinFontSize, min: 1, max: 72, step: 0.5, placeholder: tr(ctx, 'propertyPanel.k225'),
@@ -254,6 +256,17 @@ function elementPane(ctx: ShellCtx, el: RuntimeElement) {
         gateItem(ctx, 'cb-checked-line-width', numField(ctx, tr(ctx, 'propertyPanel.k337'), o.checkedLineWidth, v => patch({ checkedLineWidth: v }), { min: 0, max: 20, step: 0.1 }, reset('checkedLineWidth', 'cb-checked-line-width'))),
         gateItem(ctx, 'cb-checked-padding', numField(ctx, tr(ctx, 'propertyPanel.k338'), o.checkedPadding, v => patch({ checkedPadding: v }), { min: 0, max: 20, step: 0.1 }, reset('checkedPadding', 'cb-checked-padding'))),
         gateItem(ctx, 'cb-checkbox-radius', numField(ctx, tr(ctx, 'propertyPanel.k339'), o.checkboxRadius, v => patch({ checkboxRadius: v }), { min: 0, max: 20, step: 0.5 }, reset('checkboxRadius', 'cb-checkbox-radius'))),
+        // 方框边框走 boxBorder* 专属字段；「边框与背景」组的 borderWidth 是元素边框（同文本），二者互不混用
+        gateItem(ctx, 'cb-box-border-style', selectField(ctx, tr(ctx, 'propertyPanel.k282'), String(o.boxBorderStyle ?? 'solid'),
+          BORDER_LINE_STYLES.map(s => ({ value: s.value, label: tr(ctx, s.labelKey) })),
+          v => patch({ boxBorderStyle: v === 'solid' ? undefined : v }), undefined, reset('boxBorderStyle', 'cb-box-border-style'))),
+        h('div', { class: 'border-row' }, [
+          gateItem(ctx, 'cb-box-border-width', numField(ctx, tr(ctx, 'propertyPanel.k283'), o.boxBorderWidth,
+            v => patch({ boxBorderWidth: v }), { min: 0, max: 20, step: 0.25 }, reset('boxBorderWidth', 'cb-box-border-width'))),
+          gateItem(ctx, 'cb-box-border-color', field(tr(ctx, 'propertyPanel.k285'), colorTrigger(o.boxBorderColor, v => patch({ boxBorderColor: v }), '#333'), undefined, reset('boxBorderColor', 'cb-box-border-color'))),
+        ]),
+        gateItem(ctx, 'cb-box-bg-color', field(tr(ctx, 'propertyPanel.k353'), colorTrigger(o.boxBackgroundColor, v => patch({ boxBackgroundColor: v }), tr(ctx, 'propertyPanel.k288')), undefined, reset('boxBackgroundColor', 'cb-box-bg-color'))),
+        h('p', { class: 'pd-hint', text: tr(ctx, 'propertyPanel.k354') }),
         // 布尔开关写字面值；表达式走下一行文本输入，二者都落同一个 checked 键
         gateItem(ctx, 'cb-checked', switchField(ctx, tr(ctx, 'propertyPanel.k340'), isCheckedValue(o.checked), v => patch({ checked: v }))),
         gateItem(ctx, 'cb-checked-expression', field(tr(ctx, 'propertyPanel.k341'), h('input', {
@@ -267,22 +280,6 @@ function elementPane(ctx: ShellCtx, el: RuntimeElement) {
           { value: 'right', label: tr(ctx, 'propertyPanel.k344') },
         ], o.labelPosition || 'left', v => patch({ labelPosition: v as 'left' | 'right' })), undefined, reset('labelPosition', 'cb-label-position'))),
         gateItem(ctx, 'cb-label-gap', numField(ctx, tr(ctx, 'propertyPanel.k345'), o.labelGap, v => patch({ labelGap: v }), { min: 0, max: 50, step: 0.5 }, reset('labelGap', 'cb-label-gap'))),
-        // 标签文字走 textLikeStyle/textStyle 出纸，字体项在这里可设；不套整个外观组是因为
-        // textFit / wordWrap 等控件对本元素无效（出纸侧标签固定 clip），不给作者假控件
-        gateItem(ctx, 'cb-font-family', field(tr(ctx, 'propertyPanel.k197'), renderFontSelect({
-          id: 'prop-cb-font',
-          state: ctx.state,
-          fonts: ctx.host.fonts,
-          value: typeof o.fontFamily === 'string' ? o.fontFamily : undefined,
-          placeholder: tr(ctx, 'propertyPanel.k198'),
-          onChange: v => patch({ fontFamily: v }),
-        }), undefined, reset('fontFamily', 'cb-font-family'))),
-        gateItem(ctx, 'cb-font-size', numField(ctx, tr(ctx, 'propertyPanel.k199'), o.fontSize, v => patch({ fontSize: v }), { min: 8, max: 72 }, reset('fontSize', 'cb-font-size'))),
-        gateItem(ctx, 'cb-font-weight', selectField(ctx, tr(ctx, 'propertyPanel.k200'), String(o.fontWeight ?? ''), [
-          { value: 'normal', label: tr(ctx, 'propertyPanel.k201') }, { value: 'bold', label: tr(ctx, 'propertyPanel.k202') },
-          { value: 'bolder', label: tr(ctx, 'propertyPanel.k203') }, { value: 'lighter', label: tr(ctx, 'propertyPanel.k204') },
-        ], v => patch({ fontWeight: v }), undefined, reset('fontWeight', 'cb-font-weight'))),
-        gateItem(ctx, 'cb-label-color', field(tr(ctx, 'propertyPanel.k352'), colorTrigger(o.color, v => patch({ color: v }), tr(ctx, 'propertyPanel.k215')), undefined, reset('color', 'cb-label-color'))),
         gateItem(ctx, 'cb-box-size', selectField(ctx, tr(ctx, 'propertyPanel.k347'), String(o.checkboxSizeMode ?? 'height'), [
           { value: 'height', label: tr(ctx, 'propertyPanel.k348') },
           { value: 'fontSize', label: tr(ctx, 'propertyPanel.k349') },
