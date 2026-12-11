@@ -17,7 +17,7 @@
 
 | 编号 | 任务 | 依据 | 下一步 |
 | --- | --- | --- | --- |
-| 1 | P1 复选框：新增内置元素 `checkbox` / `checkboxLabel`，三端同构出纸，SVG 只用 `path`/`rect` 以兼容 OFD | 定稿 §6、§10.2 | 先落类型登记（`BuiltinElementType`、`elementTypeSchema`、素材卡、渲染器），再补默认值快照与真值表测试 |
+| 1 | P1 复选框：新增内置元素 `checkboxLabel`（单类型兼容纯方框用法；owner 已裁决合并原双类型设计），三端同构出纸，SVG 只用 `path`/`rect` 以兼容 OFD | 定稿 §6、§10.2（类型范围以 owner 裁决为准） | 先落类型登记（`BuiltinElementType`、`elementTypeSchema`、素材卡、渲染器），再补默认值快照、空/非空标签双模式快照与真值表测试 |
 | 2 | P2 表格记录网格：`tableRecordGrid{leadingCells,cellsPerRecord}` + `tablePagination.rowsPerPage`，扁平数组分组、页组不可拆、空槽补足 | 定稿 §5、§10.2 | 契约跨字段校验先行，再改 binder 与分页；`tableDesignBottom` 要按展开后的物理行算 |
 | 3 | P3 单元格容器：`TableCell.children` + `ElementPath` 寻址 + 原格内容迁移 + MCP 逐元素只读边界 | 定稿 §7、§10.2 | 依赖 P1 的类型已落地；补 `children` 契约 schema，避免 `.catchall` 静默通过 |
 | 4 | 采样登记表的**最终模板**本身：字段位置、字号、格线按 PDF 对齐 | 定稿 §1、§13.3；`docs/print-template-requirements/sample-registration-form.pdf` | 设计定稿明确"不是最终模板"，A/B/C 可用后另起模板打磨任务 |
