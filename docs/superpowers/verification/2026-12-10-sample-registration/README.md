@@ -8,6 +8,11 @@
 - 每轮开始前的完整文档快照保存在 `iterations/iter-NN/design.before.md`，结束后的快照保存在 `iterations/iter-NN/design.after.md`。
 - `working/design.md` 是唯一可写的演进副本，从原始文档复制而来。
 
+## 定稿提升
+
+- 第 10 轮结束后的设计（`working/design.md`，与 `iterations/iter-10/design.after.md` 逐字相同）已定稿并提升为正式 spec：`docs/superpowers/specs/2026-12-10-sample-registration-unified-design.md`。
+- `baseline.sha256` 与 `iterations/*` 下的历史快照、evidence 继续作为验证证据保留，不随定稿改写。
+
 ## 验证口径
 
 1. 每轮只验证一组可判定的设计主张（算法、契约、迁移、组合规则）。

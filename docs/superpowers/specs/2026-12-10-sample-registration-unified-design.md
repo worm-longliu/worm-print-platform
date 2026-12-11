@@ -1,7 +1,9 @@
 # 采样登记表打印能力统一设计（记录网格 / 复选框 / 单元格容器 / 流式复合项）
 
-> 状态：**设计草案，待用户批准；仅方案，不含实现**
+> 状态：**设计定稿（v1，已通过 10 轮独立验证）；仅方案，不含实现**
 > 合并日期：2026-12-10
+> 定稿日期：2026-12-11
+> 验证证据：docs/superpowers/verification/2026-12-10-sample-registration/
 > 平台：worm-print-platform
 
 ## 0. 文档来源、裁决与验收依据
@@ -17,6 +19,15 @@
 - 原始参考与验收文档：`docs/print-template-requirements/sample-registration-form.pdf`。
 - 裁决规则：三份来源对同一行为给出不同结论时，采用权威来源；权威来源未覆盖的部分，保留其余文档的最近决策。逐项裁决见 §9。
 - 本文合并的是能力设计，不是最终模板。整张采样登记表的字段、字号、位置仍以 PDF 为验收基准。
+
+### 0.1 定稿依据
+
+本设计的定稿来自 `docs/superpowers/verification/2026-12-10-sample-registration/` 的 10 轮独立验证：
+
+- 验证范围：记录网格（§5.6–5.8）、复选框（§6.3–6.7）、单元格容器（§7.1–7.6）、流式复合项（§8.3–8.7）、组合冲突规则与验收矩阵（§9、§11）。
+- 累计 188 例 vitest 用例全部通过，`tsc --noEmit` 通过。
+- 10 轮中只修订过 3 处设计表述：§5.7 页组独占一页；§5.5 `rowspan` / `colspan` 只有大于 1 才算跨列、`merged: true` 一律拒绝；§7.1 内容区宽高增加 0 下限。
+- 未验证面：A4 PDF 抽查、三端同构、OFD 实际出纸、真实 MCP、画布交互、canvas PARITY、三端出纸与 PDF 字节校验；验收矩阵 28 条中 17 条已覆盖、8 条隔离环境未验证、3 条需人工验收。
 
 ## 1. 意图与背景
 
@@ -146,7 +157,7 @@
 - `tableRecordGrid` 是 table 级 options，不放在会被复制的行模板上；列表源必须显式声明 `dataSource`。
 - 仅接受恰好一条 `type: 'data'` 模板行；其单元格总数减去 `leadingCells` 后必须能被 `cellsPerRecord` 整除。记录组数由此推导：本表为 `(7 - 1) / 2 = 3`。
 - `leadingCells` 是非样品前置列（如「样品信息」标签）；该列用 `mergeSameValue` 合并，不向动态行注入 `rowspan`。
-- 后续单元格按每 `cellsPerRecord` 个为一组；组内 formatter 共用同一条样品记录上下文。数据组禁止 `rowspan`、`colspan` 和 `merged`，避免跨组/列错位。
+- 后续单元格按每 `cellsPerRecord` 个为一组；组内 formatter 共用同一条样品记录上下文。数据组禁止 `rowspan`、`colspan` 和 `merged`，避免跨组/列错位。`rowspan` / `colspan` 只有大于 1 才构成跨列/跨行而被拒绝，显式写 1 视为无跨列；`merged: true` 一律拒绝。
 - `tablePagination.rowsPerPage` 声明每页物理 data 行数；记录网格必须启用 table 分页。已废弃的 `tableMode`（`packages/core/src/designer/types.ts:448-450`）不作为开关。
 - 契约需登记 `tableRecordGrid` 与 `tablePagination.rowsPerPage` 的结构，并跨字段验证：显式数据源、单 data 行、格数整除、合法行数、固定纸张分页及不兼容行类型。未知或拼错字段不得静默回退。
 
@@ -162,6 +173,7 @@
 ### 5.7 分页、行高与页组
 
 - 固定 `rowsPerPage: 14`：每 42 个记录组构成一个页组；不足一页时补空物理行至 14 行。
+- 一个页组独占一页表格切片：即使当前页剩余高度还能容纳下一组，也必须另起一页，保证每页恰好 14 个样品数据行。
 - 40 条 → 14 行（末行 1 条 + 2 空组）；42 条 → 14 行满；43 条 → 两页，第二页 1 条 + 41 个空组槽。
 - binder 生成物理行时保留「每物理行对应的真实记录组」上下文及页组边界；分页使用独立页组元数据，不用 `rowspan` 表达页组（data 行绑定会重置 rowspan，`data-binder.ts:303-306,358-369`）。
 - 每页 14 行是不可拆页组；表头按 `repeatOnPage` 重复，页组内标签以 `mergeSameValue` 按页合并；上部信息、底部签名/备注仍由现有 `repeatOnEveryPage` 配置控制。
@@ -321,7 +333,7 @@ children?: PrintElementData[]   // 单元格子元素；不存在 = 旧叶子格
 - 子元素复用 `PrintElementData`（`types.ts:515-520`），所有选项语义（表达式、边框、对齐、码制、图片 fit）零改动继承。
 - `children` 存在即容器模式：忽略本格 `formatter/cellType`；`children: []` 合法（空容器）。
 - 白名单为 `TABLE_CELL_CHILD_TYPES`（§4.2）：`text, longText, checkbox, checkboxLabel, barcode, qrcode, image, rect, oval, hline, vline`。禁止 `table`、`flowList`、`pageNumber`、`html` 及任何插件类型（插件渲染拿不到设计器上下文，且引入不可控外部依赖）。
-- 子元素 `left/top` 相对**单元格内容区**（已扣 `padding`）；`width/height` 为自身盒尺寸；单位 `mm`，边框 `pt`。
+- 子元素 `left/top` 相对**单元格内容区**（已扣 `padding`）；`width/height` 为自身盒尺寸；单位 `mm`，边框 `pt`。内容区宽高按 `max(0, 格宽 - 2 × paddingX)` / `max(0, 格高 - 2 × paddingY)` 计算，padding 吃掉整格时退化为 0，不出现负尺寸。
 - 子元素文本只换行/裁切：`textFit` 强制按 `clip` 处理，`autoHeight`/`shrink` 在本容器内被忽略并记诊断（行高固定，任何撑高都会破坏分页预算）。
 - 一个单元格的子元素 `id` 在**本格内**唯一；跨格、跨表允许重复，因此禁止用 id 做全局定位（§7.2）。
 

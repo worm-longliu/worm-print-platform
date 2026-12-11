@@ -30,3 +30,9 @@
 - 第 8 轮：无改动。
 - 第 9 轮：无改动。
 - 第 10 轮：无改动。
+
+## 定稿提升
+
+- 日期：2026-12-11。
+- 正式 spec：`docs/superpowers/specs/2026-12-10-sample-registration-unified-design.md`。
+- 定稿正文（§1–§13）与 `working/design.md` 逐字一致：两文件从 `## 1.` 起的正文提取 SHA-256 同为 `a785f330138fff3e16a8e70fa5e3f6fe8c93c677cd9be2c72901d6950ac63975`，`diff` 无差异；两文件整文件哈希因头部状态块与新增 §0.1 不同而不同。

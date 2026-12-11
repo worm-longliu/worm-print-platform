@@ -1,11 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
 import { ACCEPTANCE_MATRIX, findMatrixEntry, summarizeMatrix } from '../src/acceptance-matrix.js'
 
-const designText = readFileSync(resolve(process.cwd(), '../working/design.md'), 'utf8')
+const testsDir = fileURLToPath(new URL('.', import.meta.url))
+const designText = readFileSync(fileURLToPath(new URL('../../working/design.md', import.meta.url)), 'utf8')
 const sections = ['11.2', '11.3', '11.4', '11.5', '11.6'] as const
 
 function bullets(section: string): string[] {
@@ -32,7 +34,7 @@ describe('验收矩阵交叉检查（§11）', () => {
     expect(covered.length).toBeGreaterThan(0)
     for (const entry of covered) {
       expect(entry.evidence, `${entry.section}#${entry.bullet}`).toBeTruthy()
-      const file = resolve(process.cwd(), 'tests', entry.evidence as string)
+      const file = resolve(testsDir, entry.evidence as string)
       expect(existsSync(file), file).toBe(true)
       expect(readFileSync(file, 'utf8'), file).toContain('it(')
     }
