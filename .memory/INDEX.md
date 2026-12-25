@@ -9,6 +9,10 @@
 
 ## 最近 7 天
 
+### 2026-12-25 22:05 (workbuddy) 数据源表达式化需求原型记录落盘
+- 新建 `docs/superpowers/specs/2026-12-25-datasource-expression-fullpath-requirements.md`：R1 三类元素数据源统一表达式确认、R2 数组分组显示数值 Key、R3 表达式弹窗字段全是全路径、R4 兼容历史模板且新模板按新规执行；含处方 `groups → lines` 两层数组交互原型、验收标准与开放问题，不限定技术方案，供其他 Agent 独立求解。
+- 用户已确认「全路径」落点为表达式弹窗字段选择，并要求支持多层嵌套与数组嵌套数组；未提交 Git。
+
 ### 2026-12-25 11:45 (openclaw) table-compat 补齐 A7 真源与测试规则迁出 AGENTS.md
 - `testing/plans/table-compat.md` 补入 A7 三个真实模板样例与判据、准出与追溯；`AGENTS.md` 去掉 A1–A6 硬编码；`npm run test:table-compat` 全 PASS（含 3 条 A7）。
 - 删除 `AGENTS.md`「验收清单」整节，验收收口到 `.agents/skills/worm-print-acceptance/SKILL.md`（新增发布前全量门禁 `build` / `npm test` / `test:pagination` / `export:lab` / `ofd:lab` / `test:table-compat` / `verify:i18n`），由 `releasing-official-version` 发布前强制加载；开发期不再强制测试矩阵。同步更新 `testing/README.md`、`pdf-ofd-export.md`、`export-lab` 说明与活跃 spec/plan 引用。
