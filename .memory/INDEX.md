@@ -9,6 +9,11 @@
 
 ## 最近 7 天
 
+### 2026-12-25 11:45 (openclaw) table-compat 补齐 A7 真源与测试规则迁出 AGENTS.md
+- `testing/plans/table-compat.md` 补入 A7 三个真实模板样例与判据、准出与追溯；`AGENTS.md` 去掉 A1–A6 硬编码；`npm run test:table-compat` 全 PASS（含 3 条 A7）。
+- 删除 `AGENTS.md`「验收清单」整节，验收收口到 `.agents/skills/worm-print-acceptance/SKILL.md`（新增发布前全量门禁 `build` / `npm test` / `test:pagination` / `export:lab` / `ofd:lab` / `test:table-compat` / `verify:i18n`），由 `releasing-official-version` 发布前强制加载；开发期不再强制测试矩阵。同步更新 `testing/README.md`、`pdf-ofd-export.md`、`export-lab` 说明与活跃 spec/plan 引用。
+- 评审校验后补齐门禁缺项 `ofd:lab`、统一「判据真源=plans / 门禁真源=acceptance 技能」口径、更新 export-lab 基线至 2026-12-24 22/22 PASS。
+
 ### 2026-12-24 18:28 (workbuddy) v1.7.0 正式发版完成（双机分工）
 - 发布提交 `4ac3f41`、附注标签 `v1.7.0`（`f37832c`），GitHub 与 Gitee 双端 master/tag SHA 一致；补齐并移动 5 个插件标签（`plugins/echarts/v1.7.0` 等）指向发布提交，通过 `scripts/verify-marketplace-release.mjs --require-tags` 门禁。
 - CI 全绿：`publish-npm.yml` dry_run=true（51557837587）与 false（51558062586）发布七个正式包 1.7.0 并带 cache-buster 复查 registry；`deploy-pages.yml`（51558388288）、`create-gitee-release.yml`（51558424120）成功。GitHub HTTPS token 推送报 HTTP2 framing / Empty reply，改用已验证 SSH 双推。

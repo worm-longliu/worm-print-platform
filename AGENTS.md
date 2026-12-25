@@ -92,7 +92,7 @@
 
 | 技能 | 触发场景 |
 | --- | --- |
-| `worm-print-acceptance` | 任何改动提交前/合并前验收；命中分页、服务端渲染与字体、设计器交互、交付链路时必加载 |
+| `worm-print-acceptance` | 发布前全量验收兜底（由 `releasing-official-version` 强制加载）：按完整矩阵执行验证与证据留存；开发期不强制加载 |
 | `releasing-official-version` | 发布正式版、打 tag、npm 发布、GitHub/Gitee Release 与 Pages |
 | `making-douyin-videos` | 抖音讲解视频、口播剧本、字幕、封面与发布文案（与代码交付无关的图片工作不适用） |
 
@@ -135,14 +135,3 @@
 3. **允许压缩的条件**：实施阶段且满足以下任一条件时才可压缩——可折叠历史增长 ≥ 250k token，或上下文用量 ≥ 85%；满足条件不代表必须立即压缩。
 4. **溢出兜底**：上下文用量接近 95% 或即将超窗时，允许紧急压缩以避免溢出；这是安全兜底，不适用于分析阶段的主动压缩。
 5. **需求落盘与保留（强制）**：进入实施前，先将已确认的需求、约束与验收标准写入 spec/plan 等文件；后续任何压缩都必须保留这些约束与验收标准，不得丢失。压缩后可经 `decompress` / `search_context` 恢复原文。
-
-## 验收清单
-
-执行验收前加载 `.agents/skills/worm-print-acceptance/SKILL.md`（按改动面选必跑矩阵、断言强度自检与失败分层）。
-
-1. 代码检查：`git diff` 审查命名、包边界、类型约定、是否外科手术式修改。
-2. 构建验证：`npm run build`；必要时按改动范围运行对应 workspace 的构建或测试。
-3. 运行验证：运行与改动直接相关的测试；涉及渲染管线时执行 `npm run test -w @worm-print-platform/render`；涉及客户端或 SDK 时运行对应 workspace 测试。
-4. 分页强制回归：改动 `packages/core/src/render/pagination-engine.ts`，或任何影响分页的行为（表格切片、尾元素落位、表脚/小计、连续纸、多页模板）时，必须执行 `npm run test:pagination` 并全绿；不得只跑单个局部用例。该脚本不含 core 全量，分页改动还要跑 `npm test -w @worm-print-platform/core`。
-5. PDF/OFD 导出强制回归：改动涉及 PDF 导出或 OFD 导出链路（`marketplace/plugins/export-pdf`、`marketplace/plugins/export-ofd`、core 转子/导出参数组装、`services/render` 出纸）时，必须执行 `npm run export:lab`（`testing/harnesses/export-lab/`，判据与矩阵的唯一真源为 `testing/plans/pdf-ofd-export.md`）并全绿：固定样例「健康体检报告 + 纵横混排」缺一不可，双路径（浏览器打印引擎 vs 直接导出）逐页比对页尺寸、文字旋转方向、文本退化与页脚连续性；不得只跑插件单元用例结案。
-6. 表格嵌套兼容强制回归：改动涉及表格单元格容器、嵌套元素渲染、容器插件或元素路径（`packages/core/src/render/*`、`packages/core/src/designer/plugins/{table,cell}.ts`、`element-path.ts`、`packages/canvas/src/core/store.ts`）时，必须执行 `npm run test:table-compat`（`testing/harnesses/table-compat/`，判据唯一真源 `testing/plans/table-compat.md`）并全绿：A1–A6 一条不漏，SKIP 须写明原因；不得只跑包内单元用例结案。

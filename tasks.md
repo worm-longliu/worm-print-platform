@@ -5,5 +5,6 @@
 
 ## 遗留问题登记
 
-- [ ] `testing/harnesses/table-compat` 实际包含 A7 用例，但判据真源 `testing/plans/table-compat.md` 与 `AGENTS.md` 只列 A1–A6；需统一真源与 harness 编号（本次表格兼容回归按 A1–A6 全通过，harness 另输出 3 条 A7 PASS）。
+- [x] `testing/harnesses/table-compat` 实际包含 A7 用例，但判据真源 `testing/plans/table-compat.md` 与 `AGENTS.md` 只列 A1–A6；已统一真源与 harness 编号（A7 已补入真源，验收规则已迁入 `worm-print-acceptance`，不再手写编号）。
 - [ ] 画布设计态循环预览中，布局容器内嵌套表格的第二层明细数组行仍显示表达式占位符（绑定、导出与出纸链路已完成数据插值）；需补齐设计态嵌套表格明细行的样例数据绑定。
+- [x] 测试与验收规则从 `AGENTS.md` 迁出收口到 `.agents/skills/worm-print-acceptance/SKILL.md`，发版前由 `releasing-official-version` 强制加载执行全量门禁；开发期不再强制测试矩阵。

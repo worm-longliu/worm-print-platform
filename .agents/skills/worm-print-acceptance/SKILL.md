@@ -1,9 +1,9 @@
 ---
 name: worm-print-acceptance
-description: Use when 在 worm-print-platform 完成一处改动、准备提交/合并/发版前要验收，或改动命中分页、服务端渲染与字体、设计器交互、插件与交付链路中任一面。提供按变更面组织的必跑命令矩阵、断言强度自检（识别假绿）、证据留存规范与失败分层排查路径。关键词：验收、自测、回归、提交前检查、test:pagination、假绿、断言强度、出图字体、续页留白、PDF 字节校验、PR 交付。
+description: Use when worm-print-platform 准备发布正式版或发版前需要全量兜底验收（由 releasing-official-version 强制加载）；开发期不强制加载。提供发布前全量必跑矩阵、断言强度自检（识别假绿）、证据留存规范与失败分层排查路径。关键词：发布验收、全量回归、发版门禁、test:pagination、export:lab、table-compat、假绿、断言强度、出图字体、续页留白、PDF 字节校验。
 metadata:
-  version: "0.2.0"
-  updated: "2026-12-13"
+  version: "0.3.0"
+  updated: "2026-12-25"
 ---
 
 # worm-print-platform 验收
@@ -12,9 +12,26 @@ metadata:
 
 ## 0. 开始前
 
-- 读根 `AGENTS.md` 验收清单，两者冲突时以 `AGENTS.md` 为准。
-- 判定改动面：一个改动可能同时命中多个面（如改分页引擎又改渲染服务），取**并集**全跑。
+- 本文件是发布前验收门禁与执行矩阵的唯一真源，判据内容以 `testing/plans/*.md` 为准；开发期不强制加载，开发完成后由 `releasing-official-version` 强制加载并在发版前执行全量门禁。
+- 判定改动面：一个改动可能同时命中多个面（如改分页引擎又改渲染服务），取**并集**全跑；发布兜底执行下方「发布前全量门禁」。
 - 先复现：能复现的故障，修之前先留失败证据；不能复现的，缩到最小样本再动手。
+
+## 0.1 发布前全量门禁（发版前必跑，任一红阻断发布）
+
+```bash
+npm run build
+npm test                  # 串行跑全部 workspace
+npm run test:pagination   # 分页引擎与分页行为全量
+npm run export:lab        # PDF/OFD 双路径固定样例
+npm run test:table-compat # 表格嵌套兼容判据真源全部判据
+npm run ofd:lab           # OFD 语料回归（L4 发版档）
+npm run verify:i18n       # 文案键校验
+```
+
+- 分页：`npm run test:pagination` 不含 core 全量，须同时有 `npm test` 覆盖 core。
+- PDF/OFD：`npm run export:lab` 固定样例「健康体检报告 + 纵横混排」缺一不可，双路径（浏览器打印引擎 vs 直接导出）逐页比对页尺寸、文字旋转方向、文本退化与页脚连续性；`npm run ofd:lab` 覆盖 L4 语料回归；L5 三端抽验离线时必须在报告写明未覆盖与原因；不得只跑插件单元用例结案。
+- 表格嵌套：`npm run test:table-compat` 以 `testing/plans/table-compat.md` 为判据真源，全部判据一条不漏，SKIP 须写明原因；不得只跑包内单元用例结案。
+- 证据：命令、退出码、关键输出行与产物路径写入交付/发布说明。
 
 ## 1. 改动面 → 必跑矩阵
 
@@ -28,7 +45,8 @@ metadata:
 | `packages/canvas` / 设计器交互 | `npm test -w @worm-print-platform/canvas` + `npm run typecheck -w @worm-print-platform/canvas` | 全绿 + 浏览器实测交互 |
 | `packages/plugin-kit`、`packages/contract` | 对应 `npm test -w <包名>` | 全绿 |
 | `marketplace/plugins/*` | 对应包 `npm test -w <包名>` + `npm run build` | 全绿，dist 由 src 生成 |
-| PDF、OFD 导出链路（export-pdf、export-ofd 插件、core 转子与导出参数组装、render 出纸） | `npm test -w <插件包>` **和** `npm run export:lab`（判据与矩阵真源：`testing/plans/pdf-ofd-export.md`；路由见 `references/export.md`） | harness 退出码 0（全矩阵：两固定样例 × 旋转档 × PDF、OFD × 双路径逐页比对全绿）；不得只跑插件单元用例结案 |
+| PDF、OFD 导出链路（export-pdf、export-ofd 插件、core 转子与导出参数组装、render 出纸） | `npm test -w <插件包>` **和** `npm run export:lab` **和** `npm run ofd:lab`（判据与矩阵真源：`testing/plans/pdf-ofd-export.md`；路由见 `references/export.md`） | harness 退出码 0（全矩阵：两固定样例 × 旋转档 × PDF、OFD × 双路径逐页比对全绿；L4 语料回归全绿；L5 离线写明未覆盖与原因）；不得只跑插件单元用例结案 |
+| 表格嵌套兼容（`packages/core/src/render/*`、`packages/core/src/designer/plugins/{table,cell}.ts`、`element-path.ts`、`packages/canvas/src/core/store.ts`） | `npm run test:table-compat`（判据真源：`testing/plans/table-compat.md`） | 判据真源中全部判据一条不漏，SKIP 须写明原因；不得只跑包内单元用例结案 |
 | 仅文档 / 技能 | `npm run verify:i18n`（若动 i18n）、链接核验、受影响包不回归 | 无坏链，无包被误改 |
 
 注意两条常被忽略的边界：

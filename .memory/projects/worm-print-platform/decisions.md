@@ -65,3 +65,11 @@
 - 生效范围：`div` 各排布模式吃 `verticalAlign`（固定列位不吃水平），`cell` 仅 `flow` 生效；`cell absolute` 两轴均不参与。单元格内首层 `div` 的 0 宽高在出纸端解析为单元格内容区尺寸（固定行高才解析高，自适应行高退回 auto），与画布 `resolveInheritedNestedBox` 同口径；画布槽位同步偏移、拖拽写回扣偏移。
 - 属性台：容器布局分组与作用域布局编辑器新增两轴对齐控件；单元格自带对齐区在单元格有布局容器且无直接文本时置灰并提示转去容器属性台；采样登记表 `animal-groups` 配 `verticalAlign: middle` 并补真实 Chromium 几何断言。
 - 证据：`docs/superpowers/specs/2026-12-21-container-content-alignment-requirements.md`、`docs/superpowers/plans/2026-12-21-container-content-alignment.md`；Orca 委托 OpenCode 实施 dispatch `ctx_84be406cb431`（model `opencode/subq-savant-1.4-free`）。
+
+### 2026-12-25 11:38 (openclaw) table-compat 判据真源补齐 A7，编号不再手写
+- 容器嵌套示例 A7（一页多个 / 跨页分页 / 多页模板，3 个真实模板样例）补入 `testing/plans/table-compat.md` 第 3、4、6、8 节；`AGENTS.md` 验收清单第 6 条改为「判据真源中全部判据一条不漏」，`testing/harnesses/table-compat/README.md` 与 `src/assert.mjs` 注释同步去掉 A1–A6 硬编码。
+- 影响面仅文档与注释，harness 断言逻辑未改。
+
+### 2026-12-25 11:45 (openclaw) 测试规则迁出 AGENTS.md，收口为发布前全量门禁
+- `AGENTS.md` 删除「验收清单」整节，`worm-print-acceptance` 索引改为发布前由 `releasing-official-version` 强制加载；开发期不再强制测试矩阵。
+- `.agents/skills/worm-print-acceptance/SKILL.md` 升为验收唯一真源（并入分页、export:lab、table-compat 判据，新增发布前全量门禁）；`releasing-official-version` Step 2 与 Quick Reference 强制加载并执行全量门禁；`testing/README.md`、`testing/plans/pdf-ofd-export.md`、export-lab README/cli、multi-agent-requirements 同步改引用。

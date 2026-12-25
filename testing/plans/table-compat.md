@@ -5,14 +5,13 @@
 
 ## 1. 范围与触发面
 
-验收「表格单元格内的嵌套容器 + 行级结构」改动：
+覆盖范围：表格单元格内的嵌套容器 + 行级结构改动，及布局容器内嵌套表格的真实示例输出。以下为发布前全量门禁关注面；改动命中时开发期按需自测，发布前由 `worm-print-acceptance` 执行全部判据：
 
 - `packages/core/src/render/{types,data-binder,pagination-engine,html-generator,nested-render}.ts`
 - `packages/core/src/designer/plugins/{table,cell}.ts`
 - `packages/core/src/designer/element-path.ts`
 - `packages/canvas/src/core/store.ts` 与表格/结构相关外壳
 
-触发条件：任何改动使表格、容器插件、元素路径或分页输出发生变化，或新增嵌套元素类型时。
 不适用：纯样式/文案改动，除非影响上述输出。
 
 ## 2. 测试分级
@@ -38,6 +37,7 @@
 | `table-paging` | harness 生成（30 数据行） | 跨页切片，覆盖 A4 |
 | `cell-child` | harness 生成 | 单元格内子元素，覆盖 A5 |
 | `path-ops` | harness 生成 | 行增删/合并后路径解析，覆盖 A6 |
+| `container-one-page-multi`、`container-pagination`、`container-multipage` | `demos/templates/template-loop-page-multi.json`、`template-container-pagination.json`、`template-container-multipage.json` | 真实容器嵌套示例，覆盖 A7 的一页多个、跨页分页与多页模板 |
 
 固定样例必须离线可跑，数据来自仓库内文件或 harness 自身构造。
 
@@ -51,8 +51,9 @@
 | A4 | 30 行数据表格分页 | 各页 `table-slice` 的数据行区间并集恰好为 `[dataStart, renderRows.length)`，无重复、无丢失 |
 | A5 | 数据行单元格带 children | children 的标记文本出现在该单元格的 `<td>` 起止标签之间 |
 | A6 | 删除/合并行后的元素路径 | 被删元素的路径 `resolveElementPath` 返回 `undefined`；保留兄弟元素的路径仍解析到原 id |
+| A7 | 容器嵌套表格的真实示例模板（一页多个 / 跨页分页 / 多页模板） | `container-one-page-multi` 只占 1 页，`data-div-index` 次数 = 循环项数、首项文本已插值、grid 列数 ≥ 2、6 个区块子元素齐全；`container-pagination` 跨页 ≥ 2 页，页眉/页脚/页码文本出现次数 = 页数、`共 N 页` 成立、数据行区间并集覆盖 `[dataStart, rows.length)` 且无重复、`合计` 仅在末页出现；`container-multipage` 保留 3 页模板，每页独立渲染且只占 1 页，页脚 `第 1 页 / 共 1 页` 与各页容器子元素、插值齐全 |
 
-断言强度要求：每条判据都必须能在「回退实现」时失败（A1 依赖真实旧产物、A2 独立计算容量、A4 检查并集而非总数、A5 检查文本位于 td 区间内）。
+断言强度要求：每条判据都必须能在「回退实现」时失败（A1 依赖真实旧产物、A2 独立计算容量、A4 检查并集而非总数、A5 检查文本位于 td 区间内、A7 检查页数/重复次数/数据行覆盖而非仅出现关键字）。
 
 ## 5. 执行规程
 
@@ -75,7 +76,7 @@ npm run test:table-compat
 
 准出：
 
-- A1–A6 全部 PASS（SKIP 不计入通过，必须有原因且由负责人签字）。
+- A1–A7 全部 PASS（SKIP 不计入通过，必须有原因且由负责人签字）。
 - L0/L2 对应包测试全绿。
 - 任何 FAIL 必须附最小复现与根因说明，不得以「已知问题」结案。
 
@@ -95,3 +96,4 @@ npm run test:table-compat
 | A4 | 表格切片与重复表头 | `packages/core/src/render/pagination-engine.test.ts` |
 | A5 | 单元格 children 渲染 | `packages/core/src/render/__tests__/nested-cell.test.ts` |
 | A6 | ElementPath 解析 | `packages/core/src/designer/element-path.test.ts` |
+| A7 | 容器嵌套表格示例真实渲染、分页与页眉页脚重复 | `packages/core/src/render/nested-table-render.test.ts`、`nested-table-pagination.test.ts`、`container-tail.test.ts` |

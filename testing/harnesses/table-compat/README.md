@@ -21,7 +21,7 @@ npm run test:table-compat
 | `src/cli.mjs` | 参数解析、用例编排、退出码 |
 | `src/harness.mjs` | 加载构建产物、渲染管线、合成测量值 |
 | `src/corpus.mjs` | 固定样例（真实模板 + 构造模板） |
-| `src/assert.mjs` | A1–A6 判据实现 |
+| `src/assert.mjs` | 判据实现（编号与内容以判据真源为准） |
 | `src/report.mjs` | JSON/Markdown 报告 |
 | `fixtures/tables.json` | 列表/表格数据 |
 | `fixtures/baseline/` | A1 基线 HTML（由改动前的 core 构建产物生成） |
