@@ -8,6 +8,7 @@ import samplingFormNestedTemplate from '../../../templates/template-sampling-for
 import tableGridSamplingTemplate from '../../../templates/template-table-grid-sampling.json' with { type: 'json' }
 import outpatientPrescriptionTemplate from '../../../templates/template-outpatient-prescription.json' with { type: 'json' }
 import nationalPrescriptionTemplate from '../../../templates/template-national-prescription.json' with { type: 'json' }
+import prescriptionGroupsTemplate from '../../../templates/template-prescription-groups.json' with { type: 'json' }
 
 // 国标处方笺示例数据：业务上的「组 → 药品列表」展平为表格视觉行，
 // 用法作为紧跟组末的 usage 行，天数由 mergeSameValue 自动跨组内药品行合并。
@@ -11921,4 +11922,91 @@ SAMPLES.push({
     },
   },
   template: samplingFormNestedTemplate,
+})
+
+// ───────────────────────── 示例：处方笺（动态布局容器按组循环 + 嵌套表格按药品行循环） ─────────────────────────
+SAMPLES.push({
+  id: 'prescription-groups',
+  name: '处方笺 · 分组循环',
+  group: '单据',
+  desc: '一组药品一个动态布局容器实例，组内嵌套表格循环药品行；疗程格按值纵向合并，用法随组放在表脚，整组换页不拆开。',
+  paper: 'A5 纵向 · 132mm 版心',
+  fields: [
+    { id: 'pg-1', fieldKey: 'qrContent', fieldLabel: '二维码内容', fieldType: 'string', sortOrder: 1 },
+    { id: 'pg-2', fieldKey: 'hospitalName', fieldLabel: '医疗机构', fieldType: 'string', sortOrder: 2 },
+    { id: 'pg-3', fieldKey: 'prescriptionType', fieldLabel: '处方类型', fieldType: 'string', sortOrder: 3 },
+    { id: 'pg-4', fieldKey: 'prescNo', fieldLabel: '处方编号', fieldType: 'string', sortOrder: 4 },
+    { id: 'pg-5', fieldKey: 'issuedAt', fieldLabel: '开具日期', fieldType: 'date', sortOrder: 5 },
+    { id: 'pg-6', fieldKey: 'outpatientNo', fieldLabel: '门诊编号', fieldType: 'string', sortOrder: 6 },
+    { id: 'pg-7', fieldKey: 'patientName', fieldLabel: '姓名', fieldType: 'string', sortOrder: 7 },
+    { id: 'pg-8', fieldKey: 'sex', fieldLabel: '性别', fieldType: 'string', sortOrder: 8 },
+    { id: 'pg-9', fieldKey: 'age', fieldLabel: '年龄', fieldType: 'number', sortOrder: 9 },
+    { id: 'pg-10', fieldKey: 'idCard', fieldLabel: '身份证号', fieldType: 'string', sortOrder: 10 },
+    { id: 'pg-11', fieldKey: 'department', fieldLabel: '科别', fieldType: 'string', sortOrder: 11 },
+    { id: 'pg-12', fieldKey: 'feeType', fieldLabel: '费别', fieldType: 'string', sortOrder: 12 },
+    { id: 'pg-13', fieldKey: 'diagnosis', fieldLabel: '临床诊断', fieldType: 'string', sortOrder: 13 },
+    { id: 'pg-14', fieldKey: 'groups', fieldLabel: '药品组', fieldType: 'list', sortOrder: 14 },
+    { id: 'pg-15', fieldKey: 'groups.usage', fieldLabel: '用法', fieldType: 'string', sortOrder: 15 },
+    { id: 'pg-16', fieldKey: 'groups.frequency', fieldLabel: '频次', fieldType: 'string', sortOrder: 16 },
+    { id: 'pg-17', fieldKey: 'groups.courseDays', fieldLabel: '疗程天数', fieldType: 'number', sortOrder: 17 },
+    { id: 'pg-18', fieldKey: 'groups.lines', fieldLabel: '药品行', fieldType: 'list', sortOrder: 18 },
+    { id: 'pg-19', fieldKey: 'groups.lines.name', fieldLabel: '药品名称', fieldType: 'string', sortOrder: 19 },
+    { id: 'pg-20', fieldKey: 'groups.lines.spec', fieldLabel: '规格', fieldType: 'string', sortOrder: 20 },
+    { id: 'pg-21', fieldKey: 'groups.lines.pack', fieldLabel: '包装数量', fieldType: 'number', sortOrder: 21 },
+    { id: 'pg-22', fieldKey: 'groups.lines.packUnit', fieldLabel: '包装单位', fieldType: 'string', sortOrder: 22 },
+    { id: 'pg-23', fieldKey: 'groups.lines.dispenseQty', fieldLabel: '发药数量', fieldType: 'number', sortOrder: 23 },
+    { id: 'pg-24', fieldKey: 'groups.lines.dispenseUnit', fieldLabel: '发药单位', fieldType: 'string', sortOrder: 24 },
+    { id: 'pg-25', fieldKey: 'amount', fieldLabel: '金额', fieldType: 'number', sortOrder: 25 },
+    { id: 'pg-26', fieldKey: 'doctor', fieldLabel: '医师', fieldType: 'string', sortOrder: 26 },
+  ],
+  data: {
+    qrContent: 'https://example.com/prescription/2400006',
+    hospitalName: '示例医院',
+    prescriptionType: '普通',
+    prescNo: '2400006',
+    issuedAt: '2024-05-20',
+    outpatientNo: '0000008',
+    patientName: '张三',
+    sex: '男',
+    age: 33,
+    idCard: '310101199101011234',
+    department: '内科门诊',
+    feeType: '普通',
+    diagnosis: '先天性冠状动脉动静脉瘤；上呼吸道感染',
+    groups: [
+      {
+        usage: '静脉输液',
+        frequency: '每日两次',
+        courseDays: 3,
+        lines: [
+          { name: '50%葡萄糖注射液', spec: '20ml', pack: 6, packUnit: '瓶', dispenseQty: 1, dispenseUnit: '瓶' },
+          { name: '氨茶碱注射液', spec: '0.25g', pack: 12, packUnit: '支', dispenseQty: 2, dispenseUnit: '支' },
+          { name: '呋塞米注射液', spec: '2ml:20mg', pack: 18, packUnit: '支', dispenseQty: 3, dispenseUnit: '支' },
+        ],
+      },
+      {
+        usage: '静脉输液',
+        frequency: '每日三次',
+        courseDays: 3,
+        lines: [
+          { name: '阿莫西林胶囊', spec: '0.25g×50粒', pack: 1, packUnit: '盒', dispenseQty: 2, dispenseUnit: '粒' },
+        ],
+      },
+      {
+        usage: '口服',
+        frequency: '每日三次',
+        courseDays: 7,
+        lines: [
+          { name: '阿奇霉素分散片', spec: '25mg×6片', pack: 11, packUnit: '盒', dispenseQty: 3, dispenseUnit: '片' },
+        ],
+      },
+    ],
+    amount: 876.44,
+    doctor: '李医生',
+    reviewer: '',
+    checker: '',
+    dispenser: '',
+    issuer: '',
+  },
+  template: prescriptionGroupsTemplate,
 })

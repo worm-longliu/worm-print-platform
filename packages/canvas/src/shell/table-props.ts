@@ -323,6 +323,25 @@ function gridFields(ctx: ShellCtx, el: RuntimeElement): El[] {
   ]
 }
 
+/** 列表数据源选择行：顶层表格设置与作用域内嵌套表格共用；下拉选项与回写统一为 {fieldKey} */
+function tableDataSourceRow(ctx: ShellCtx, el: RuntimeElement): El {
+  const o = el.options
+  const listFields = ctx.store.fields
+    .filter(f => f.fieldType === 'list')
+    .map(f => ({ value: `{${f.fieldKey}}`, label: f.fieldLabel }))
+  return gateItem(ctx, 'ct-table-source', selectRow(
+    tr(ctx, 'tableProps.k350'), o.dataSource ?? '', listFields,
+    (v) => commitTableOptions(ctx, el, { dataSource: v || undefined }), true,
+  ))
+}
+
+/** 作用域内嵌套表格只暴露列表数据源；行/列/单元格/分页等结构分组仍在作用域外提供 */
+export function tableDataSourceGroup(ctx: ShellCtx, el: RuntimeElement): El {
+  return group(ctx, 'table-settings', tr(ctx, 'tableProps.k349'), 'Grid', [
+    pdForm([tableDataSourceRow(ctx, el)]),
+  ])
+}
+
 /** 表格设置：列表数据源、表格级默认样式、逐列列宽 */
 export function tableSettingsGroup(ctx: ShellCtx, el: RuntimeElement): El {
   const s = ctx.store
@@ -331,9 +350,6 @@ export function tableSettingsGroup(ctx: ShellCtx, el: RuntimeElement): El {
   const widths = o.tableColWidths ?? []
   /** 页面打印范围宽度（mm）：与 shell/table.ts 的列宽拖拽同一上限口径 */
   const maxTableWidth = s.paperSize.width - s.templateData.margins.left - s.templateData.margins.right
-  const listFields = s.fields
-    .filter(f => f.fieldType === 'list')
-    .map(f => ({ value: `{${f.fieldKey}}`, label: f.fieldLabel }))
 
   /** 表格级默认的出厂值就是新建表格时被写上的那组字面值：删键会让 matrixCellStyle 的判空跳过整条声明、
    *  落进 CSS 继承从而改变出纸，所以这三项必须写回字面值而非删键——与元素级同一条派生规则自动覆盖。 */
@@ -346,7 +362,7 @@ export function tableSettingsGroup(ctx: ShellCtx, el: RuntimeElement): El {
   return group(ctx, 'table-settings', tr(ctx, 'tableProps.k349'), 'Grid', [
     pdForm([
       ...gridFields(ctx, el),
-      selectRow(tr(ctx, 'tableProps.k350'), o.dataSource ?? '', listFields, (v) => commit({ dataSource: v || undefined }), true),
+      tableDataSourceRow(ctx, el),
       h('div', { class: 'pd-field' }, [
         h('span', { class: 'pd-label' }, [h('span', { class: 'pd-label-t', text: tr(ctx, 'tableProps.k351') }), tableReset('tableDefaultFontFamily')]),
         renderFontSelect({

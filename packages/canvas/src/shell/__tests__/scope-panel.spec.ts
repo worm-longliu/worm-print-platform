@@ -317,8 +317,11 @@ describe('属性台作用域', () => {
     expect(store.resolvePath(innerPath)!.element.options.height).toBe(9)
   })
 
-  it('舞台直接子节点为表格时隐藏行/列/单元格/表格设置/分页等结构分组', () => {
+  it('舞台直接子节点为表格时隐藏行/列/单元格/分页等结构分组，保留列表数据源设置', () => {
     const store = new DesignerStore()
+    store.fields = [
+      { id: 'f1', fieldKey: 'groups.lines', fieldLabel: '药品行', fieldType: 'list', sortOrder: 1 },
+    ]
     const table = store.addElement('table' as ElementType, {
       left: 10, top: 10,
       tableColWidths: [40],
@@ -333,7 +336,13 @@ describe('属性台作用域', () => {
     const tablePath: ElementPath = { rootId: 'root', steps: [{ relation: 'children', id: table.id }] }
     store.setNestedSelection(tablePath)
     const host = paint(ctxOf(store, scope, scope))
-    expect(groupByTitle(host, '表格设置')).toBeNull()
+    const settings = groupByTitle(host, '表格设置')
+    expect(settings).not.toBeNull()
+    const select = settings!.querySelector<HTMLSelectElement>('select.pd-select')!
+    expect([...select.options].map(o => o.value)).toContain('{groups.lines}')
+    select.value = '{groups.lines}'
+    select.dispatchEvent(new Event('change'))
+    expect(store.resolvePath(tablePath)!.element.options.dataSource).toBe('{groups.lines}')
     expect(groupByTitle(host, '行属性')).toBeNull()
     expect(groupByTitle(host, '分页')).toBeNull()
     // 表格自身仍可编辑位置尺寸

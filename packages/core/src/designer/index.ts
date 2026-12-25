@@ -81,7 +81,8 @@ export * from './utils/default-config.js'
 export * from './utils/table-matrix.js'
 export * from './utils/table-header-repeat.js'
 export * from './utils/table-grid.js'
-export { previewGridRows } from '../render/data-binder.js'
+export { previewGridRows, resolveListSource } from '../render/data-binder.js'
+export type { ListSourceResult } from '../render/data-binder.js'
 export {
   isPureDataSourcePath,
   parseDataSource,
