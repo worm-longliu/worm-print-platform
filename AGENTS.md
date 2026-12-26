@@ -30,6 +30,7 @@
 - **插件同权铁律（强制）**：新增设计器元素或扩展必须通过 `core/designer`（`defineElementPlugin`）与 `plugin-kit`（`defineElementUI`）双层注册表接入，严禁在 `canvas` 核心/外壳硬编码具体插件元素的分支逻辑。
 - **单一真源与禁改派生产物铁律（强制）**：严禁直接手改任何派生产物或兼容镜像（包括 `packages/echarts/dist`、`packages/canvas/src/styles/designer.css`、`packages/canvas/src/core/icons.ts` 以及各包 `dist/`）。改 ECharts 只能改 `marketplace/plugins/echarts/src`；改样式/图标只能改 `packages/core/src/styles/*` 并运行派生脚本；界面与插件文案必须走 `core/i18n`，禁止硬编码中英文。
 - **安全与同构铁律（强制）**：模板表达式求值与渲染管线严禁引入 `eval`、`new Function` 或未经净化的危险 HTML 注入；渲染与分页规则必须在 `core` 同构维护，确保浏览器预览、`render` 服务端与 `client` 客户端三端产出一致，禁止在单端写死破坏同构的私有渲染补丁。
+- **表达式全路径铁律（强制）**：新建或升级的模板中，数据源（`dataSource`）与字段绑定表达式以及表达式弹窗展示、插入、复制的字段 key，一律使用完整路径并以 `{...}` 表达式确认（根级字段如 `{prescNo}` 本身即全路径）；严禁在循环或嵌套作用域中使用 `{usage}`、`{name}` 等脱离当前项语义的裸短字段，严禁依赖隐式数据源推断（如 `fields[0]`、第一个数组兜底）。循环遍历优先用不带写死下标的相对全路径（如 `{groups.lines.name}`，随当前循环项求值）；确需固定引用特定分组/行时才用 `[n]` 数值 Key（如 `{groups[1].usage}`），避免把循环写死成只出某一组。路径编译与解析统一使用 `core` 的 `packages/core/src/render/path.ts`（`compilePath` / `readCompiledPath` 等），禁止各端自行字符串切分另写解析。新建/升级的模板必须显式声明 `dataSourceVersion: 2` 并通过 contract 严格校验（所有 `dataSource` 为 `{expr}`、`flowList` 显式声明）；未带 `dataSourceVersion: 2` 的历史模板保持零迁移兼容，严禁顺手批量改写存量模板。细则与裁决见 `docs/superpowers/specs/2026-12-25-datasource-expression-fullpath-requirements.md` 与 `docs/superpowers/specs/2026-12-26-datasource-fullpath-decisions.md`。
 - **最小实现**：只写需求必需代码，不做超出需求的扩展，不为一次性代码提前抽象；每行改动都应能追溯到用户请求。
 - **外科手术式修改**：控制行为与影响面，不混入无关重构；新增、修改和直接相关调用链必须符合当前规范。
 - **存量问题边界**：本次触碰到的无用 import、无用变量、过期命名应清理；无关存量问题不默默重构，先提示风险并建议单独处理。

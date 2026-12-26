@@ -31,3 +31,7 @@
 - 用户明确要求：只要代码提交并推送，就必须同时推送到 Gitee 与 GitHub 两个仓库，不得只推一端。
 - 远端对应：Gitee = `origin`（`git@gitee.com:liulong_oschina/worm-print-platform.git`）；GitHub = `github`（`git@github.com:worm-longliu/worm-print-platform.git`）；两端均为 SSH。
 - 证据：用户 2026-12-19 会话指示；`git remote -v`。
+
+### 2026-12-26 08:25 (workbuddy) 表达式全路径铁律
+- 新建/升级模板的数据源（`dataSource`）与字段绑定表达式、表达式弹窗展示/插入/复制的 key 一律为全路径 `{...}`；严禁循环/嵌套作用域裸短字段与隐式数据源推断；循环优先相对全路径（`{groups.lines.name}`），固定取某组/项才用 `[n]`（`{groups[1].usage}`）；路径解析统一走 `core` 的 `packages/core/src/render/path.ts`；新建/升级模板显式声明 `dataSourceVersion: 2`；历史无标记模板零迁移、不批量改写。
+- 证据：`AGENTS.md` 第三节「表达式全路径铁律（强制）」；`docs/superpowers/specs/2026-12-25-datasource-expression-fullpath-requirements.md`（R1–R4）与 `docs/superpowers/specs/2026-12-26-datasource-fullpath-decisions.md`（D1–D5、D7）；用户 2026-12-26 会话明确指示升级为项目铁律。
