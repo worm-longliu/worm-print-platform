@@ -7,6 +7,10 @@
 
 我需要你来解决一个问题：能否在兼容历史模板的情况下，让后续所有的模板都按照最新的需求来执行？
 
+## 提示词优化结果文档
+
+- 设计器工作台布局重构提示词优化（三轮讨论＋提示词修订版 v2＋待确认问题清单）：`docs/reports/2026-12-26-designer-layout-prompt-optimization.md`（待 owner 对 Q1/Q4/Q5/Q6/Q7/Q8/Q9 拍板后再用 v2 驱动下游六部分方案设计；本次仅定目标与方案，未改代码）。
+
 ## 遗留问题登记
 
 - [x] `testing/harnesses/table-compat` 实际包含 A7 用例，但判据真源 `testing/plans/table-compat.md` 与 `AGENTS.md` 只列 A1–A6；已统一真源与 harness 编号（A7 已补入真源，验收规则已迁入 `worm-print-acceptance`，不再手写编号）。
