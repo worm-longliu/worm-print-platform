@@ -850,6 +850,10 @@ textarea.pd-input {
 }
 .pd-rule-line .preset-color-trigger { flex: 0 0 30px; width: 30px; }
 .pd-fx-wrap { margin-left: var(--pd-space-4); flex: none; }
+/* 数据源/表达式字段选择：输入框 + 打开表达式弹框按钮（所有字段选择统一走弹框） */
+.pd-expression-picker { display: flex; align-items: center; gap: var(--pd-space-4); width: 100%; }
+.pd-expression-picker > .pd-input { flex: 1 1 0; min-width: 0; }
+.pd-expression-picker > .pd-button.small { flex: none; }
 .pd-rule-line .pd-rule-fx.active, .pd-fx-wrap .pd-fx-btn.active {
   border-color: var(--pd-accent);
   color: var(--pd-accent);

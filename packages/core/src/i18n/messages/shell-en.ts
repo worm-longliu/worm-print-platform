@@ -11,6 +11,7 @@ export const shellEn: Record<string, string> = {
   'binding.k9': "Content",
   'binding.k10': "Enter content; supports {field} expressions",
   'binding.k11': "Clear binding",
+  'binding.k12': "Select field",
   'canvas.k11': "Header",
   'canvas.k12': "Footer",
   'canvas.k13': "+ Element",

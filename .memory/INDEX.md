@@ -9,6 +9,10 @@
 
 ## 最近 7 天
 
+### 2026-12-26 08:02 (workbuddy) 数据源表达式全路径与数值 Key 实施完成
+- 分支 `feat/datasource-fullpath-expression` 落地：core 新增 `path.ts`（编译 [n] 下标、双上下文求值、不可变结构共享补丁）与 `path-index.ts`（全路径+数值 Key 候选、上限防膨胀）；弹窗与三类元素数据源入口统一表达式弹框；模板级 `dataSourceVersion: 2` 实现历史兼容与新规严格校验。裁决记录见 `docs/superpowers/specs/2026-12-26-datasource-fullpath-decisions.md`。
+- 全量验收通过：`npm test`、`test:pagination`、`test:table-compat`、`verify:i18n`；内置浏览器两轮全模板 87/87（相对路径）与 80/80（完整路径+数值 Key）全 PASS；新增 `demos/scripts/verify-fullpath-scenarios.mjs`。分支已提交待人工复测合入。
+
 ### 2026-12-25 22:05 (workbuddy) 数据源表达式化需求原型记录落盘
 - 新建 `docs/superpowers/specs/2026-12-25-datasource-expression-fullpath-requirements.md`：R1 三类元素数据源统一表达式确认、R2 数组分组显示数值 Key、R3 表达式弹窗字段全是全路径、R4 兼容历史模板且新模板按新规执行；含处方 `groups → lines` 两层数组交互原型、验收标准与开放问题，不限定技术方案，供其他 Agent 独立求解。
 - 用户已确认「全路径」落点为表达式弹窗字段选择，并要求支持多层嵌套与数组嵌套数组；未提交 Git。
@@ -78,11 +82,6 @@
 - 修复图层面板点击单元格内更深层子元素时整表被绘制成选中态：`renderDesignElement` 根抑制与 `table.ts` `cellOnly` 由「仅单元格」扩展到「表格内任意嵌套选中」，只高亮目标子元素。
 - 证据：canvas 全量 784/784（新增 `nested-elements.spec.ts` 复现用例，修复前失败）；`memory:check` 通过。
 
-### 2026-12-19 22:10 (subq)
-- 图层 AI 提示词复制补齐表格单元格：单元格中间节点没有 element，原按钮条件直接跳过；现单元格 id 优先、缺 id 回退路径 key，内容含「单元格 (行,列)」与可读路径。复制按钮提示由原生 title 改为 data-tip，`.layer-panel` 接入 JS fixed 浮层并关闭同处 CSS 气泡。
-- 按 owner 澄清，「抽屉」实为 Tip：悬停直接展示提示词全文（动作名 + 多行内容），不另做抽屉；`.pd-hover-tip` 加 `white-space: pre-line`，data-tip 与剪贴板共用同一份内容。
-- 证据：canvas 783/783、canvas typecheck；`layer-prompt.spec.ts` 新增单元格复制、data-tip 多行内容与真实 shadow 浮层集成用例。
-
 ### 2026-12-19 21:50 (codebuddy)
 - 新增图层 AI 提示词复制：左栏「图层」选中行行内按钮，复制模板名称 / 图层 ID / 图层名称（嵌套附可读路径），模板名取页面名回退 `document.title`；三语 i18n 与样式派生已补齐。
 - 证据：canvas 780/780、core 2022/2022、i18n:check 1000 键、真实 Chrome 点击与剪贴板校验通过；`test:tokens` 仍为存量 17 处基线漂移，本次未新增裸值。
@@ -114,5 +113,6 @@
 
 ## 更早会话
 
+- 2026-12-19（1 条）：图层 AI 提示词复制补齐表格单元格与 Tip 口径 → `sessions/2026-12-19-早期会话.md`
 - 2026-12-16（6 条）：区块小画布浮层、嵌套选中与拖拽、Vue3 demo 字体容错、export-xlsx 接入 → `sessions/2026-12-16-早期会话.md`
 - 2026-12-15（6 条）：记忆体系初始化、代码索引、嵌套布局修复、采样登记表 PDF 对齐、PDF 导出字体、export:lab 全矩阵 → `sessions/2026-12-15-早期会话.md`

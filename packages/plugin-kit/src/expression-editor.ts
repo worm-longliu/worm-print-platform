@@ -68,7 +68,7 @@
 //   内部状态是闭包对象 state（activeTab/searchText/expression/binding），配一个 repaint(root) 做显式重绘
 //   （页签高亮、搜索占位、列表、文本域、预览）；换 target 就重新调用本函数拿新 DOM，无需 update 接口。
 import { DEFAULT_DEMO_DATA, copyTextToClipboard, evaluateTemplate, filterGroups, groupFields } from '@worm-print-platform/core/designer'
-import type { PrintBusinessField } from '@worm-print-platform/core/designer'
+import type { PathIndex, PrintBusinessField } from '@worm-print-platform/core/designer'
 import { t as globalT } from '@worm-print-platform/core/i18n'
 import type { Translate } from '@worm-print-platform/core/i18n'
 
@@ -118,6 +118,8 @@ export interface ExpressionEditorOptions {
   demoData?: Record<string, any>
   /** 字段行显示模式；缺省 / 非法值按 both（中文名 + key） */
   fieldDisplay?: FieldDisplayMode
+  /** 全路径 + 数值 Key 候选索引；提供时优先于 fields，供表达式弹窗展示与插入 */
+  pathIndex?: PathIndex
   /** 当前 locale 的翻译函数；缺省用全局 t */
   t?: Translate
   /** 关闭弹窗 */
@@ -237,7 +239,7 @@ const chineseKeyHint = (key: string): string =>
   `字段「${key}」含中文，请用 {${key}} 引用（函数参数内写 ${key}）；中文可直接在 {} 中使用，无需 data['...'] 方括号`
 
 /** 单一 {字段} 形式才回写 binding/title（对应 Vue 3 轨 拖字段时 formatter + title 同源） */
-function pureFieldBinding(expr: string, fields: PrintBusinessField[]): PrintBusinessField | null {
+function pureFieldBinding(expr: string, fields: readonly PrintBusinessField[]): PrintBusinessField | null {
   const matched = /^\{\s*([^{}]+?)\s*\}$/.exec(expr.trim())
   if (!matched) return null
   const key = matched[1] ?? ''
@@ -362,6 +364,8 @@ export function renderExpressionEditor(opts: ExpressionEditorOptions, target: Ex
     updateKeyHint(root)
   }
 
+  const selectableFields = opts.pathIndex?.fields ?? opts.fields ?? []
+
   const listItems = (): unknown[] => {
     if (state.activeTab === 'variable') {
       return matchKeyword(getSystemVariables(), state.searchText).map(sv => h('div', {
@@ -385,7 +389,7 @@ export function renderExpressionEditor(opts: ExpressionEditorOptions, target: Ex
         }, [itemInfo(fn.label, `${fn.name}()`)])),
       ]))
     }
-    const groups = filterGroups(groupFields(opts.fields ?? []), state.searchText)
+    const groups = filterGroups(opts.pathIndex?.groups ?? groupFields(opts.fields ?? []), state.searchText)
     if (!groups.length) return [h('p', { class: 'pd-empty', text: tr('expression.k27') })]
     const nodes: unknown[] = []
     for (const group of groups) {
@@ -531,7 +535,7 @@ export function renderExpressionEditor(opts: ExpressionEditorOptions, target: Ex
       opts.onClose()
       return
     }
-    const field = pureFieldBinding(formatter, opts.fields ?? [])
+    const field = pureFieldBinding(formatter, selectableFields)
     opts.onApply(field ? { formatter, binding: field.fieldKey, title: field.fieldLabel } : { formatter })
     opts.onClose()
   }

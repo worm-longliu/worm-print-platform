@@ -5,6 +5,7 @@ import {
   calcMultiResizeRects, calcResizeRect, computeFitScale, computeAdsorb, computeResizeAdsorb, computeUnionRect,
   findMainCell, FIT_SCALE_MIN_PERCENT, generateId, getPaperDimensions, getZoneRects, MIN_SCALE_PERCENT,
   mmToPx, nextWheelScale, pxToMm, resolveElementBoxes, scaleTableMatrix,
+  buildPathIndex, DEFAULT_DEMO_DATA,
 } from '@worm-print-platform/core/designer'
 import {
   buildFontFaceCss,
@@ -885,8 +886,12 @@ export class PrintDesignerElement extends HTMLElement {
     if (this.exprMountedFor === this.exprTarget) return
     stale.forEach(n => n.remove())
     const target = this.exprTarget
+    const fields = [...(target.fields ?? this.store.fields)]
+    const dataRoot = this.designData?.[0] ?? DEFAULT_DEMO_DATA
     render(renderExpressionEditor({
-      fields: [...(target.fields ?? this.store.fields)],
+      fields,
+      pathIndex: buildPathIndex(dataRoot, fields),
+      demoData: dataRoot,
       fieldDisplay: this.state.fieldDisplay,
       t: this.ctx.t,
       onClose: () => this.closeExpression(),
@@ -941,7 +946,7 @@ export class PrintDesignerElement extends HTMLElement {
       ? nestedEl
       : this.store.elements.find(e => e.id === target.elementId)
     let value = next.formatter ?? ''
-    if (path === 'options.dataSource' && String(targetEl?.printElementType?.type ?? '') === 'div') {
+    if (path === 'options.dataSource') {
       value = normalizeDataSourceValue(value)
     }
     if (path.startsWith('options.')) {
@@ -951,7 +956,7 @@ export class PrintDesignerElement extends HTMLElement {
         return
       }
       const patch: Record<string, unknown> = { [path.slice('options.'.length)]: value || undefined }
-      if (next.title !== undefined) patch.title = next.title
+      if (next.title !== undefined && path !== 'options.dataSource') patch.title = next.title
       if (nestedPath && nestedEl?.id === target.elementId) {
         this.store.updateElementAtPath(nestedPath, patch as never)
       } else {

@@ -120,6 +120,7 @@ export function createTemplateDataSchema(elementSchema: z.ZodTypeAny = printElem
       rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
     }).catchall(z.unknown()).optional(),
     plugins: pluginsDeclarationSchema,
+    dataSourceVersion: z.literal(2).optional(),
   }).catchall(z.unknown())
 }
 
@@ -131,6 +132,7 @@ export function createMultiPageTemplateDataSchema(pageSchema: z.ZodTypeAny = tem
     version: z.literal(1).optional(),
     pages: z.array(pageSchema).min(1),
     plugins: pluginsDeclarationSchema,
+    dataSourceVersion: z.literal(2).optional(),
   }).catchall(z.unknown())
 }
 

@@ -335,13 +335,18 @@ describe('属性台作用域', () => {
     const scope: ElementPath = { rootId: 'root', steps: [] }
     const tablePath: ElementPath = { rootId: 'root', steps: [{ relation: 'children', id: table.id }] }
     store.setNestedSelection(tablePath)
-    const host = paint(ctxOf(store, scope, scope))
+    const fired: Array<{ type: string; detail: unknown }> = []
+    const host = paint(ctxOf(store, scope, scope, fired))
     const settings = groupByTitle(host, '表格设置')
     expect(settings).not.toBeNull()
-    const select = settings!.querySelector<HTMLSelectElement>('select.pd-select')!
-    expect([...select.options].map(o => o.value)).toContain('{groups.lines}')
-    select.value = '{groups.lines}'
-    select.dispatchEvent(new Event('change'))
+    const input = settings!.querySelector<HTMLInputElement>('[data-focus-key="table:options.dataSource"]')!
+    expect(input).not.toBeNull()
+    const picker = settings!.querySelector<HTMLButtonElement>('.pd-expression-picker button')!
+    picker.click()
+    expect(fired.some(e => e.type === 'open-expression'
+      && (e.detail as { targetPath?: string })?.targetPath === 'options.dataSource')).toBe(true)
+    input.value = '{groups.lines}'
+    input.dispatchEvent(new Event('change'))
     expect(store.resolvePath(tablePath)!.element.options.dataSource).toBe('{groups.lines}')
     expect(groupByTitle(host, '行属性')).toBeNull()
     expect(groupByTitle(host, '分页')).toBeNull()

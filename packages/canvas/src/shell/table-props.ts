@@ -4,7 +4,7 @@
 // 矩阵/边框/合并等操作一律走 @worm-print-platform/core/designer 纯函数，
 // 历史与重绘统一经 store.updateElement 收口（Vue 3 轨 侧靠 Vue 响应式，这里必须显式 emit）。
 import { tr, trG } from './controls.js'
-import { collectNestedElements, resolveDivPaginationMode } from '@worm-print-platform/core'
+import { collectNestedElements, normalizeDataSourceValue, resolveDivPaginationMode } from '@worm-print-platform/core'
 import type { ElementPath } from '@worm-print-platform/core'
 import type {
   BorderPreset, ElementOptions, RuntimeElement, TableCell, TableCellBorder,
@@ -323,16 +323,34 @@ function gridFields(ctx: ShellCtx, el: RuntimeElement): El[] {
   ]
 }
 
-/** 列表数据源选择行：顶层表格设置与作用域内嵌套表格共用；下拉选项与回写统一为 {fieldKey} */
+/** 列表数据源选择行：顶层表格与嵌套表格共用，统一通过表达式弹框选择全路径字段 */
 function tableDataSourceRow(ctx: ShellCtx, el: RuntimeElement): El {
-  const o = el.options
-  const listFields = ctx.store.fields
-    .filter(f => f.fieldType === 'list')
-    .map(f => ({ value: `{${f.fieldKey}}`, label: f.fieldLabel }))
-  return gateItem(ctx, 'ct-table-source', selectRow(
-    tr(ctx, 'tableProps.k350'), o.dataSource ?? '', listFields,
-    (v) => commitTableOptions(ctx, el, { dataSource: v || undefined }), true,
-  ))
+  const raw = typeof el.options.dataSource === 'string' ? el.options.dataSource : ''
+  const display = normalizeDataSourceValue(raw)
+  const open = () => ctx.fire('open-expression', {
+    elementId: el.id,
+    targetPath: 'options.dataSource',
+    value: display,
+    fieldOnly: true,
+    writePath: nestedTablePath(ctx.store, el) ?? undefined,
+  })
+  return gateItem(ctx, 'ct-table-source', h('div', { class: 'pd-field' }, [
+    h('span', { class: 'pd-label' }, [h('span', { class: 'pd-label-t', text: tr(ctx, 'tableProps.k350') })]),
+    h('div', { class: 'pd-expression-picker' }, [
+      h('input', {
+        class: 'pd-input', type: 'text', value: display,
+        dataset: { focusKey: 'table:options.dataSource' },
+        placeholder: tr(ctx, 'binding.k10'),
+        onChange: (ev: Event) => commitTableOptions(ctx, el, {
+          dataSource: normalizeDataSourceValue((ev.target as HTMLInputElement).value) || undefined,
+        }),
+        onDblclick: open,
+      }),
+      h('button', {
+        type: 'button', class: 'pd-button small', text: tr(ctx, 'binding.k12'), onClick: open,
+      }),
+    ]),
+  ]))
 }
 
 /** 作用域内嵌套表格只暴露列表数据源；行/列/单元格/分页等结构分组仍在作用域外提供 */

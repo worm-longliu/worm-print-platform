@@ -93,6 +93,11 @@ export interface TemplateData {
    * 写了 = strict 按注册态强校验，缺插件或版本不符直接报错而非静默出空纸。
    */
   plugins?: TemplatePluginDeclaration[]
+  /**
+   * 数据源口径代际标记（可选）：2 = 新规模板，要求 div/table/flowList 的 dataSource 统一为 {expr} 表达式，
+   * 表达式弹窗按全路径 + [n] 数值 Key 选择；不写 = 历史模板，保留裸 key 与隐式推断兼容。
+   */
+  dataSourceVersion?: 2
 }
 
 /**
@@ -105,6 +110,8 @@ export interface MultiPageTemplateData {
   pages: TemplateData[]
   /** 多页 wrapper 顶层的插件清单（与单页语义一致，见 §3.4） */
   plugins?: TemplatePluginDeclaration[]
+  /** 多页 wrapper 顶层的数据源口径代际标记（与单页语义一致） */
+  dataSourceVersion?: 2
 }
 
 /** 模板元素引用（用于 TemplateData 各区域） */

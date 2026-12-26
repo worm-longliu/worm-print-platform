@@ -11,6 +11,7 @@ export const shellZh = {
   'binding.k9': "内容",
   'binding.k10': "输入内容，支持 {字段} 表达式",
   'binding.k11': "清空绑定",
+  'binding.k12': "选择字段",
   'canvas.k11': "页眉",
   'canvas.k12': "页脚",
   'canvas.k13': "＋ 元素",

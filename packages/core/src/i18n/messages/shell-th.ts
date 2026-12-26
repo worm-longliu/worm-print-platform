@@ -11,6 +11,7 @@ export const shellTh: Record<string, string> = {
   'binding.k9': "เนื้อหา",
   'binding.k10': "ป้อนเนื้อหา รองรับนิพจน์ {field}",
   'binding.k11': "ล้างการผูกข้อมูล",
+  'binding.k12': "เลือกฟิลด์",
   'canvas.k11': "ส่วนหัว",
   'canvas.k12': "ส่วนท้าย",
   'canvas.k13': "+ องค์ประกอบ",
