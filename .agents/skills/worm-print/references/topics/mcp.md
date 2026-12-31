@@ -1,5 +1,4 @@
 ---
-name: worm-print-platform-mcp
 description: Use when 用户需要通过浏览器设计器、桌面客户端和 AI Agent 的 MCP 链路生成、校验或修改正在编辑的打印模板。
 ---
 

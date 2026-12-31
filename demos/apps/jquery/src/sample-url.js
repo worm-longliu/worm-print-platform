@@ -30,7 +30,7 @@ export function syncSampleUrl(base, id) {
 }
 
 /**
- * 模板里的相对图片（如 images/goods-1.png）按文档地址解析，设计画布直接画出原 src。
+ * 模板里的图片路径统一以 / 开头（如 /images/goods-1.png）；相对地址按文档地址解析，设计画布直接画出原 src。
  * 分享地址多了一层 <id>/，不钉住基址就会解析成 <id>/images/... 而 404。
  * 用 <base> 把文档基址固定回宿主目录，模板 JSON 保持原样（不写入宿主相关的绝对地址）。
  */

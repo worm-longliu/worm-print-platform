@@ -532,6 +532,7 @@ if (paymentSample) {
     return [...doc.querySelectorAll('.print-page')].map(page => ({
       rows: page.querySelectorAll('tbody tr').length,
       text: (page.textContent || '').replace(/\s+/g, ' '),
+      cells: [...page.querySelectorAll('tbody td')].map(cell => (cell.textContent || '').trim()),
       merges: [...page.querySelectorAll('td[rowspan]')].map(cell => ({
         text: cell.textContent,
         rowspan: cell.getAttribute('rowspan'),
@@ -540,23 +541,38 @@ if (paymentSample) {
         .find(el => el.textContent?.includes('附件单据'))?.style.rotate,
     }))
   })
+  const countCell = (page, text) => page.cells.filter(t => t === text).length
+  const hasMerge = (page, text, rowspan) =>
+    page.merges.some(m => m.text === text && m.rowspan === String(rowspan))
   check('付款申请单：输出 3 页，明细每页 4/4/2 条',
     paymentPages.length === 3 && paymentPages.map(p => p.rows).join('/') === '10/10/8',
     `页数=${paymentPages.length}·表格行=${paymentPages.map(p => p.rows).join('/')}`)
   check('付款申请单：每页只汇总当前页',
-    ['43,520.50', '33,040.75', '21,100.00'].every((amount, i) => paymentPages[i]?.text.includes(amount)),
+    ['42,800.00', '27,880.00', '40,000.00'].every((amount, i) => paymentPages[i]?.text.includes(amount)),
     paymentPages.map(p => p.text.match(/合计金额（本页）[\d,.]+/)?.[0] ?? '未找到').join(' | '))
   check('付款申请单：标题、收款信息、审批栏和页码每页重复',
     paymentPages.every((p, i) => p.text.includes('付款申请单') && p.text.includes('上海示例供应链有限公司')
       && p.text.includes('领导批示') && p.text.includes(`第 ${i + 1} 页 / 共 3 页`)))
   check('付款申请单：附件单据在每页旋转显示', paymentPages.every(p => p.attachmentRotate === '90deg'))
-  check('付款申请单：同页相邻付款方式按值合并',
-    paymentPages[0]?.merges.some(m => m.text === '电汇' && m.rowspan === '3')
-      && paymentPages[1]?.merges.some(m => m.text === '现金' && m.rowspan === '2'),
+  check('付款申请单：费用类别、单价、金额与付款方式同页按值纵向合并',
+    hasMerge(paymentPages[0], '设备采购', 4) && hasMerge(paymentPages[0], '3,200.00', 2)
+      && hasMerge(paymentPages[0], '12,800.00', 2) && hasMerge(paymentPages[0], '电汇', 3)
+      && hasMerge(paymentPages[1], '维保物料', 2) && hasMerge(paymentPages[1], '930.00', 2)
+      && hasMerge(paymentPages[1], '9,300.00', 2) && hasMerge(paymentPages[1], '现金', 2)
+      && hasMerge(paymentPages[2], '费用报销', 2) && hasMerge(paymentPages[2], '10,000.00', 2)
+      && hasMerge(paymentPages[2], '20,000.00', 2),
     JSON.stringify(paymentPages.map(p => p.merges)))
-  check('付款申请单：付款方式跨页断开并在续页重显',
-    paymentPages[0]?.text.includes('支票') && paymentPages[1]?.text.includes('支票')
-      && paymentPages[1]?.text.includes('承兑') && paymentPages[2]?.text.includes('承兑'))
+  check('付款申请单：数量与备注仅首行显示并保留格线',
+    countCell(paymentPages[0], '4') === 1 && countCell(paymentPages[0], '2') === 1
+      && countCell(paymentPages[0], '合同首期款') === 1 && countCell(paymentPages[0], '') === 5
+      && countCell(paymentPages[1], '10') === 1 && countCell(paymentPages[1], '备用金') === 1
+      && countCell(paymentPages[1], '') === 4 && countCell(paymentPages[2], '2') === 1
+      && countCell(paymentPages[2], '') === 3,
+    `空格数=${paymentPages.map(p => countCell(p, '')).join('/')}`)
+  check('付款申请单：合并段跨页断开并在续页重显',
+    ['支票', '货到付款'].every(t => countCell(paymentPages[0], t) === 1 && countCell(paymentPages[1], t) === 1)
+      && ['电汇', '费用报销'].every(t => countCell(paymentPages[1], t) === 1 && countCell(paymentPages[2], t) === 1)
+      && countCell(paymentPages[2], '承兑') === 1)
   await page.keyboard.press('Escape')
   await waitHidden(page, '.preview-mask')
 }

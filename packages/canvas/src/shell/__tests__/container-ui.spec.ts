@@ -67,15 +67,21 @@ describe('容器嵌套属性台（内置 div / cell）', () => {
     expect(input!.value).toBe('NESTED')
   })
 
-  it('布局容器（div）：内置属性组渲染分页模式、排列方向、数据源、固定占位与溢出', () => {
+  it('布局容器（div）：内置属性组渲染容器高度模式、排列方向、数据源、固定占位与溢出', () => {
     const store = new DesignerStore()
     const div = store.addElement('div' as ElementType, { left: 10, top: 10, width: 100, height: 40 })
     store.selectOne(div.id)
     const host = paint(ctxOf(store))
     const text = host.textContent ?? ''
-    for (const label of ['布局容器设置', '分页模式', '排列方向', '数据源', '固定占位列数', '固定占位行数', '溢出处理']) {
+    for (const label of ['布局容器设置', '容器高度模式', '排列方向', '数据源', '固定占位列数', '固定占位行数', '溢出处理']) {
       expect(text, `缺少 ${label}`).toContain(label)
     }
+    const paginationField = layoutFields(host).get('容器高度模式')
+    const select = paginationField?.querySelector<HTMLSelectElement>('select')
+    expect([...(select?.options ?? [])].map(option => option.textContent)).toEqual([
+      '固定高度（不随内容增高，超出一页按溢出处理）',
+      '随内容增高（仅页面顶层，满页自动续页）',
+    ])
   })
 
   it('区块（cell）：内置属性组渲染块内排布、自适应宽度与内边距', () => {
@@ -92,10 +98,10 @@ describe('容器嵌套属性台（内置 div / cell）', () => {
   it('布局容器设置：每种条件组合下的每个字段都带帮助图标与文案', () => {
     const cases: Array<{ name: string; options: Record<string, unknown>; labels: string[] }> = [
       {
-        name: '固定外框、横向流式',
+        name: '固定高度、横向流式',
         options: {},
         labels: [
-          '分页模式', '排列方向', '列数（0=流式）', '横向间距 (mm)', '纵向间距 (mm)', '垂直对齐', '水平对齐',
+          '容器高度模式', '排列方向', '列数（0=流式）', '横向间距 (mm)', '纵向间距 (mm)', '垂直对齐', '水平对齐',
           '自动换行', '固定占位列数', '固定占位行数', '内边距 (mm)', '溢出处理',
         ],
       },
@@ -103,7 +109,7 @@ describe('容器嵌套属性台（内置 div / cell）', () => {
         name: '固定列位、未开启跨列',
         options: { columns: 3 },
         labels: [
-          '分页模式', '排列方向', '列数（0=流式）', '横向间距 (mm)', '纵向间距 (mm)', '垂直对齐', '水平对齐',
+          '容器高度模式', '排列方向', '列数（0=流式）', '横向间距 (mm)', '纵向间距 (mm)', '垂直对齐', '水平对齐',
           '内容超宽跨列', '固定占位列数', '固定占位行数', '内边距 (mm)', '溢出处理',
         ],
       },
@@ -111,7 +117,7 @@ describe('容器嵌套属性台（内置 div / cell）', () => {
         name: '固定列位、开启跨列',
         options: { columns: 3, autoSpan: true, maxSpan: 3 },
         labels: [
-          '分页模式', '排列方向', '列数（0=流式）', '横向间距 (mm)', '纵向间距 (mm)', '垂直对齐', '水平对齐',
+          '容器高度模式', '排列方向', '列数（0=流式）', '横向间距 (mm)', '纵向间距 (mm)', '垂直对齐', '水平对齐',
           '内容超宽跨列', '最大跨列', '固定占位列数', '固定占位行数', '内边距 (mm)', '溢出处理',
         ],
       },
@@ -119,15 +125,15 @@ describe('容器嵌套属性台（内置 div / cell）', () => {
         name: '动态分页、横向流式',
         options: { paginationMode: 'dynamic' },
         labels: [
-          '分页模式', '排列方向', '列数（0=流式）', '横向间距 (mm)', '纵向间距 (mm)', '垂直对齐', '水平对齐',
+          '容器高度模式', '排列方向', '列数（0=流式）', '横向间距 (mm)', '纵向间距 (mm)', '垂直对齐', '水平对齐',
           '自动换行', '内边距 (mm)', '溢出处理',
         ],
       },
       {
-        name: '固定外框、纵向',
+        name: '固定高度、纵向',
         options: { direction: 'column' },
         labels: [
-          '分页模式', '排列方向', '横向间距 (mm)', '纵向间距 (mm)', '垂直对齐', '水平对齐',
+          '容器高度模式', '排列方向', '横向间距 (mm)', '纵向间距 (mm)', '垂直对齐', '水平对齐',
           '固定占位列数', '固定占位行数', '内边距 (mm)', '溢出处理',
         ],
       },
@@ -149,7 +155,7 @@ describe('容器嵌套属性台（内置 div / cell）', () => {
         label,
         field.querySelector<HTMLElement>('.pd-help[data-tip]')?.dataset.tip ?? '',
       ]))
-    expect(tips.get('分页模式')).toContain('只在页面顶层生效')
+    expect(tips.get('容器高度模式')).toContain('仅页面顶层生效')
     expect(tips.get('横向间距 (mm)')).toContain('相邻子项之间的水平留白')
     expect(tips.get('固定占位列数')).toContain('不会改变实际排布列数')
     expect(tips.get('溢出处理')).toContain('裁剪')

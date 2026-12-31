@@ -211,8 +211,8 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
         "no": "示例运单号-0013",
         "qrcode": "FAKE-QR-CODE-0000",
         "goodsName": "数码配件",
-        "weight": 0,
-        "count": 0,
+        "weight": 1.2,
+        "count": 2,
         "remark": "示例备注（虚构）",
         "printedAt": "XXXX-XX-XX XX:XX",
         "destCode": "示例分拣码-0014"
@@ -299,6 +299,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
             "top": 6.5,
             "width": 90,
             "height": 13,
+            "barHeight": 13,
             "formatter": "{waybill.no}",
             "barcodeType": "code128",
             "barWidth": 2,
@@ -756,9 +757,9 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
       },
       "product": {
         "name": "散装五常稻花香米",
-        "unitPrice": 0,
-        "weight": 0,
-        "amount": 0,
+        "unitPrice": 6.8,
+        "weight": 2.35,
+        "amount": 15.98,
         "barcode": "0000000000000",
         "packedAt": "XXXX-XX-XX",
         "expireAt": "XXXX-XX-XX",
@@ -901,6 +902,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
             "top": 19.3,
             "width": 56,
             "height": 7.7,
+            "barHeight": 7.7,
             "formatter": "{product.barcode}",
             "barcodeType": "code128",
             "barWidth": 2,
@@ -1103,49 +1105,49 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
         "time": "XXXX-XX-XX XX:XX:XX",
         "cashier": "某先生",
         "payMethod": "示例支付方式",
-        "paid": 0,
-        "change": 0,
+        "paid": null,
+        "change": null,
         "memberNo": "0000 0000 0000",
-        "points": 0,
-        "total": 0,
+        "points": null,
+        "total": null,
         "qrcode": "FAKE-QR-CODE-0000"
       },
       "items": [
         {
           "name": "饮用天然水 550ml",
-          "qty": 0,
-          "price": 0,
-          "amount": 0
+          "qty": null,
+          "price": null,
+          "amount": null
         },
         {
           "name": "红烧牛肉面 桶装",
-          "qty": 0,
-          "price": 0,
-          "amount": 0
+          "qty": null,
+          "price": null,
+          "amount": null
         },
         {
           "name": "常温酸奶 205g",
-          "qty": 0,
-          "price": 0,
-          "amount": 0
+          "qty": null,
+          "price": null,
+          "amount": null
         },
         {
           "name": "卤香鸡蛋",
-          "qty": 0,
-          "price": 0,
-          "amount": 0
+          "qty": null,
+          "price": null,
+          "amount": null
         },
         {
           "name": "辣味豆干 108g",
-          "qty": 0,
-          "price": 0,
-          "amount": 0
+          "qty": null,
+          "price": null,
+          "amount": null
         },
         {
           "name": "抽取式面巾纸",
-          "qty": 0,
-          "price": 0,
-          "amount": 0
+          "qty": null,
+          "price": null,
+          "amount": null
         }
       ]
     },
@@ -1316,7 +1318,6 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
             "top": 25.5,
             "width": 76,
             "height": 45,
-            "tableMode": "dynamic",
             "dataSource": "items",
             "tableColWidths": [
               38,
@@ -1672,107 +1673,158 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
       },
       {
         "id": "pr-15",
-        "fieldKey": "items.summary",
-        "fieldLabel": "付款项目摘要",
+        "fieldKey": "items.category",
+        "fieldLabel": "费用类别",
         "fieldType": "string",
         "sortOrder": 15
       },
       {
         "id": "pr-16",
-        "fieldKey": "items.amount",
-        "fieldLabel": "付款金额",
-        "fieldType": "number",
+        "fieldKey": "items.summary",
+        "fieldLabel": "付款项目摘要",
+        "fieldType": "string",
         "sortOrder": 16
       },
       {
         "id": "pr-17",
-        "fieldKey": "items.paymentMethod",
-        "fieldLabel": "付款方式",
-        "fieldType": "string",
+        "fieldKey": "items.qty",
+        "fieldLabel": "数量",
+        "fieldType": "number",
         "sortOrder": 17
       },
       {
         "id": "pr-18",
+        "fieldKey": "items.price",
+        "fieldLabel": "单价",
+        "fieldType": "number",
+        "sortOrder": 18
+      },
+      {
+        "id": "pr-19",
+        "fieldKey": "items.amount",
+        "fieldLabel": "付款金额",
+        "fieldType": "number",
+        "sortOrder": 19
+      },
+      {
+        "id": "pr-20",
+        "fieldKey": "items.paymentMethod",
+        "fieldLabel": "付款方式",
+        "fieldType": "string",
+        "sortOrder": 20
+      },
+      {
+        "id": "pr-21",
         "fieldKey": "items.remark",
         "fieldLabel": "备注",
         "fieldType": "string",
-        "sortOrder": 18
+        "sortOrder": 21
       }
     ],
     "data": {
-      "applicationNo": "示例申请号-0009",
-      "department": "示例部门",
-      "applyDate": "XXXX-XX-XX",
-      "applicant": "某先生",
-      "attachmentCount": 0,
-      "payeeName": "示例机构（虚构）",
-      "bankName": "示例银行（虚构）",
-      "bankAccount": "00000000000000000000",
-      "taxNumber": "XXXXXXXXXXXXXXXXXX",
-      "projectName": "示例项目（虚构）",
-      "contractNo": "示例合同号-0010",
-      "contractTotal": 0,
-      "paidTotal": 0,
+      "applicationNo": "FK-20261105-001",
+      "department": "供应链管理部",
+      "applyDate": "2026-11-05",
+      "applicant": "王威",
+      "attachmentCount": 12,
+      "payeeName": "上海示例供应链有限公司",
+      "bankName": "中国建设银行上海示例支行",
+      "bankAccount": "31050123456789012345",
+      "taxNumber": "91310115MA1K4XXXXX",
+      "projectName": "华东仓储中心设备采购项目",
+      "contractNo": "HT-CG-2026-1105",
+      "contractTotal": 198000,
+      "paidTotal": 100338.75,
       "items": [
         {
-          "summary": "示例款项",
-          "amount": 0,
-          "paymentMethod": "示例支付方式",
-          "remark": "示例备注（虚构）"
+          "category": "设备采购",
+          "summary": "重型货架首期款",
+          "qty": 4,
+          "price": 3200,
+          "amount": 12800,
+          "paymentMethod": "电汇",
+          "remark": "合同首期款"
         },
         {
-          "summary": "示例款项",
-          "amount": 0,
-          "paymentMethod": "示例支付方式",
-          "remark": "示例备注（虚构）"
+          "category": "设备采购",
+          "summary": "重型货架二期款",
+          "qty": 4,
+          "price": 3200,
+          "amount": 12800,
+          "paymentMethod": "电汇",
+          "remark": "合同首期款"
         },
         {
-          "summary": "示例款项",
-          "amount": 0,
-          "paymentMethod": "示例支付方式",
-          "remark": "示例备注（虚构）"
+          "category": "设备采购",
+          "summary": "输送线配件采购",
+          "qty": 2,
+          "price": 4300,
+          "amount": 8600,
+          "paymentMethod": "电汇",
+          "remark": "预付款"
         },
         {
-          "summary": "示例款项",
-          "amount": 0,
-          "paymentMethod": "示例支付方式",
-          "remark": "示例备注（虚构）"
+          "category": "设备采购",
+          "summary": "输送线配件采购",
+          "qty": 2,
+          "price": 4300,
+          "amount": 8600,
+          "paymentMethod": "支票",
+          "remark": "货到付款"
         },
         {
-          "summary": "示例款项",
-          "amount": 0,
-          "paymentMethod": "示例支付方式",
-          "remark": "示例备注（虚构）"
+          "category": "设备采购",
+          "summary": "仓储笼采购款",
+          "qty": 20,
+          "price": 340,
+          "amount": 6800,
+          "paymentMethod": "支票",
+          "remark": "货到付款"
         },
         {
-          "summary": "示例款项",
-          "amount": 0,
-          "paymentMethod": "示例支付方式",
-          "remark": "示例备注（虚构）"
+          "category": "维保物料",
+          "summary": "叉车配件采购款",
+          "qty": 10,
+          "price": 930,
+          "amount": 9300,
+          "paymentMethod": "现金",
+          "remark": "备用金"
         },
         {
-          "summary": "示例款项",
-          "amount": 0,
-          "paymentMethod": "示例支付方式",
-          "remark": "示例备注（虚构）"
+          "category": "维保物料",
+          "summary": "叉车配件采购款",
+          "qty": 10,
+          "price": 930,
+          "amount": 9300,
+          "paymentMethod": "现金",
+          "remark": "备用金"
         },
         {
-          "summary": "示例款项",
-          "amount": 0,
-          "paymentMethod": "示例支付方式",
-          "remark": "示例备注（虚构）"
+          "category": "费用报销",
+          "summary": "现场安装差旅费",
+          "qty": 2,
+          "price": 1240,
+          "amount": 2480,
+          "paymentMethod": "电汇",
+          "remark": "差旅报销单"
         },
         {
-          "summary": "示例款项",
-          "amount": 0,
-          "paymentMethod": "示例支付方式",
-          "remark": "示例备注（虚构）"
+          "category": "费用报销",
+          "summary": "打包机设备验收款",
+          "qty": 2,
+          "price": 10000,
+          "amount": 20000,
+          "paymentMethod": "电汇",
+          "remark": "验收款"
         },
         {
-          "summary": "示例款项",
-          "amount": 0,
-          "paymentMethod": "示例支付方式",
-          "remark": "示例备注（虚构）"
+          "category": "费用报销",
+          "summary": "打包机设备验收款",
+          "qty": 2,
+          "price": 10000,
+          "amount": 20000,
+          "paymentMethod": "承兑",
+          "remark": "六个月"
         }
       ]
     },
@@ -1971,12 +2023,14 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
             "tableDefaultPadding": 1,
             "tableDefaultColor": "#333333",
             "tableColWidths": [
-              34.7,
-              38.5,
-              34.7,
-              34.7,
-              34.7,
-              34.7
+              22,
+              29,
+              29,
+              26,
+              26,
+              28,
+              24,
+              28
             ],
             "tableRows": [
               {
@@ -2016,7 +2070,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                   {
                     "id": "c2",
                     "formatter": "{payeeName}",
-                    "colspan": 2,
+                    "colspan": 3,
                     "valign": "middle",
                     "borders": {
                       "top": {
@@ -2069,6 +2123,32 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                   },
                   {
                     "id": "c4",
+                    "merged": true,
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c5",
                     "formatter": "项目名称",
                     "align": "center",
                     "valign": "middle",
@@ -2097,9 +2177,9 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c5",
+                    "id": "c6",
                     "formatter": "{projectName}",
-                    "colspan": 2,
+                    "colspan": 3,
                     "valign": "middle",
                     "borders": {
                       "top": {
@@ -2125,7 +2205,33 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c6",
+                    "id": "c7",
+                    "merged": true,
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c8",
                     "merged": true,
                     "borders": {
                       "top": {
@@ -2159,7 +2265,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "height": 7,
                 "cells": [
                   {
-                    "id": "c7",
+                    "id": "c9",
                     "formatter": "开户银行",
                     "align": "center",
                     "valign": "middle",
@@ -2188,65 +2294,10 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c8",
-                    "formatter": "{bankName}",
-                    "colspan": 2,
-                    "valign": "middle",
-                    "borders": {
-                      "top": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "right": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "bottom": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "left": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      }
-                    }
-                  },
-                  {
-                    "id": "c9",
-                    "merged": true,
-                    "borders": {
-                      "top": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "right": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "bottom": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "left": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      }
-                    }
-                  },
-                  {
                     "id": "c10",
-                    "formatter": "合同号",
-                    "align": "center",
+                    "formatter": "{bankName}",
+                    "colspan": 3,
                     "valign": "middle",
-                    "fontWeight": "bold",
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -2272,9 +2323,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                   },
                   {
                     "id": "c11",
-                    "formatter": "{contractNo}",
-                    "colspan": 2,
-                    "valign": "middle",
+                    "merged": true,
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -2323,18 +2372,10 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                         "color": "#333333"
                       }
                     }
-                  }
-                ],
-                "repeatOnPage": true
-              },
-              {
-                "id": "r3",
-                "type": "header",
-                "height": 7,
-                "cells": [
+                  },
                   {
                     "id": "c13",
-                    "formatter": "开户账号",
+                    "formatter": "合同号",
                     "align": "center",
                     "valign": "middle",
                     "fontWeight": "bold",
@@ -2363,8 +2404,8 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                   },
                   {
                     "id": "c14",
-                    "formatter": "{bankAccount}",
-                    "colspan": 2,
+                    "formatter": "{contractNo}",
+                    "colspan": 3,
                     "valign": "middle",
                     "borders": {
                       "top": {
@@ -2417,64 +2458,6 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                   },
                   {
                     "id": "c16",
-                    "formatter": "合同总金额",
-                    "align": "center",
-                    "valign": "middle",
-                    "fontWeight": "bold",
-                    "borders": {
-                      "top": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "right": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "bottom": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "left": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      }
-                    }
-                  },
-                  {
-                    "id": "c17",
-                    "formatter": "{MONEY(contractTotal)}",
-                    "colspan": 2,
-                    "align": "right",
-                    "valign": "middle",
-                    "borders": {
-                      "top": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "right": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "bottom": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      },
-                      "left": {
-                        "width": 0.75,
-                        "style": "solid",
-                        "color": "#333333"
-                      }
-                    }
-                  },
-                  {
-                    "id": "c18",
                     "merged": true,
                     "borders": {
                       "top": {
@@ -2503,13 +2486,13 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "repeatOnPage": true
               },
               {
-                "id": "r4",
+                "id": "r3",
                 "type": "header",
                 "height": 7,
                 "cells": [
                   {
-                    "id": "c19",
-                    "formatter": "税号",
+                    "id": "c17",
+                    "formatter": "开户账号",
                     "align": "center",
                     "valign": "middle",
                     "fontWeight": "bold",
@@ -2537,9 +2520,9 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c20",
-                    "formatter": "{taxNumber}",
-                    "colspan": 2,
+                    "id": "c18",
+                    "formatter": "{bankAccount}",
+                    "colspan": 3,
                     "valign": "middle",
                     "borders": {
                       "top": {
@@ -2565,7 +2548,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c21",
+                    "id": "c19",
                     "merged": true,
                     "borders": {
                       "top": {
@@ -2591,8 +2574,34 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c22",
-                    "formatter": "累计已支付金额",
+                    "id": "c20",
+                    "merged": true,
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c21",
+                    "formatter": "合同总金额",
                     "align": "center",
                     "valign": "middle",
                     "fontWeight": "bold",
@@ -2620,11 +2629,37 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c23",
-                    "formatter": "{MONEY(paidTotal)}",
-                    "colspan": 2,
-                    "align": "right",
+                    "id": "c22",
+                    "formatter": "{MONEY(contractTotal)}",
+                    "colspan": 3,
                     "valign": "middle",
+                    "align": "right",
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c23",
+                    "merged": true,
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -2678,18 +2713,16 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "repeatOnPage": true
               },
               {
-                "id": "r5",
+                "id": "r4",
                 "type": "header",
-                "height": 8,
+                "height": 7,
                 "cells": [
                   {
                     "id": "c25",
-                    "formatter": "付款项目摘要",
-                    "colspan": 3,
+                    "formatter": "税号",
                     "align": "center",
                     "valign": "middle",
                     "fontWeight": "bold",
-                    "backgroundColor": "#f2f2f2",
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -2715,7 +2748,9 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                   },
                   {
                     "id": "c26",
-                    "merged": true,
+                    "formatter": "{taxNumber}",
+                    "colspan": 3,
+                    "valign": "middle",
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -2767,11 +2802,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                   },
                   {
                     "id": "c28",
-                    "formatter": "付款金额",
-                    "align": "center",
-                    "valign": "middle",
-                    "fontWeight": "bold",
-                    "backgroundColor": "#f2f2f2",
+                    "merged": true,
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -2797,11 +2828,10 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                   },
                   {
                     "id": "c29",
-                    "formatter": "付款方式",
+                    "formatter": "累计已支付金额",
                     "align": "center",
                     "valign": "middle",
                     "fontWeight": "bold",
-                    "backgroundColor": "#f2f2f2",
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -2827,11 +2857,10 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                   },
                   {
                     "id": "c30",
-                    "formatter": "备注",
-                    "align": "center",
+                    "formatter": "{MONEY(paidTotal)}",
+                    "colspan": 3,
                     "valign": "middle",
-                    "fontWeight": "bold",
-                    "backgroundColor": "#f2f2f2",
+                    "align": "right",
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -2854,20 +2883,10 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                         "color": "#333333"
                       }
                     }
-                  }
-                ],
-                "repeatOnPage": true
-              },
-              {
-                "id": "r6",
-                "type": "data",
-                "height": 10,
-                "cells": [
+                  },
                   {
                     "id": "c31",
-                    "formatter": "{summary}",
-                    "colspan": 3,
-                    "valign": "middle",
+                    "merged": true,
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -2916,10 +2935,22 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                         "color": "#333333"
                       }
                     }
-                  },
+                  }
+                ],
+                "repeatOnPage": true
+              },
+              {
+                "id": "r5",
+                "type": "header",
+                "height": 8,
+                "cells": [
                   {
                     "id": "c33",
-                    "merged": true,
+                    "formatter": "费用类别",
+                    "align": "center",
+                    "valign": "middle",
+                    "fontWeight": "bold",
+                    "backgroundColor": "#f2f2f2",
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -2945,9 +2976,12 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                   },
                   {
                     "id": "c34",
-                    "formatter": "{MONEY(amount)}",
-                    "align": "right",
+                    "formatter": "付款项目摘要",
+                    "align": "center",
                     "valign": "middle",
+                    "fontWeight": "bold",
+                    "backgroundColor": "#f2f2f2",
+                    "colspan": 2,
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -2973,6 +3007,361 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                   },
                   {
                     "id": "c35",
+                    "merged": true,
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c36",
+                    "formatter": "数量",
+                    "align": "center",
+                    "valign": "middle",
+                    "fontWeight": "bold",
+                    "backgroundColor": "#f2f2f2",
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c37",
+                    "formatter": "单价",
+                    "align": "center",
+                    "valign": "middle",
+                    "fontWeight": "bold",
+                    "backgroundColor": "#f2f2f2",
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c38",
+                    "formatter": "付款金额",
+                    "align": "center",
+                    "valign": "middle",
+                    "fontWeight": "bold",
+                    "backgroundColor": "#f2f2f2",
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c39",
+                    "formatter": "付款方式",
+                    "align": "center",
+                    "valign": "middle",
+                    "fontWeight": "bold",
+                    "backgroundColor": "#f2f2f2",
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c40",
+                    "formatter": "备注",
+                    "align": "center",
+                    "valign": "middle",
+                    "fontWeight": "bold",
+                    "backgroundColor": "#f2f2f2",
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  }
+                ],
+                "repeatOnPage": true
+              },
+              {
+                "id": "r6",
+                "type": "data",
+                "height": 10,
+                "cells": [
+                  {
+                    "id": "c41",
+                    "formatter": "{category}",
+                    "align": "center",
+                    "valign": "middle",
+                    "mergeSameValue": true,
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c42",
+                    "formatter": "{summary}",
+                    "colspan": 2,
+                    "valign": "middle",
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c43",
+                    "merged": true,
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c44",
+                    "formatter": "{qty}",
+                    "align": "center",
+                    "valign": "middle",
+                    "mergeSameValue": true,
+                    "mergeSameValueMode": "hideDuplicate",
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c45",
+                    "formatter": "{MONEY(price)}",
+                    "align": "right",
+                    "valign": "middle",
+                    "mergeSameValue": true,
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c46",
+                    "formatter": "{MONEY(amount)}",
+                    "align": "right",
+                    "valign": "middle",
+                    "mergeSameValue": true,
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c47",
                     "formatter": "{paymentMethod}",
                     "align": "center",
                     "valign": "middle",
@@ -3001,10 +3390,12 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c36",
+                    "id": "c48",
                     "formatter": "{remark}",
                     "align": "center",
                     "valign": "middle",
+                    "mergeSameValue": true,
+                    "mergeSameValueMode": "hideDuplicate",
                     "borders": {
                       "top": {
                         "width": 0.75,
@@ -3036,9 +3427,9 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "height": 8,
                 "cells": [
                   {
-                    "id": "c37",
+                    "id": "c49",
                     "formatter": "合计金额（本页）",
-                    "colspan": 3,
+                    "colspan": 5,
                     "align": "right",
                     "valign": "middle",
                     "fontWeight": "bold",
@@ -3067,7 +3458,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c38",
+                    "id": "c50",
                     "merged": true,
                     "borders": {
                       "top": {
@@ -3093,7 +3484,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c39",
+                    "id": "c51",
                     "merged": true,
                     "borders": {
                       "top": {
@@ -3119,7 +3510,59 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c40",
+                    "id": "c52",
+                    "merged": true,
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c53",
+                    "merged": true,
+                    "borders": {
+                      "top": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "right": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "bottom": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      },
+                      "left": {
+                        "width": 0.75,
+                        "style": "solid",
+                        "color": "#333333"
+                      }
+                    }
+                  },
+                  {
+                    "id": "c54",
                     "formatter": "{MONEY(SUM(amount))}",
                     "align": "right",
                     "valign": "middle",
@@ -3149,7 +3592,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c41",
+                    "id": "c55",
                     "formatter": "",
                     "backgroundColor": "#fafafa",
                     "borders": {
@@ -3176,7 +3619,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                     }
                   },
                   {
-                    "id": "c42",
+                    "id": "c56",
                     "formatter": "",
                     "backgroundColor": "#fafafa",
                     "borders": {
@@ -3735,178 +4178,178 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
     ],
     "data": {
       "report": {
-        "org": "示例机构（虚构）",
+        "org": "示例体检中心（虚构）",
         "title": "健康体检报告",
-        "no": "示例报告号-0011",
-        "date": "XXXX-XX-XX",
-        "examDate": "XXXX-XX-XX",
+        "no": "TJ-20261105-0011",
+        "date": "2026-11-06",
+        "examDate": "2026-11-05",
         "name": "某先生",
-        "sex": "示例",
-        "age": "X 岁",
-        "phone": "000-00000000",
-        "package": "示例套餐（虚构）",
-        "doctor": "某先生",
-        "reviewer": "某先生",
-        "verifyUrl": "FAKE-QR-CODE-0000"
+        "sex": "男",
+        "age": "42 岁",
+        "phone": "138-0000-0000",
+        "package": "企业年度健康体检套餐",
+        "doctor": "李医生（虚构）",
+        "reviewer": "周医生（虚构）",
+        "verifyUrl": "TJ-20261105-VERIFY-0011"
       },
       "summary": {
-        "abnormalCount": 0,
-        "conclusion": "示例健康结论（虚构）",
-        "advice": "示例建议（虚构）"
+        "abnormalCount": 5,
+        "conclusion": "本次体检共检出 5 项异常：超重（BMI 27.4 kg/m²）、总胆固醇升高（6.28 mmol/L）、甘油三酯升高（2.35 mmol/L）、低密度脂蛋白胆固醇升高（4.12 mmol/L）、空腹血糖升高（7.26 mmol/L）。血常规、尿常规、肝肾功能及影像检查未见明显异常。",
+        "advice": "建议控制饮食总热量，减少高脂、高糖及精制碳水摄入，增加蔬菜与膳食纤维；\n每周保持至少 150 分钟中等强度有氧运动，循序渐进减轻体重；\n1 个月内复查血脂、空腹血糖及糖化血红蛋白；\n如出现胸闷、多饮多尿、体重明显下降等不适，请及时至内分泌科或心内科就诊。"
       },
       "vitals": [
         {
           "seq": 1,
           "item": "身高",
-          "result": "示例结果",
+          "result": "175",
           "unit": "cm",
-          "ref": "示例参考值",
+          "ref": "—",
           "flag": ""
         },
         {
           "seq": 2,
           "item": "体重",
-          "result": "示例结果",
+          "result": "84.0",
           "unit": "kg",
-          "ref": "示例参考值",
+          "ref": "—",
           "flag": ""
         },
         {
           "seq": 3,
           "item": "体重指数 BMI",
-          "result": "示例结果",
+          "result": "27.4",
           "unit": "kg/m²",
-          "ref": "示例参考值",
-          "flag": "示例"
+          "ref": "18.5-23.9",
+          "flag": "↑"
         },
         {
           "seq": 4,
           "item": "收缩压",
-          "result": "示例结果",
+          "result": "138",
           "unit": "mmHg",
-          "ref": "示例参考值",
+          "ref": "90-139",
           "flag": ""
         },
         {
           "seq": 5,
           "item": "舒张压",
-          "result": "示例结果",
+          "result": "88",
           "unit": "mmHg",
-          "ref": "示例参考值",
+          "ref": "60-89",
           "flag": ""
         },
         {
           "seq": 6,
           "item": "脉搏",
-          "result": "示例结果",
+          "result": "76",
           "unit": "次/分",
-          "ref": "示例参考值",
+          "ref": "60-100",
           "flag": ""
         }
       ],
       "clinical": [
         {
-          "dept": "示例科室",
+          "dept": "内科",
           "item": "心肺听诊",
-          "result": "示例结果",
-          "desc": "示例描述（虚构）"
+          "result": "未见异常",
+          "desc": "双肺呼吸音清，未闻及干湿性啰音；心律齐，各瓣膜听诊区未闻及病理性杂音。"
         },
         {
-          "dept": "示例科室",
+          "dept": "外科",
           "item": "腹部触诊",
-          "result": "示例结果",
-          "desc": "示例描述（虚构）"
+          "result": "未见异常",
+          "desc": "腹平软，无压痛及反跳痛，肝脾肋下未触及。"
         },
         {
-          "dept": "示例科室",
+          "dept": "外科",
           "item": "甲状腺",
-          "result": "示例结果",
-          "desc": "示例描述（虚构）"
+          "result": "未见异常",
+          "desc": "甲状腺未触及肿大，双侧对称，未闻及血管杂音。"
         },
         {
-          "dept": "示例科室",
+          "dept": "眼科",
           "item": "眼底检查",
-          "result": "示例结果",
-          "desc": "示例描述（虚构）"
+          "result": "未见异常",
+          "desc": "双眼视盘边界清，视网膜血管走行正常，未见出血及渗出。"
         },
         {
-          "dept": "示例科室",
+          "dept": "耳鼻喉科",
           "item": "常规检查",
-          "result": "示例结果",
-          "desc": "示例描述（虚构）"
+          "result": "未见异常",
+          "desc": "外耳道通畅，鼓膜完整；鼻腔黏膜光滑，咽部无充血。"
         }
       ],
       "blood": [
         {
           "seq": 1,
           "item": "白细胞计数 WBC",
-          "result": "示例结果",
+          "result": "6.20",
           "unit": "10⁹/L",
-          "ref": "示例参考值",
+          "ref": "3.5-9.5",
           "flag": ""
         },
         {
           "seq": 2,
           "item": "红细胞计数 RBC",
-          "result": "示例结果",
+          "result": "4.82",
           "unit": "10¹²/L",
-          "ref": "示例参考值",
+          "ref": "4.3-5.8",
           "flag": ""
         },
         {
           "seq": 3,
           "item": "血红蛋白 HGB",
-          "result": "示例结果",
+          "result": "148",
           "unit": "g/L",
-          "ref": "示例参考值",
+          "ref": "130-175",
           "flag": ""
         },
         {
           "seq": 4,
           "item": "血小板计数 PLT",
-          "result": "示例结果",
+          "result": "226",
           "unit": "10⁹/L",
-          "ref": "示例参考值",
+          "ref": "125-350",
           "flag": ""
         },
         {
           "seq": 5,
           "item": "中性粒细胞百分比",
-          "result": "示例结果",
+          "result": "62.0",
           "unit": "%",
-          "ref": "示例参考值",
+          "ref": "40-75",
           "flag": ""
         },
         {
           "seq": 6,
           "item": "淋巴细胞百分比",
-          "result": "示例结果",
+          "result": "28.5",
           "unit": "%",
-          "ref": "示例参考值",
+          "ref": "20-50",
           "flag": ""
         },
         {
           "seq": 7,
           "item": "单核细胞百分比",
-          "result": "示例结果",
+          "result": "6.2",
           "unit": "%",
-          "ref": "示例参考值",
+          "ref": "3-10",
           "flag": ""
         },
         {
           "seq": 8,
           "item": "嗜酸性粒细胞百分比",
-          "result": "示例结果",
+          "result": "2.4",
           "unit": "%",
-          "ref": "示例参考值",
+          "ref": "0.4-8.0",
           "flag": ""
         },
         {
           "seq": 9,
           "item": "嗜碱性粒细胞百分比",
-          "result": "示例结果",
+          "result": "0.9",
           "unit": "%",
-          "ref": "示例参考值",
+          "ref": "0-1.0",
           "flag": ""
         }
       ],
@@ -3914,89 +4357,89 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
         {
           "seq": 1,
           "item": "总胆固醇 TC",
-          "result": "示例结果",
+          "result": "6.28",
           "unit": "mmol/L",
-          "ref": "示例参考值",
-          "flag": "示例"
+          "ref": "< 5.20",
+          "flag": "↑"
         },
         {
           "seq": 2,
           "item": "甘油三酯 TG",
-          "result": "示例结果",
+          "result": "2.35",
           "unit": "mmol/L",
-          "ref": "示例参考值",
-          "flag": "示例"
+          "ref": "< 1.70",
+          "flag": "↑"
         },
         {
           "seq": 3,
           "item": "低密度脂蛋白 LDL-C",
-          "result": "示例结果",
+          "result": "4.12",
           "unit": "mmol/L",
-          "ref": "示例参考值",
-          "flag": "示例"
+          "ref": "< 3.40",
+          "flag": "↑"
         },
         {
           "seq": 4,
           "item": "高密度脂蛋白 HDL-C",
-          "result": "示例结果",
+          "result": "1.18",
           "unit": "mmol/L",
-          "ref": "示例参考值",
+          "ref": "> 1.00",
           "flag": ""
         },
         {
           "seq": 5,
           "item": "空腹血糖 GLU",
-          "result": "示例结果",
+          "result": "7.26",
           "unit": "mmol/L",
-          "ref": "示例参考值",
-          "flag": "示例"
+          "ref": "3.9-6.1",
+          "flag": "↑"
         },
         {
           "seq": 6,
           "item": "糖化血红蛋白 HbA1c",
-          "result": "示例结果",
+          "result": "5.8",
           "unit": "%",
-          "ref": "示例参考值",
+          "ref": "4.0-6.0",
           "flag": ""
         },
         {
           "seq": 7,
           "item": "丙氨酸氨基转移酶 ALT",
-          "result": "示例结果",
+          "result": "28",
           "unit": "U/L",
-          "ref": "示例参考值",
+          "ref": "9-50",
           "flag": ""
         },
         {
           "seq": 8,
           "item": "天门冬氨酸氨基转移酶 AST",
-          "result": "示例结果",
+          "result": "24",
           "unit": "U/L",
-          "ref": "示例参考值",
+          "ref": "15-40",
           "flag": ""
         },
         {
           "seq": 9,
           "item": "血清肌酐 CREA",
-          "result": "示例结果",
+          "result": "82",
           "unit": "μmol/L",
-          "ref": "示例参考值",
+          "ref": "57-97",
           "flag": ""
         },
         {
           "seq": 10,
           "item": "尿酸 UA",
-          "result": "示例结果",
+          "result": "398",
           "unit": "μmol/L",
-          "ref": "示例参考值",
+          "ref": "208-428",
           "flag": ""
         },
         {
           "seq": 11,
           "item": "尿素 UREA",
-          "result": "示例结果",
+          "result": "5.6",
           "unit": "mmol/L",
-          "ref": "示例参考值",
+          "ref": "3.1-8.0",
           "flag": ""
         }
       ],
@@ -4004,170 +4447,170 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
         {
           "seq": 1,
           "item": "尿蛋白 PRO",
-          "result": "示例结果",
+          "result": "阴性",
           "unit": "—",
-          "ref": "示例参考值",
+          "ref": "阴性",
           "flag": ""
         },
         {
           "seq": 2,
           "item": "尿葡萄糖 GLU",
-          "result": "示例结果",
+          "result": "阴性",
           "unit": "—",
-          "ref": "示例参考值",
+          "ref": "阴性",
           "flag": ""
         },
         {
           "seq": 3,
           "item": "尿潜血 BLD",
-          "result": "示例结果",
+          "result": "阴性",
           "unit": "—",
-          "ref": "示例参考值",
+          "ref": "阴性",
           "flag": ""
         },
         {
           "seq": 4,
           "item": "尿酮体 KET",
-          "result": "示例结果",
+          "result": "阴性",
           "unit": "—",
-          "ref": "示例参考值",
+          "ref": "阴性",
           "flag": ""
         },
         {
           "seq": 5,
           "item": "尿比重 SG",
-          "result": "示例结果",
+          "result": "1.018",
           "unit": "—",
-          "ref": "示例参考值",
+          "ref": "1.003-1.030",
           "flag": ""
         },
         {
           "seq": 6,
           "item": "酸碱度 pH",
-          "result": "示例结果",
+          "result": "5.6",
           "unit": "—",
-          "ref": "示例参考值",
+          "ref": "4.5-8.0",
           "flag": ""
         },
         {
           "seq": 7,
           "item": "尿白细胞 LEU",
-          "result": "示例结果",
+          "result": "阴性",
           "unit": "—",
-          "ref": "示例参考值",
+          "ref": "阴性",
           "flag": ""
         }
       ],
       "imaging": [
         {
-          "dept": "示例科室",
+          "dept": "放射科",
           "item": "胸部正位片",
-          "result": "示例结果",
-          "desc": "示例描述（虚构）"
+          "result": "未见异常",
+          "desc": "两肺纹理清晰，未见实质性病变；心影大小形态正常；双侧膈面光滑，肋膈角锐利。"
         },
         {
-          "dept": "示例科室",
+          "dept": "超声科",
           "item": "腹部彩超",
-          "result": "示例结果",
-          "desc": "示例描述（虚构）"
+          "result": "未见异常",
+          "desc": "肝、胆、胰、脾、双肾大小形态正常，实质回声均匀，未见占位性病变。"
         },
         {
-          "dept": "示例科室",
+          "dept": "超声科",
           "item": "甲状腺彩超",
-          "result": "示例结果",
-          "desc": "示例描述（虚构）"
+          "result": "未见异常",
+          "desc": "甲状腺大小形态正常，实质回声均匀，未见结节。"
         },
         {
-          "dept": "示例科室",
+          "dept": "心电科",
           "item": "常规心电图",
-          "result": "示例结果",
-          "desc": "示例描述（虚构）"
+          "result": "窦性心律",
+          "desc": "心率 76 次/分，窦性心律，各导联未见明显 ST-T 改变。"
         }
       ],
       "abnormals": [
         {
-          "dept": "示例科室",
+          "dept": "生化检验",
           "item": "总胆固醇 TC",
-          "result": "示例结果",
-          "ref": "示例参考值",
-          "advice": "示例建议（虚构）"
+          "result": "6.28 mmol/L ↑",
+          "ref": "< 5.20 mmol/L",
+          "advice": "控制高胆固醇食物摄入，1 个月后复查血脂。"
         },
         {
-          "dept": "示例科室",
+          "dept": "生化检验",
           "item": "低密度脂蛋白 LDL-C",
-          "result": "示例结果",
-          "ref": "示例参考值",
-          "advice": "示例建议（虚构）"
+          "result": "4.12 mmol/L ↑",
+          "ref": "< 3.40 mmol/L",
+          "advice": "减少饱和脂肪摄入，必要时心内科评估调脂治疗。"
         },
         {
-          "dept": "示例科室",
+          "dept": "生化检验",
           "item": "甘油三酯 TG",
-          "result": "示例结果",
-          "ref": "示例参考值",
-          "advice": "示例建议（虚构）"
+          "result": "2.35 mmol/L ↑",
+          "ref": "< 1.70 mmol/L",
+          "advice": "限酒、控制精制糖与油脂摄入，规律有氧运动。"
         },
         {
-          "dept": "示例科室",
+          "dept": "生化检验",
           "item": "空腹血糖 GLU",
-          "result": "示例结果",
-          "ref": "示例参考值",
-          "advice": "示例建议（虚构）"
+          "result": "7.26 mmol/L ↑",
+          "ref": "3.9-6.1 mmol/L",
+          "advice": "复查空腹血糖及糖化血红蛋白，必要时内分泌科就诊。"
         },
         {
-          "dept": "示例科室",
+          "dept": "一般检查",
           "item": "体重指数 BMI",
-          "result": "示例结果",
-          "ref": "示例参考值",
-          "advice": "示例建议（虚构）"
+          "result": "27.4 kg/m² ↑",
+          "ref": "18.5-23.9 kg/m²",
+          "advice": "控制总热量，增加运动，目标 3-6 个月减重 5%-10%。"
         }
       ],
       "trends": [
         {
-          "year": "XXXX",
-          "ldl": 0,
-          "glucose": 0
+          "year": "2022",
+          "ldl": 3.45,
+          "glucose": 5.72
         },
         {
-          "year": "XXXX",
-          "ldl": 0,
-          "glucose": 0
+          "year": "2023",
+          "ldl": 3.78,
+          "glucose": 5.91
         },
         {
-          "year": "XXXX",
-          "ldl": 0,
-          "glucose": 0
+          "year": "2024",
+          "ldl": 3.95,
+          "glucose": 6.35
         },
         {
-          "year": "XXXX",
-          "ldl": 0,
-          "glucose": 0
+          "year": "2025",
+          "ldl": 4.08,
+          "glucose": 6.88
         },
         {
-          "year": "XXXX",
-          "ldl": 0,
-          "glucose": 0
+          "year": "2026",
+          "ldl": 4.12,
+          "glucose": 7.26
         }
       ],
       "wbc": [
         {
           "name": "中性粒",
-          "value": 0
+          "value": 62
         },
         {
           "name": "淋巴",
-          "value": 0
+          "value": 28.5
         },
         {
           "name": "单核",
-          "value": 0
+          "value": 6.2
         },
         {
           "name": "嗜酸",
-          "value": 0
+          "value": 2.4
         },
         {
           "name": "嗜碱",
-          "value": 0
+          "value": 0.9
         }
       ]
     },
@@ -4391,7 +4834,6 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 8,
                 "width": 190,
                 "height": 32,
-                "tableMode": "dynamic",
                 "tableColWidths": [
                   24,
                   71,
@@ -4681,7 +5123,6 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 156,
                 "width": 190,
                 "height": 23,
-                "tableMode": "dynamic",
                 "dataSource": "abnormals",
                 "tableColWidths": [
                   22,
@@ -5063,7 +5504,6 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 8,
                 "width": 190,
                 "height": 16,
-                "tableMode": "dynamic",
                 "dataSource": "vitals",
                 "tableColWidths": [
                   16,
@@ -5269,7 +5709,6 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 94,
                 "width": 190,
                 "height": 16,
-                "tableMode": "dynamic",
                 "dataSource": "clinical",
                 "tableColWidths": [
                   24,
@@ -5397,7 +5836,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 122,
                 "width": 190,
                 "height": 24,
-                "formatter": "体重指数 27.4 kg/m² 超出参考区间，血压 138/88 mmHg 处于正常高值，其余体格测量与各科查体未见异常。\n建议控制总热量摄入并规律有氧运动，3 个月后复测体重、血压与血脂。",
+                "formatter": "示例健康小结（虚构）",
                 "fontSize": 9,
                 "lineHeight": 14,
                 "color": "#26364a",
@@ -5625,7 +6064,6 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 8,
                 "width": 190,
                 "height": 24,
-                "tableMode": "dynamic",
                 "dataSource": "blood",
                 "tableColWidths": [
                   16,
@@ -5919,7 +6357,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 108,
                 "width": 190,
                 "height": 24,
-                "formatter": "白细胞总数及五分类比例均在参考区间内，红细胞、血红蛋白与血小板未见异常，本次血常规未提示感染、贫血或血小板异常。\n检验者：王倩　　审核者：{report.reviewer}",
+                "formatter": "示例检验意见（虚构）",
                 "fontSize": 9,
                 "lineHeight": 14,
                 "color": "#26364a",
@@ -5942,7 +6380,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 136,
                 "width": 190,
                 "height": 6,
-                "formatter": "标本类型：EDTA-K2 抗凝全血　　采集时间：{report.examDate} 08:12",
+                "formatter": "标本类型：示例标本　　采集时间：{report.examDate} XX:XX",
                 "fontSize": 8,
                 "color": "#6b7c8f",
                 "verticalAlign": "middle"
@@ -6165,7 +6603,6 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 8,
                 "width": 190,
                 "height": 23,
-                "tableMode": "dynamic",
                 "dataSource": "chemistry",
                 "tableColWidths": [
                   16,
@@ -6480,7 +6917,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 113,
                 "width": 190,
                 "height": 30,
-                "formatter": "总胆固醇、甘油三酯与低密度脂蛋白胆固醇持续升高，空腹血糖已进入空腹血糖受损区间，提示心血管代谢风险上升；肝肾功能指标正常。\n建议 3 个月生活方式干预后复查血脂四项、空腹血糖及糖化血红蛋白，必要时至内分泌科门诊进一步评估。",
+                "formatter": "示例健康结论（虚构）",
                 "fontSize": 9,
                 "lineHeight": 14,
                 "color": "#26364a",
@@ -6708,7 +7145,6 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 8,
                 "width": 190,
                 "height": 16,
-                "tableMode": "dynamic",
                 "dataSource": "urine",
                 "tableColWidths": [
                   16,
@@ -6876,7 +7312,6 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 36,
                 "width": 190,
                 "height": 16,
-                "tableMode": "dynamic",
                 "dataSource": "imaging",
                 "tableColWidths": [
                   24,
@@ -7004,7 +7439,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 64,
                 "width": 190,
                 "height": 30,
-                "formatter": "尿常规各项阴性，肾功能未见损害；心电图与胸片正常，腹部超声提示轻度脂肪肝，与血脂异常及超重相符。\n建议：① 3 个月复查血脂、血糖与肝脏超声；② 每年完成一次全面健康体检；③ 出现胸闷、头晕或持续乏力请及时就诊。",
+                "formatter": "示例健康建议（虚构）",
                 "fontSize": 9,
                 "lineHeight": 14,
                 "color": "#26364a",
@@ -7027,7 +7462,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
                 "top": 98,
                 "width": 190,
                 "height": 6,
-                "formatter": "报告完成日期：{report.date}　　咨询电话：400-800-1234（工作日 8:30-17:30）",
+                "formatter": "报告完成日期：{report.date}　　咨询电话：000-00000000（工作日 XX:XX-XX:XX）",
                 "fontSize": 8.5,
                 "color": "#26364a",
                 "verticalAlign": "middle"
@@ -7225,7 +7660,7 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
         "no": "示例订单号-0054",
         "customerNo": "示例客户号-0055",
         "shippedAt": "XXXX-XX-XX",
-        "total": 0,
+        "total": 1170,
         "qrText": "FAKE-QR-CODE-0000",
         "copyHint": "本单共三联，白联存根 / 红联财务 / 蓝联客户",
         "printedAt": "XXXX-XX-XX XX:XX",
@@ -7242,43 +7677,43 @@ export const OFFICIAL_SAMPLES: Record<string, OfficialSample> = {
           "name": "碳钢螺丝 M8",
           "spec": "M8×20",
           "unit": "个",
-          "qty": 0,
-          "amount": 0
+          "qty": 200,
+          "amount": 160
         },
         {
           "name": "不锈钢螺母 M10",
           "spec": "M10×1.5",
           "unit": "套",
-          "qty": 0,
-          "amount": 0
+          "qty": 150,
+          "amount": 225
         },
         {
           "name": "弹簧垫圈 M12",
           "spec": "GB/T93",
           "unit": "盒",
-          "qty": 0,
-          "amount": 0
+          "qty": 100,
+          "amount": 350
         },
         {
           "name": "六角螺栓 M14",
           "spec": "M14×60",
           "unit": "支",
-          "qty": 0,
-          "amount": 0
+          "qty": 80,
+          "amount": 240
         },
         {
           "name": "平垫圈 M6",
           "spec": "GB/T97.1",
           "unit": "件",
-          "qty": 0,
-          "amount": 0
+          "qty": 300,
+          "amount": 120
         },
         {
           "name": "自攻螺钉 M5",
           "spec": "ST5×25",
           "unit": "根",
-          "qty": 0,
-          "amount": 0
+          "qty": 500,
+          "amount": 75
         }
       ]
     },

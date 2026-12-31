@@ -177,14 +177,14 @@ describe('设计器 shell 文案国际化', () => {
     const enTips = [...en.querySelectorAll<HTMLElement>('.property-group')]
       .find(group => group.querySelector('.group-title')?.textContent?.trim() === 'Container settings')
       ?.querySelectorAll<HTMLElement>('.pd-help[data-tip]')
-    expect([...(enTips ?? [])].some(el => el.dataset.tip?.startsWith('Controls container height and pagination'))).toBe(true)
+    expect([...(enTips ?? [])].some(el => el.dataset.tip?.startsWith('Determines how container height is set'))).toBe(true)
     expect([...(enTips ?? [])].every(el => !/[\u3400-\u9fff]/.test(el.dataset.tip ?? ''))).toBe(true)
 
     const th = await mountWithSelected('th-TH', 'div')
     const thTips = [...th.querySelectorAll<HTMLElement>('.property-group')]
       .find(group => group.querySelector('.group-title')?.textContent?.trim() === 'ตั้งค่าคอนเทนเนอร์')
       ?.querySelectorAll<HTMLElement>('.pd-help[data-tip]')
-    expect([...(thTips ?? [])].some(el => el.dataset.tip?.startsWith('กำหนดความสูง'))).toBe(true)
+    expect([...(thTips ?? [])].some(el => el.dataset.tip?.startsWith('กำหนดวิธีกำหนดความสูง'))).toBe(true)
     expect([...(thTips ?? [])].every(el => !/[\u3400-\u9fff]/.test(el.dataset.tip ?? ''))).toBe(true)
   })
 

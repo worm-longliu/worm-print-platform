@@ -113,4 +113,4 @@ export function startTemplateSession(element, readExtras, token) {
 - 自定义元素 `loadTemplate()` 只记录装载后的历史检查点，若宿主需要「撤销到写回前」应自行保留写回前快照，并避免重复注入同一模板。
 - MCP 配对 token 用于本机客户端鉴权，不是模型密钥；模型调用与密钥只能留在宿主服务端或用户自己的 MCP 客户端，不进前端 bundle。MCP 恒要求 Bearer，token 管理见 `silent-print.md`「安全配对」，不在此展开打印链路的安全开关语义。
 - 页面关闭 / 客户端退出后会话失效；先重新列出会话，不向失效会话写回。
-- 事件与状态：会话工具来自桌面客户端 MCP，`template.get/apply` 只是页面侧响应处理；客户端工具清单见 MCP 技能。
+- 事件与状态：会话工具来自桌面客户端 MCP，`template.get/apply` 只是页面侧响应处理；客户端工具清单见本技能专题 `references/topics/mcp.md`。

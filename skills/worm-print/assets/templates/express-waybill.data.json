@@ -8,8 +8,8 @@
     "no": "示例运单号-0013",
     "qrcode": "FAKE-QR-CODE-0000",
     "goodsName": "数码配件",
-    "weight": 0,
-    "count": 0,
+    "weight": 1.2,
+    "count": 2,
     "remark": "示例备注（虚构）",
     "printedAt": "XXXX-XX-XX XX:XX",
     "destCode": "示例分拣码-0014"

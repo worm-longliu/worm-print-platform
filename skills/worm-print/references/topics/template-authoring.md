@@ -231,8 +231,8 @@ description: 用于生成、校验和检测 worm-print-platform 打印模板 JSO
 
 - `references/topics/template-schema.md` — 完整字段规范：纸张表、元素选项、表格模型、拼版几何、表达式函数
 - `references/topics/template-layout-recipes.md` — 六类场景版式配方 + 16 条避坑清单
-- `assets/templates/` — 10 份可直接导入的成品模板（含配套 `.data.json` 与 `manifest.json`）：
-  采购收货单、销售出库单、快递电子面单、综合示例模板、称签打印、价签打印（拼版）、资产/设备标签（拼版）、零售小票、采样登记表（网格行）、健康体检报告。
+- `assets/templates/` — 9 份可直接导入的成品模板（含配套 `.data.json` 与 `manifest.json`）：
+  采购收货单、快递电子面单、综合示例模板、称签打印、价签打印（拼版）、资产/设备标签（拼版）、零售小票、采样登记表（网格行）、健康体检报告。
   新需求与某份相近时，复制改名后微调比从零排更快。
 
 ## 校验输出解读
@@ -248,7 +248,7 @@ description: 用于生成、校验和检测 worm-print-platform 打印模板 JSO
 
 ## 运行时几何检测（detect_overlap.py）
 
-静态校验通过 ≠ 落纸不叠压：表格绑定数据后按行展开，声明 30mm 的表实际可能占 118mm+，盖住下方元素。真实案例：销售出库单明细表 12 条数据展开后覆盖金额大写/备注/制单人/仓管员/签字 5 个文本，而契约校验与 `validate_template.py` 全部通过。
+静态校验通过 ≠ 落纸不叠压：表格绑定数据后按行展开，声明 30mm 的表实际可能占 118mm+，盖住下方元素。真实案例：某出库单模板明细表 12 条数据展开后覆盖金额大写/备注/制单人/仓管员/签字 5 个文本，而契约校验与 `validate_template.py` 全部通过。
 
     python3 scripts/template/detect_overlap.py <模板.json | 目录> [--data <数据.json>] [--zone all] [--json]
 

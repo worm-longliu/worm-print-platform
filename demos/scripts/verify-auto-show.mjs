@@ -219,7 +219,10 @@ try {
 
   await waitStep(page, 'payment-request')
   const payment = await readHostState(page)
-  check('特色模版：付款申请单已加载', payment.badges.includes(PAYMENT_SAMPLE.name), payment.badges)
+  const paymentText = (await page.locator('[data-test="auto-show-subtitle"]').textContent())?.trim() ?? ''
+  check('特色模版：付款申请单已加载且讲清合并与跨页重显',
+    payment.badges.includes(PAYMENT_SAMPLE.name) && /纵向合并/.test(paymentText) && /跨页重显/.test(paymentText),
+    payment.badges)
 
   await waitStep(page, 'payment-preview')
   const paymentPreview = await waitPreview(page)

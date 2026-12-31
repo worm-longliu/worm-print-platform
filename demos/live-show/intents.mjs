@@ -12,7 +12,6 @@ export const SAMPLES = [
   { id: 'price-label', name: '价签打印', group: '标签' },
   { id: 'asset-tag', name: '资产/设备标签', group: '标签' },
   { id: 'thermal-receipt', name: '零售小票', group: '小票' },
-  { id: 'sales-outbound', name: '销售出库单', group: '单据' },
   { id: 'purchase-receipt', name: '采购收货单', group: '单据' },
 ]
 
@@ -106,7 +105,6 @@ export function parseIntent(raw) {
   if (/价签|价格标签|标签/.test(text) && !/资产|设备/.test(text)) return sampleIntent('price-label')
   if (/资产|设备标签/.test(text)) return sampleIntent('asset-tag')
   if (/小票|收银|热敏/.test(text)) return sampleIntent('thermal-receipt')
-  if (/出库|销售单/.test(text)) return sampleIntent('sales-outbound')
   if (/收货|采购单/.test(text)) return sampleIntent('purchase-receipt')
 
   if (/你好|您好|嗨|hello|hi/i.test(text)) {

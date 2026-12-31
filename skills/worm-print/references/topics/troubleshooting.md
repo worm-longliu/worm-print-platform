@@ -161,6 +161,18 @@
 - **全新克隆后插件 import 失败**：检查 `.gitignore` 是否吞掉 `.worm-print/plugins/*/dist`；运行产物必须入库。Vite 只保留 main 静态 import 与 core/plugin-kit `dedupe`，不要加本地 `optimizeDeps.include`。
 - **ECharts 6 测试进程报 null Canvas context**：happy-dom 不支持真实 Canvas；mock `echarts.init`，启用 `enableAutoUnmount(afterEach)`，用 `vi.waitFor` 断言 `setOption`，不要固定等待 200ms。
 
+## 单行文本末尾字母/括号显示不完整（autoWidth 宽度低估裁切）
+
+1. **现象**：预览或出纸中短文本末尾的字母右半、括号或圈号缺边（例如 `XXg` 的 `g` 显示不完整），模板与数据内容本身是完整的。常见于 `text` 开启了 `autoWidth`，同时元素带单行裁剪样式（`overflow:hidden` / `text-overflow:ellipsis`）。
+2. **根因**：`autoWidth` 是跨端共用的字符类别估算（`estimateTextWidthMm`：CJK 1em、大写/数字 0.6em、小写 0.5em、半角标点 0.4em 等），不是按实际字体逐字形量测；拉丁字母、圈号或字距与估算不一致时会低估。例如 `XXg` 在 10.5pt 下估算 `6.3mm`，实际渲染约 `6.91mm`，多出的 `0.61mm` 被 `overflow:hidden` 裁掉。`autoWidth` 还会强制单行（`white-space:nowrap`），不会自动换行兜底。
+3. **定位**：在预览 DOM 中比较元素 `scrollWidth` / `clientWidth`（或文本 `Range.getBoundingClientRect().width` 与元素盒宽度）；`scrollWidth > clientWidth` 即为裁切。逐项检查同类循环项，不要只看第一项。
+4. **优化方案（按优先级）**：
+   - **已知长度的短字段（推荐）**：关闭 `autoWidth`，给固定宽度并留 ≥1mm 余量（本仓中药处方第 2 页将 `{drugs.spec}` 固定为 `9mm`，完整显示 `XXg`）。
+   - **确需内容驱动布局**：例如长药名自动跨列，可保留药名 `autoWidth`，但把混合拉丁/符号的短字段（剂量、单位）拆成独立固定宽文本，控制 cell 的 `autoWidth + maxWidth` 只由药名宽度决定；同时用 `maxWidth` 防超宽。
+   - **不能固定宽度且必须完整显示**：改用 `wordWrap: true` + 足够高度自动换行，或 `textFit: 'shrink'` 自动缩小，不要依赖 `autoWidth` + 裁剪组合。
+   - **表格/容器内**：检查父级是否同时依赖自适应宽度与溢出裁剪；字段长度变化大时按最长样例留宽度，或改用换行/缩字。
+5. **验收**：预览与 PDF 中末尾字母（含 `g`、括号、圈号）完整显示；用脚本确认所有同类项 `scrollWidth <= clientWidth`，并回归分页、跨列与后续元素落位。
+
 ## 生产使用建议
 
 canvas 已作为设计器权威实现正式发布（1.5.x 主线），是本仓后续维护迭代的稳定主版本，可用于生产环境。

@@ -3,22 +3,22 @@
   "paperSize": "CUSTOM",
   "orientation": "landscape",
   "margins": {
-    "top": 10.0,
-    "right": 10.0,
-    "bottom": 10.0,
-    "left": 10.0
+    "top": 10,
+    "right": 10,
+    "bottom": 10,
+    "left": 10
   },
   "header": {
-    "height": 16.0,
+    "height": 16,
     "elements": [
       {
         "id": "application-no",
         "type": "text",
         "options": {
-          "left": 0.0,
-          "top": 0.0,
-          "width": 70.0,
-          "height": 8.0,
+          "left": 0,
+          "top": 0,
+          "width": 70,
+          "height": 8,
           "formatter": "单据编号：{applicationNo}",
           "fontSize": 9,
           "verticalAlign": "middle"
@@ -32,10 +32,10 @@
         "id": "title",
         "type": "text",
         "options": {
-          "left": 0.0,
-          "top": 0.0,
-          "width": 220.0,
-          "height": 8.0,
+          "left": 0,
+          "top": 0,
+          "width": 220,
+          "height": 8,
           "formatter": "付款申请单",
           "fontSize": 16,
           "fontWeight": "bold",
@@ -51,10 +51,10 @@
         "id": "page-number",
         "type": "text",
         "options": {
-          "left": 170.0,
-          "top": 0.0,
-          "width": 50.0,
-          "height": 8.0,
+          "left": 170,
+          "top": 0,
+          "width": 50,
+          "height": 8,
           "formatter": "第 {pageIndex} 页 / 共 {totalPages} 页",
           "fontSize": 9,
           "textAlign": "right",
@@ -69,10 +69,10 @@
         "id": "department",
         "type": "text",
         "options": {
-          "left": 0.0,
-          "top": 8.0,
-          "width": 110.0,
-          "height": 8.0,
+          "left": 0,
+          "top": 8,
+          "width": 110,
+          "height": 8,
           "formatter": "申请部门：{department}",
           "fontSize": 10,
           "verticalAlign": "middle"
@@ -86,10 +86,10 @@
         "id": "apply-date",
         "type": "text",
         "options": {
-          "left": 110.0,
-          "top": 8.0,
-          "width": 110.0,
-          "height": 8.0,
+          "left": 110,
+          "top": 8,
+          "width": 110,
+          "height": 8,
           "formatter": "申请日期：{applyDate}",
           "fontSize": 10,
           "textAlign": "right",
@@ -103,16 +103,16 @@
     ]
   },
   "footer": {
-    "height": 16.0,
+    "height": 16,
     "elements": [
       {
         "id": "leader",
         "type": "text",
         "options": {
-          "left": 0.0,
-          "top": 4.0,
-          "width": 55.0,
-          "height": 8.0,
+          "left": 0,
+          "top": 4,
+          "width": 55,
+          "height": 8,
           "formatter": "领导批示：",
           "fontSize": 9,
           "fontWeight": "bold",
@@ -127,10 +127,10 @@
         "id": "finance",
         "type": "text",
         "options": {
-          "left": 55.0,
-          "top": 4.0,
-          "width": 55.0,
-          "height": 8.0,
+          "left": 55,
+          "top": 4,
+          "width": 55,
+          "height": 8,
           "formatter": "财务负责人：",
           "fontSize": 9,
           "fontWeight": "bold",
@@ -145,10 +145,10 @@
         "id": "manager",
         "type": "text",
         "options": {
-          "left": 110.0,
-          "top": 4.0,
-          "width": 55.0,
-          "height": 8.0,
+          "left": 110,
+          "top": 4,
+          "width": 55,
+          "height": 8,
           "formatter": "部门负责人：",
           "fontSize": 9,
           "fontWeight": "bold",
@@ -163,10 +163,10 @@
         "id": "applicant",
         "type": "text",
         "options": {
-          "left": 165.0,
-          "top": 4.0,
-          "width": 55.0,
-          "height": 8.0,
+          "left": 165,
+          "top": 4,
+          "width": 55,
+          "height": 8,
           "formatter": "经办人：{applicant}",
           "fontSize": 9,
           "fontWeight": "bold",
@@ -184,62 +184,1638 @@
       "id": "payment-table",
       "type": "table",
       "options": {
-        "left": 0.0,
-        "top": 0.0,
-        "width": 212.0,
-        "height": 54.0,
+        "left": 0,
+        "top": 0,
+        "width": 212,
+        "height": 54,
         "dataSource": "items",
         "tableDefaultFontSize": 9,
         "tableDefaultPadding": 1,
         "tableDefaultColor": "#333333",
-        "tableColWidths": [34.7, 38.5, 34.7, 34.7, 34.7, 34.7],
+        "tableColWidths": [
+          22,
+          29,
+          29,
+          26,
+          26,
+          28,
+          24,
+          28
+        ],
         "tableRows": [
           {
             "id": "r1",
             "type": "header",
-            "height": 7.0,
-            "cells": [{"id":"c1","formatter":"收款单位","align":"center","valign":"middle","fontWeight":"bold","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c2","formatter":"{payeeName}","colspan":2,"valign":"middle","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c3","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c4","formatter":"项目名称","align":"center","valign":"middle","fontWeight":"bold","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c5","formatter":"{projectName}","colspan":2,"valign":"middle","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c6","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}}],
+            "height": 7,
+            "cells": [
+              {
+                "id": "c1",
+                "formatter": "收款单位",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c2",
+                "formatter": "{payeeName}",
+                "colspan": 3,
+                "valign": "middle",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c3",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c4",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c5",
+                "formatter": "项目名称",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c6",
+                "formatter": "{projectName}",
+                "colspan": 3,
+                "valign": "middle",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c7",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c8",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              }
+            ],
             "repeatOnPage": true
           },
           {
             "id": "r2",
             "type": "header",
-            "height": 7.0,
-            "cells": [{"id":"c7","formatter":"开户银行","align":"center","valign":"middle","fontWeight":"bold","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c8","formatter":"{bankName}","colspan":2,"valign":"middle","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c9","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c10","formatter":"合同号","align":"center","valign":"middle","fontWeight":"bold","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c11","formatter":"{contractNo}","colspan":2,"valign":"middle","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c12","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}}],
+            "height": 7,
+            "cells": [
+              {
+                "id": "c9",
+                "formatter": "开户银行",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c10",
+                "formatter": "{bankName}",
+                "colspan": 3,
+                "valign": "middle",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c11",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c12",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c13",
+                "formatter": "合同号",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c14",
+                "formatter": "{contractNo}",
+                "colspan": 3,
+                "valign": "middle",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c15",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c16",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              }
+            ],
             "repeatOnPage": true
           },
           {
             "id": "r3",
             "type": "header",
-            "height": 7.0,
-            "cells": [{"id":"c13","formatter":"开户账号","align":"center","valign":"middle","fontWeight":"bold","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c14","formatter":"{bankAccount}","colspan":2,"valign":"middle","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c15","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c16","formatter":"合同总金额","align":"center","valign":"middle","fontWeight":"bold","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c17","formatter":"{MONEY(contractTotal)}","colspan":2,"align":"right","valign":"middle","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c18","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}}],
+            "height": 7,
+            "cells": [
+              {
+                "id": "c17",
+                "formatter": "开户账号",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c18",
+                "formatter": "{bankAccount}",
+                "colspan": 3,
+                "valign": "middle",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c19",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c20",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c21",
+                "formatter": "合同总金额",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c22",
+                "formatter": "{MONEY(contractTotal)}",
+                "colspan": 3,
+                "valign": "middle",
+                "align": "right",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c23",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c24",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              }
+            ],
             "repeatOnPage": true
           },
           {
             "id": "r4",
             "type": "header",
-            "height": 7.0,
-            "cells": [{"id":"c19","formatter":"税号","align":"center","valign":"middle","fontWeight":"bold","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c20","formatter":"{taxNumber}","colspan":2,"valign":"middle","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c21","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c22","formatter":"累计已支付金额","align":"center","valign":"middle","fontWeight":"bold","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c23","formatter":"{MONEY(paidTotal)}","colspan":2,"align":"right","valign":"middle","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c24","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}}],
+            "height": 7,
+            "cells": [
+              {
+                "id": "c25",
+                "formatter": "税号",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c26",
+                "formatter": "{taxNumber}",
+                "colspan": 3,
+                "valign": "middle",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c27",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c28",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c29",
+                "formatter": "累计已支付金额",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c30",
+                "formatter": "{MONEY(paidTotal)}",
+                "colspan": 3,
+                "valign": "middle",
+                "align": "right",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c31",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c32",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              }
+            ],
             "repeatOnPage": true
           },
           {
             "id": "r5",
             "type": "header",
-            "height": 8.0,
-            "cells": [{"id":"c25","formatter":"付款项目摘要","colspan":3,"align":"center","valign":"middle","fontWeight":"bold","backgroundColor":"#f2f2f2","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c26","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c27","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c28","formatter":"付款金额","align":"center","valign":"middle","fontWeight":"bold","backgroundColor":"#f2f2f2","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c29","formatter":"付款方式","align":"center","valign":"middle","fontWeight":"bold","backgroundColor":"#f2f2f2","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c30","formatter":"备注","align":"center","valign":"middle","fontWeight":"bold","backgroundColor":"#f2f2f2","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}}],
+            "height": 8,
+            "cells": [
+              {
+                "id": "c33",
+                "formatter": "费用类别",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "backgroundColor": "#f2f2f2",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c34",
+                "formatter": "付款项目摘要",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "backgroundColor": "#f2f2f2",
+                "colspan": 2,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c35",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c36",
+                "formatter": "数量",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "backgroundColor": "#f2f2f2",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c37",
+                "formatter": "单价",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "backgroundColor": "#f2f2f2",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c38",
+                "formatter": "付款金额",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "backgroundColor": "#f2f2f2",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c39",
+                "formatter": "付款方式",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "backgroundColor": "#f2f2f2",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c40",
+                "formatter": "备注",
+                "align": "center",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "backgroundColor": "#f2f2f2",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              }
+            ],
             "repeatOnPage": true
           },
           {
             "id": "r6",
             "type": "data",
-            "height": 10.0,
-            "cells": [{"id":"c31","formatter":"{summary}","colspan":3,"valign":"middle","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c32","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c33","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c34","formatter":"{MONEY(amount)}","align":"right","valign":"middle","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c35","formatter":"{paymentMethod}","align":"center","valign":"middle","mergeSameValue":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c36","formatter":"{remark}","align":"center","valign":"middle","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}}]
+            "height": 10,
+            "cells": [
+              {
+                "id": "c41",
+                "formatter": "{category}",
+                "align": "center",
+                "valign": "middle",
+                "mergeSameValue": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c42",
+                "formatter": "{summary}",
+                "colspan": 2,
+                "valign": "middle",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c43",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c44",
+                "formatter": "{qty}",
+                "align": "center",
+                "valign": "middle",
+                "mergeSameValue": true,
+                "mergeSameValueMode": "hideDuplicate",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c45",
+                "formatter": "{MONEY(price)}",
+                "align": "right",
+                "valign": "middle",
+                "mergeSameValue": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c46",
+                "formatter": "{MONEY(amount)}",
+                "align": "right",
+                "valign": "middle",
+                "mergeSameValue": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c47",
+                "formatter": "{paymentMethod}",
+                "align": "center",
+                "valign": "middle",
+                "mergeSameValue": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c48",
+                "formatter": "{remark}",
+                "align": "center",
+                "valign": "middle",
+                "mergeSameValue": true,
+                "mergeSameValueMode": "hideDuplicate",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              }
+            ]
           },
           {
             "id": "r7",
             "type": "subtotal",
-            "height": 8.0,
-            "cells": [{"id":"c37","formatter":"合计金额（本页）","colspan":3,"align":"right","valign":"middle","fontWeight":"bold","backgroundColor":"#fafafa","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c38","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c39","merged":true,"borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c40","formatter":"{MONEY(SUM(amount))}","align":"right","valign":"middle","fontWeight":"bold","backgroundColor":"#fafafa","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c41","formatter":"","backgroundColor":"#fafafa","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}},{"id":"c42","formatter":"","backgroundColor":"#fafafa","borders":{"top":{"width":0.75,"style":"solid","color":"#333333"},"right":{"width":0.75,"style":"solid","color":"#333333"},"bottom":{"width":0.75,"style":"solid","color":"#333333"},"left":{"width":0.75,"style":"solid","color":"#333333"}}}]
+            "height": 8,
+            "cells": [
+              {
+                "id": "c49",
+                "formatter": "合计金额（本页）",
+                "colspan": 5,
+                "align": "right",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "backgroundColor": "#fafafa",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c50",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c51",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c52",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c53",
+                "merged": true,
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c54",
+                "formatter": "{MONEY(SUM(amount))}",
+                "align": "right",
+                "valign": "middle",
+                "fontWeight": "bold",
+                "backgroundColor": "#fafafa",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c55",
+                "formatter": "",
+                "backgroundColor": "#fafafa",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              },
+              {
+                "id": "c56",
+                "formatter": "",
+                "backgroundColor": "#fafafa",
+                "borders": {
+                  "top": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "right": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "bottom": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  },
+                  "left": {
+                    "width": 0.75,
+                    "style": "solid",
+                    "color": "#333333"
+                  }
+                }
+              }
+            ]
           }
         ],
         "tablePagination": {
@@ -257,8 +1833,8 @@
       "options": {
         "left": 177.5,
         "top": 41.5,
-        "width": 80.0,
-        "height": 5.0,
+        "width": 80,
+        "height": 5,
         "formatter": "附件单据：{attachmentCount} 张",
         "fontSize": 10,
         "textAlign": "center",
@@ -277,7 +1853,7 @@
       }
     }
   ],
-  "customWidth": 140.0,
-  "customHeight": 240.0,
+  "customWidth": 140,
+  "customHeight": 240,
   "name": "付款申请单（明细分页与付款方式合并）"
 }

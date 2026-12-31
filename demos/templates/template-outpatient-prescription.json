@@ -232,20 +232,6 @@
         "verticalAlign": "middle"
       },
       "printElementType": { "type": "text", "title": "文本" }
-    },
-    {
-      "id": "op-slash",
-      "type": "hline",
-      "options": {
-        "left": 25,
-        "top": 35,
-        "width": 108,
-        "height": 1,
-        "rotate": 340,
-        "borderWidth": 0.75,
-        "borderColor": "#333333"
-      },
-      "printElementType": { "type": "hline", "title": "横线" }
     }
   ]
 }

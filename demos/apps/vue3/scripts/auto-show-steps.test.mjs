@@ -68,9 +68,33 @@ test('文案按各模版的真实画面讲述特色', () => {
   assert.match(text('asset-tag'), /二维码.*18/)
   assert.match(text('weight-label'), /净重.*条码/)
   assert.match(text('battery-module-label-no-sn'), /barWidth.*barHeight.*printerDpi.*清晰/)
-  assert.match(text('payment-request'), /纵向合并/)
+  assert.match(text('payment-request'), /纵向合并.*跨页重显/)
   assert.match(text('tcm-prescription'), /流式.*4 列.*跨两列/)
   assert.match(text('comprehensive-showcase'), /商品.*条形码.*二维码.*图文混排/)
   assert.match(text('health-report'), /5 页.*趋势图/)
   assert.match(text('multipage-mixed-orientation'), /纵向.*横向.*页码/)
+})
+
+test('付款申请单示例演示两种按值合并模式且跨页有重复值', () => {
+  const sample = SAMPLES.find(item => item.id === 'payment-request')
+  assert.equal(sample.data.items.length, 10)
+  for (const field of ['category', 'qty', 'price', 'amount', 'paymentMethod', 'remark']) {
+    assert.ok(sample.fields.some(f => f.fieldKey === `items.${field}`), `缺少 items.${field} 字段元数据`)
+  }
+  const table = sample.template.elements.find(el => el.id === 'payment-table').options
+  assert.equal(table.tableColWidths.reduce((sum, w) => sum + w, 0), 212)
+  assert.ok(table.tableRows.every(r => r.cells.filter(c => !c.merged).reduce((sum, c) => sum + (c.colspan ?? 1), 0) === 8))
+  const dataRow = table.tableRows.find(r => r.type === 'data')
+  const mergeCols = dataRow.cells.filter(c => c.mergeSameValue === true)
+  const hideDuplicateCols = mergeCols.filter(c => c.mergeSameValueMode === 'hideDuplicate')
+  assert.equal(mergeCols.length, 6)
+  assert.deepEqual(hideDuplicateCols.map(c => c.formatter), ['{qty}', '{remark}'])
+  assert.deepEqual(sample.data.items.slice(0, 2).map(i =>
+    [i.category, i.qty, i.price, i.amount, i.paymentMethod, i.remark]),
+  [
+    ['设备采购', 4, 3200, 12800, '电汇', '合同首期款'],
+    ['设备采购', 4, 3200, 12800, '电汇', '合同首期款'],
+  ])
+  assert.equal(sample.data.items[3].paymentMethod, sample.data.items[4].paymentMethod)
+  assert.equal(sample.data.items[7].paymentMethod, sample.data.items[8].paymentMethod)
 })
