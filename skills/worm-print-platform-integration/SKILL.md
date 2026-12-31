@@ -1,11 +1,13 @@
 ---
 name: worm-print-platform-integration
-description: 兼容跳转入口（已整合至统一主技能 worm-print）：请安装并使用 worm-print，按渐进式披露加载宿主集成专题与插件独立文档。
+description: 已过时（deprecated，仅兼容跳转）：请安装并使用统一主技能 worm-print，按渐进式披露加载宿主集成专题与插件独立文档。
 ---
 
-# worm-print-platform-integration（薄兼容入口 → `worm-print`）
+# worm-print-platform-integration（已过时 · 兼容入口 → `worm-print`）
 
-本技能已统一整合至主技能 **`worm-print`**（不再在旧目录复制正文）。
+> **已过时（deprecated）**：本技能已统一整合至主技能 **`worm-print`**，不再维护正文，也不再复制内容；请改用 `worm-print`。
+
+本文件仅保留为历史技能名的薄兼容跳转入口。
 
 ## 立即切换
 

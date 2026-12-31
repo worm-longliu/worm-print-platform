@@ -1,14 +1,14 @@
 # worm-print-platform 使用技能
 
-仓库对外统一分发单一主技能 **`worm-print`**（采用 L0 路由 → L1 场景专题 → L2 插件独立文档三层渐进式披露），同时保留四个历史技能名作为薄兼容跳转入口：
+仓库对外统一分发单一主技能 **`worm-print`**（采用 L0 路由 → L1 场景专题 → L2 插件独立文档三层渐进式披露）。以下四个历史技能名**已过时（deprecated）**，仅保留为薄兼容跳转入口，不再维护正文，请一律改用 `worm-print`：
 
 | 技能 | 定位 | 说明 |
 | --- | --- | --- |
-| **`worm-print`**（推荐唯一入口） | 统一主技能 | 基于开源仓库地址只读探测宿主、逐个澄清需求，按需加载宿主接入、三条打印链路、MCP、国际化、安全体检专题以及每个官方插件的独立文档（`references/plugins/<plugin-id>.md`） |
-| `worm-print-platform-integration` | 薄兼容入口 | 指向 `worm-print`（不复制正文） |
-| `worm-print-platform-mcp` | 薄兼容入口 | 指向 `worm-print` 的 MCP 专题 |
-| `worm-print-platform-i18n` | 薄兼容入口 | 指向 `worm-print` 的国际化专题 |
-| `worm-print-platform-security` | 薄兼容入口 | 指向 `worm-print` 的安全体检专题 |
+| **`worm-print`**（唯一有效入口） | 统一主技能 | 基于开源仓库地址只读探测宿主、逐个澄清需求，按需加载宿主接入、三条打印链路、MCP、国际化、安全体检专题以及每个官方插件的独立文档（`references/plugins/<plugin-id>.md`） |
+| `worm-print-platform-integration` | **已过时**，薄兼容入口 | 指向 `worm-print`（不复制正文） |
+| `worm-print-platform-mcp` | **已过时**，薄兼容入口 | 指向 `worm-print` 的 MCP 专题 |
+| `worm-print-platform-i18n` | **已过时**，薄兼容入口 | 指向 `worm-print` 的国际化专题 |
+| `worm-print-platform-security` | **已过时**，薄兼容入口 | 指向 `worm-print` 的安全体检专题 |
 
 ## 安装（一键安装唯一主技能）
 
@@ -29,6 +29,7 @@ npx @worm-print-platform/skills worm-print --dir .claude/skills --force
 - `skills/worm-print/references/plugins/data-preview.md`
 - `skills/worm-print/references/plugins/export-pdf.md`
 - `skills/worm-print/references/plugins/export-ofd.md`
+- `skills/worm-print/references/plugins/export-xlsx.md`
 
 新增官方插件时同步补充同名插件独立文档，并执行 `npm run test:skills-sync` 校验覆盖。
 

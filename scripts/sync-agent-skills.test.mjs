@@ -1,6 +1,6 @@
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -123,5 +123,41 @@ test('插件文档 1:1 守卫：marketplace.json 每个官方插件均存在独�
     const docPath = join(repoRoot, 'skills/worm-print/references/plugins', `${plugin.id}.md`)
     assert.equal(existsSync(docPath), true, `缺少插件独立文档：skills/worm-print/references/plugins/${plugin.id}.md`)
     assert.ok(mainSkill.includes(`references/plugins/${plugin.id}.md`), `worm-print/SKILL.md 缺少插件 ${plugin.id} 的 L2 路由索引`)
+  }
+})
+
+test('过时标注与引用守卫：旧技能显式标注已过时、主技能禁用结构化提问工具、专题无旧技能名与悬空链接', () => {
+  const repoRoot = fileURLToPath(new URL('../', import.meta.url))
+  const skillsDir = join(repoRoot, 'skills')
+  const mainSkill = readFileSync(join(skillsDir, 'worm-print/SKILL.md'), 'utf8')
+
+  assert.equal(/优先使用结构化选项工具/.test(mainSkill), false,
+    'worm-print/SKILL.md 不得引导优先使用结构化选项工具')
+  assert.ok(/禁止(?:使用)?结构化(?:选项)?工具/.test(mainSkill),
+    'worm-print/SKILL.md 必须明确禁止结构化选项工具')
+  assert.ok(mainSkill.includes('纯文本逐个提问'), 'worm-print/SKILL.md 必须明确纯文本逐个提问')
+
+  const legacyNames = SYNC_SKILL_NAMES.filter(name => name !== 'worm-print')
+  for (const legacy of legacyNames) {
+    const body = readFileSync(join(skillsDir, legacy, 'SKILL.md'), 'utf8')
+    assert.ok(body.includes('已过时') && /deprecated/i.test(body),
+      `${legacy}/SKILL.md 必须显式标注已过时（deprecated）`)
+  }
+  for (const readme of ['skills/README.md', 'packages/skills/README.md']) {
+    const body = readFileSync(join(repoRoot, readme), 'utf8')
+    assert.ok(body.includes('已过时'), `${readme} 必须标注历史技能已过时`)
+  }
+
+  const topicsDir = join(skillsDir, 'worm-print/references/topics')
+  for (const entry of readdirSync(topicsDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.md')) continue
+    const body = readFileSync(join(topicsDir, entry.name), 'utf8')
+    const frontmatter = body.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? ''
+    assert.equal(/^name:\s*worm-print-platform-/m.test(frontmatter), false,
+      `${entry.name} frontmatter 不得沿用旧技能名`)
+    for (const [, link] of body.matchAll(/\]\((\.\.?\/[^)]+)\)/g)) {
+      assert.equal(existsSync(resolve(topicsDir, link)), true,
+        `${entry.name} 存在悬空相对链接：${link}`)
+    }
   }
 })

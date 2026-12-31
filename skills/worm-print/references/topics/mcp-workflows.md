@@ -18,10 +18,10 @@
    - 条码/二维码是否清晰（热敏纸看 printerDpi 是否给了）
    - `elementBoxes` 里的实际坐标是否等于模板里写的 left/top
    - 线类是否横穿条码/二维码（`LINE_OVER_CODE`，error，需清零）
-   - 表格下方元素是否紧贴表格展开底部之下（跟随判据见 layout-recipes.md 避坑 11）；
+   - 表格下方元素是否紧贴表格展开底部之下（跟随判据见 `mcp-layout-recipes.md` 避坑 11）；
      样例 `printData` 行数要给足，表格不真实展开就验不出这个问题
    - 动态表格（`dataSource`）的 `height` 是否按展开态声明而非静态行高合计：按实测高度回写后再预览一次，
-     两版下方元素落位一致才算通过（预览不模拟设计器保存，见 SKILL.md §3）
+     两版下方元素落位一致才算通过（预览不模拟设计器保存，见 `mcp.md` §3）
 7. 发现问题先改模板再预览，收敛后按修改幅度写回：小改用 `print_patch_open_template`
    一次提交全部操作（连续 Patch 用上次返回的新 revision），复杂重排才整份 `print_apply_open_template`。
 8. 在设计器中核对最终效果；交付时列出实际校验、预览和写回结果。

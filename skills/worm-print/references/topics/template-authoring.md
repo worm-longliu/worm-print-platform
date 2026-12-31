@@ -1,5 +1,4 @@
 ---
-name: worm-print-template-authoring
 description: 用于生成、校验和检测 worm-print-platform 打印模板 JSON（面单、标签、小票、单据、体检报告、网格登记表等），以及排查模板叠压、越界和图片错位问题。
 ---
 
