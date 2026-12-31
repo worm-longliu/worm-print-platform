@@ -22,8 +22,6 @@
 6. **验收步骤**：2~3 条可观测验证项。
 7. **证据来源与待运行确认项**：列明核对过的清单与源码路径。
 
-## 校验与同步
+## 校验
 
-文档更新完成后必须运行：
-- `npm run skills:sync`（同步到 `.agents/skills/` 镜像，严禁手改镜像）
-- `npm run test:skills-sync`（校验镜像一致、L0 行数上限与 `marketplace.json` 1:1 插件文档覆盖）
+文档更新完成后必须运行 `npm run test:skills-sync`（校验 L0 行数上限、旧技能薄入口约束与 `marketplace.json` 1:1 插件文档覆盖）。本地 Agent 镜像是否同步按仓库当次变更要求执行，严禁手改 `.agents/skills/` 镜像。

@@ -1,5 +1,4 @@
 ---
-name: worm-print-platform-security
 description: 用于对 worm-print-platform 接入工程或本仓做只读安全体检：按桌面客户端鉴权、render 密钥、静态设计器与宿主、dev server 四个 web 暴露面扫描核验，输出分级发现、证据、最小修复与上线建议；默认静态，回环探测需显式确认；demos 不开启鉴权仅为测试便利，不作为扫描目标或生产范例。
 ---
 

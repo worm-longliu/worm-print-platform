@@ -1,6 +1,6 @@
 # 常见打印场景版式配方
 
-所有数值单位 mm，字号 pt。坐标相对内容区左上角。先定纸 → 算版心 → 排元素 → 跑校验（见 SKILL.md）。
+所有数值单位 mm，字号 pt。坐标相对内容区左上角。先定纸 → 算版心 → 排元素 → 跑校验（见 `references/topics/template-authoring.md`）。
 
 > **优先用 preset**：`print_draft_template` 传 `preset`（清单见 `print_element_kinds`）即可得到
 > 下述 doc-a4 / doc-a5 / receipt-80mm / label-60x40 / label-40x30 / waybill-100x150 六类骨架，

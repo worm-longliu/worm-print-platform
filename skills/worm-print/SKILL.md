@@ -9,7 +9,7 @@ description: worm-print-platform 统一官方主技能：基于开源仓库地�
 
 ## 一、核心铁律（强制）
 
-1. **简体中文与逐个提问**：全程使用简体中文；向用户澄清需求时**一次只问一个问题**（优先使用结构化选项工具），禁止批量抛出纯文本问卷。
+1. **简体中文与逐个提问**：全程使用简体中文；向用户澄清需求时**一次只问一个问题**，使用纯文本逐个提问（先交代背景、约束与期望结果，再给出编号选项并写明具体做法、影响面与取舍），禁止使用结构化选项工具，禁止批量抛出纯文本问卷。
 2. **单位铁律（禁 `px`）**：模板数据与输出纸面样式一律使用 `mm`（布局/几何）与 `pt`（字号/边框），禁止写入 `px`。
 3. **单向分层与同号包**：严守 `core → plugin-kit → canvas → 宿主` 单向依赖；`@worm-print-platform/core`、`canvas`、`plugin-kit` 必须同版本号同批安装并更新锁文件；Vue 3 优先 `@worm-print-platform/canvas/vue3`，其余宿主使用 `<print-designer>` 原生 Custom Element。
 4. **插件同权与更新源优先级**：插件统一通过注册表（`import` 即注册）或市场 CLI 接入，禁止在核心/宿主硬编码插件分支；安装与更新严格遵循 **`npm → Gitee → GitHub`** 顺序。
@@ -48,23 +48,63 @@ description: worm-print-platform 统一官方主技能：基于开源仓库地�
 
 ## 三、L1 场景专题路由表（按需单篇加载）
 
+> 只读取**已命中**的行；标「再按需」的二级文档仅在对应 L1 专题内部明确指向、且确有需要时读取，禁止预读。本小节全部文档均为本技能的 `references/topics/` 专题，不是独立技能。
+
+### 3.1 接入与安装
+
 | 命中场景 | 按需加载文件 |
 | --- | --- |
 | 包安装与同号版本检查 | `references/topics/installation.md` |
 | 宿主框架接入（Vue 3 / Vue 2 / React / jQuery / 原生） | `references/topics/framework-recipes.md` |
 | 设计器 `<print-designer>` 属性、事件与方法 API | `references/topics/integration-api.md` |
 | 全栈宿主最小清单与模板管理 CRUD | `references/topics/host-integration-guide.md` |
+
+### 3.2 打印链路
+
+| 命中场景 | 按需加载文件 |
+| --- | --- |
 | 链路 A · 浏览器同构打印 | `references/topics/printing.md` |
 | 链路 B · 服务端 PDF（`services/render`） | `references/topics/server-render.md` |
 | 链路 C · 桌面客户端静默打印 | `references/topics/silent-print.md` |
-| 插件更新判断与按框架安装（`npm → Gitee → GitHub`） | `references/topics/plugin-update-flow.md` |
+
+### 3.3 模板生成、校验与版式
+
+| 命中场景 | 按需加载文件 |
+| --- | --- |
+| 打印模板 JSON 生成、校验与叠压检测（含字段全路径规范、表格网格行、图片定位、体检报告） | `references/topics/template-authoring.md`（再按需读 `template-schema.md` / `template-layout-recipes.md`） |
+
+### 3.4 MCP 实时画布与模板会话
+
+| 命中场景 | 按需加载文件 |
+| --- | --- |
 | 宿主挂载 MCP 实时画布 | `references/topics/mcp-host-integration.md` |
 | MCP 模板生成、校验、视觉回读与条码/针打专题 | `references/topics/mcp.md`（再按需读 `mcp-*.md`） |
-| 打印模板 JSON 生成、校验与叠压检测（含字段全路径规范、表格网格行、图片定位、体检报告） | `references/topics/template-authoring.md`（再按需读 `template-schema.md` / `template-layout-recipes.md`） |
+
+### 3.5 国际化、安全与治理
+
+| 命中场景 | 按需加载文件 |
+| --- | --- |
 | 国际化语言包生成、校验与三端注入 | `references/topics/i18n.md` |
 | 只读安全体检与报告输出 | `references/topics/security.md`（再按需读 `security-*.md`） |
+| 官方插件更新判断与按框架安装（`npm → Gitee → GitHub`） | `references/topics/plugin-update-flow.md` |
 | 新增插件编写独立文档规范 | `references/topics/plugin-authoring-guide.md` |
 | 故障排查与已知边界 | `references/topics/troubleshooting.md` |
+
+### 3.6 二级专题按需索引（仅在所属 L1 命中后读取）
+
+| 所属 L1 | 二级文档 | 命中条件 |
+| --- | --- | --- |
+| `mcp.md` | `references/topics/mcp-workflows.md` | 需要模板会话、渲染预览、视觉回读的具体调用顺序 |
+| `mcp.md` | `references/topics/mcp-desktop.md` | 需要桌面客户端 AI 助手通道与接入约束 |
+| `mcp.md` | `references/topics/mcp-template-schema.md` | 需要 MCP 侧模板 JSON 字段逐项规范 |
+| `mcp.md` | `references/topics/mcp-layout-recipes.md` | 需要按业务场景套用 MCP 版式配方 |
+| `mcp.md` | `references/topics/mcp-barcode-printing.md` | 涉及条码/二维码打印与识读优化 |
+| `mcp.md` | `references/topics/mcp-dot-matrix-printing.md` | 涉及针式打印机/点阵出纸优化 |
+| `template-authoring.md` | `references/topics/template-schema.md` | 需要模板 JSON 契约字段逐项说明 |
+| `template-authoring.md` | `references/topics/template-layout-recipes.md` | 需要人工编写模板的版式配方 |
+| `security.md` | `references/topics/security-checklist.md` | 需要逐项核查清单 |
+| `security.md` | `references/topics/security-probe-commands.md` | 需要回环探测命令与边界 |
+| `security.md` | `references/topics/security-report-template.md` | 需要输出分级体检报告 |
 
 ## 四、L2 插件独立文档索引（1:1 对应 `marketplace/marketplace.json`，按需加载）
 

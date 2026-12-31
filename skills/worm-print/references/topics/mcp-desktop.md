@@ -32,4 +32,4 @@
 - `template.get` 返回当前模板、字段、打印数据、模板名称和根据当前内容计算的 revision。
 - `template.apply` 先核对 `baseRevision`，再校验模板形状与封禁元素（`findBlockedElementPaths`，来自 `@worm-print-platform/core/designer`），通过后写回设计器并重新读取实际结果。
 - 页面卸载时调用 `detachTemplate`，取消状态监听并关闭连接。
-- 各宿主的完整接入骨架（含浏览器直挂的 API 来源与只读限制）：见 integration 技能的 [宿主 MCP 集成](../worm-print-platform-integration/references/mcp-host-integration.md)，可运行代码见 `demos/shared/template-session.ts`。
+- 各宿主的完整接入骨架（含浏览器直挂的 API 来源与只读限制）：见本技能专题 [宿主 MCP 集成](mcp-host-integration.md)，可运行代码见 `demos/shared/template-session.ts`。

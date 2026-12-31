@@ -45,18 +45,18 @@ npx @worm-print-platform/skills <技能名> [选项]
 ### 示例
 
 ```bash
-# 安装宿主集成规范（默认装到 .agents/skills/worm-print-platform-integration/）
-npx @worm-print-platform/skills worm-print-platform-integration
+# 安装统一主技能（默认装到 .agents/skills/worm-print/）
+npx @worm-print-platform/skills worm-print
 
-# 安装桌面 MCP 工具到 qoder 项目级目录
-npx @worm-print-platform/skills worm-print-platform-mcp --dir .qoder/skills
+# 安装到 qoder 项目级目录
+npx @worm-print-platform/skills worm-print --dir .qoder/skills
 
 # 指定仓库地址
-npx @worm-print-platform/skills worm-print-platform-integration \
+npx @worm-print-platform/skills worm-print \
   --repo https://gitee.com/liulong_oschina/worm-print-platform.git
 
 # 覆盖已有技能
-npx @worm-print-platform/skills worm-print-platform-integration --force
+npx @worm-print-platform/skills worm-print --force
 ```
 
 ### 退出码（便于脚本与 AI Agent 判定失败类型）
@@ -70,16 +70,17 @@ npx @worm-print-platform/skills worm-print-platform-integration --force
 | 5 | 仓库操作失败（clone / sparse checkout 出错） |
 | 6 | 系统缺少 `git` |
 
-## 仓库内已维护的技能
+## 仓库内技能
 
-| 技能 | 覆盖范围 |
-| --- | --- |
-| `worm-print-platform-integration` | 全形态宿主集成：NPM 宿主的 `canvas/vue3` 门面与 `<print-designer>` 契约、浏览器直挂 / Vue 2 / React / jQuery、三条打印链路、AI 集成提示词、故障排查 |
-| `worm-print-platform-i18n` | 自定义语言包：骨架生成、校验、人工审核对照表、浏览器/render/client 三端接入与排错 |
-| `worm-print-platform-mcp` | 桌面 MCP 工具：模板会话、渲染预览、视觉回读与参考图比对 |
-| `worm-print-platform-security` | 只读安全体检：桌面客户端鉴权、render 密钥、静态设计器与宿主、dev server；分级报告与最小修复 |
+| 技能 | 状态 | 覆盖范围 |
+| --- | --- | --- |
+| `worm-print` | **唯一有效入口** | L0 路由 → L1 场景专题 → L2 插件独立文档三层渐进式披露：只读探测宿主、逐个澄清需求、宿主接入、三条打印链路、模板生成与校验、MCP、国际化、只读安全体检与官方插件扩展 |
+| `worm-print-platform-integration` | **已过时**，仅兼容跳转 | 指向 `worm-print`（不再维护正文） |
+| `worm-print-platform-i18n` | **已过时**，仅兼容跳转 | 指向 `worm-print` 的国际化专题 |
+| `worm-print-platform-mcp` | **已过时**，仅兼容跳转 | 指向 `worm-print` 的 MCP 专题 |
+| `worm-print-platform-security` | **已过时**，仅兼容跳转 | 指向 `worm-print` 的安全体检专题 |
 
-技能源码随本仓库分发（`skills/<技能名>/` 目录），安装器会 sparse-checkout 整个目录。
+请只安装 `worm-print`；四个 `worm-print-platform-*` 目录仅为历史技能名的兼容入口，后续将移除。技能源码随本仓库分发（`skills/<技能名>/` 目录），安装器会 sparse-checkout 整个目录。
 
 ## 手动取用（离线回退）
 

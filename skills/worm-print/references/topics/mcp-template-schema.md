@@ -113,7 +113,7 @@
   `{ family, label?, files? }`——**`files` 可缺省**，缺省时该族名直接使用渲染机已装的同名体
   （见下「不传 `files`」），不再依赖字体文件随制品分发。
   `files[].url` 可写绝对 URL 或相对路径；相对路径由出纸链路以 `fontBaseUrl`（缺省回落 `baseUrl`）解析，
-  传递方式见 integration 技能的[打印链路资源基址](../../worm-print-platform-integration/references/printing.md)。
+  传递方式见本技能专题[打印链路资源基址](printing.md)。
   **字体文件的授权由使用者自查**——OFL/Apache 系（思源黑体、站酷、马善政等）可自由分发，
   微软授权的字体名不允许随镜像或安装包再分发。
 - **catalog-only，不再接受手工输入**：字体下拉只列已声明字体，提交值始终是 `family`（`label`
