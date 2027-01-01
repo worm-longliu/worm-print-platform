@@ -7,7 +7,7 @@ import { tr, trG } from './controls.js'
 import { normalizeDataSourceValue, resolveDivPaginationMode } from '@worm-print-platform/core'
 import type {
   BorderPreset, ElementOptions, MergeSameValueMode, RuntimeElement, TableCell, TableCellBorder,
-  TableCellType, TableInsertPosition, TextAlign, TextFit, TableRow, TableRowType,
+  TableCellType, TableInsertPosition, TableResizePlan, TextAlign, TextFit, TableRow, TableRowType,
 } from '@worm-print-platform/core/designer'
 import {
   gridEditError, gridReplacesContent, gridHints, gridSettings, resizeGridRows, syncGridRows,
@@ -19,6 +19,7 @@ import {
   DEFAULT_BORDER,
   MIN_ROW_HEIGHT_MM,
   setRowTypeRange, splitCells, imageFitOptions, resolveDesignImageSrc, barcodeBarWidthRecommendText, createDefaultOptions,
+  isStaticTable, maxTableColumnCount, resizeTableColumns, resizeStaticTableRows, equalizeTableColumnWidths,
   CELL_BORDER_APPLY_HINT_KEY, CELL_BORDER_APPLY_HINT_MULTI_KEY, CELL_BORDER_APPLY_HINT_MIXED_KEY,
 } from '@worm-print-platform/core/designer'
 import { h } from '../core/h'
@@ -343,10 +344,77 @@ const INSERT_POSITION_KEYS: Record<TableInsertPosition, string> = {
   'col-right': 'tableProps.insertColRight',
 }
 
-/** 行与列：无需右键菜单即可插入首行/末行与首列/末列，有本表单元格选区时追加相对位置 */
+/** 行与列：行数/列数快速调整、列宽编辑与均分，并保留按位置插入行列入门 */
 export function tableStructureGroup(ctx: ShellCtx, el: RuntimeElement): El {
-  const unavailable = !(el.options.tableRows ?? []).length || !(el.options.tableColWidths ?? []).length
-  const relative = ctx.store.tableSelection?.elementId === el.id
+  const s = ctx.store
+  const o = el.options
+  const rows = o.tableRows ?? []
+  const widths = o.tableColWidths ?? []
+  const unavailable = !rows.length || !widths.length
+  const relative = s.tableSelection?.elementId === el.id
+  const staticTable = isStaticTable(o)
+  const maxTableWidth = s.paperSize.width - s.templateData.margins.left - s.templateData.margins.right
+  const maxColumns = maxTableColumnCount(maxTableWidth)
+
+  const applyPlan = (plan: TableResizePlan): void => {
+    if (!plan.ok) { window.alert(plan.error); return }
+    if (plan.replacesGridContent && !window.confirm(tr(ctx, 'grid.replace'))) return
+    const sel = s.tableSelection
+    if (sel?.elementId === el.id && (sel.r2 >= plan.tableRows.length || sel.c2 >= plan.tableColWidths.length)) {
+      s.tableSelection = null
+    }
+    commitTableOptions(ctx, el, {
+      tableRows: plan.tableRows,
+      tableColWidths: plan.tableColWidths,
+    })
+  }
+
+  const countField = (
+    itemKey: string, labelKey: string, value: number, min: number, max: number,
+    onCommit: (v: number) => void, testId: string,
+  ): El => gateItem(ctx, itemKey, h('div', { class: 'pd-field', dataset: { test: testId } }, [
+    h('span', { class: 'pd-label' }, [h('span', { class: 'pd-label-t', text: tr(ctx, labelKey) })]),
+    stepper({ value, min, max, onCommit }),
+  ]))
+
+  const countFields: El[] = [
+    ...(staticTable
+      ? [countField('ct-table-rows', 'tableProps.rowCount', rows.length, 1, 100,
+          v => applyPlan(resizeStaticTableRows(el.options, v)), 'table-row-count')]
+      : [gateItem(ctx, 'ct-table-rows', hint(tr(ctx, 'tableProps.dynamicRowHint')))]),
+    countField('ct-table-cols-count', 'tableProps.colCount', widths.length, 1, maxColumns,
+      v => applyPlan(resizeTableColumns(el.options, v, maxTableWidth)), 'table-col-count'),
+  ]
+
+  const widthField = gateItem(ctx, 'ct-table-cols', h('div', { class: 'pd-field', dataset: { test: 'table-col-widths' } }, [
+    h('span', { class: 'pd-label' }, [h('span', { class: 'pd-label-t', text: tr(ctx, 'tableProps.k359') })]),
+    ...widths.map((w, i) => h('div', { class: 'col-width-row', dataset: { test: `table-col-width-${i + 1}` } }, [
+      h('span', { style: { width: '60px' }, text: tr(ctx, 'tableProps.k360', { v0: i + 1 }) }),
+      stepper({
+        value: w, min: 5, max: 200,
+        onCommit: (v) => {
+          const next = [...widths]
+          const othersW = next.reduce((sum, cw, idx) => (idx === i ? sum : sum + cw), 0)
+          if (othersW + v > maxTableWidth) {
+            const clamped = Math.max(5, Math.round((maxTableWidth - othersW) * 10) / 10)
+            window.alert(tr(ctx, 'tableProps.k361', { v0: maxTableWidth, v1: i + 1, v2: clamped }))
+            next[i] = clamped
+          } else {
+            next[i] = v
+          }
+          commitTableOptions(ctx, el, { tableColWidths: next })
+        },
+      }),
+    ])),
+    h('div', { class: 'pd-button-group' }, [
+      h('button', {
+        type: 'button', class: 'pd-button small', dataset: { test: 'table-equal-widths' },
+        text: tr(ctx, 'tableProps.equalColWidths'),
+        onClick: () => applyPlan(equalizeTableColumnWidths(el.options)),
+      }),
+    ]),
+  ]))
+
   const insertBtn = (position: TableInsertPosition): El => h('button', {
     class: 'pd-button small',
     type: 'button',
@@ -364,6 +432,8 @@ export function tableStructureGroup(ctx: ShellCtx, el: RuntimeElement): El {
   ]))
   return group(ctx, 'table-structure', tr(ctx, 'tableProps.rowColGroup'), 'Grid', [
     pdForm([
+      ...countFields,
+      widthField,
       insertField('tableProps.insertRow', 'ct-table-insert-row',
         ['row-first-before', 'row-first-after', 'row-last-after'], ['row-above', 'row-below']),
       insertField('tableProps.insertCol', 'ct-table-insert-col',
@@ -373,12 +443,8 @@ export function tableStructureGroup(ctx: ShellCtx, el: RuntimeElement): El {
 }
 
 export function tableSettingsGroup(ctx: ShellCtx, el: RuntimeElement): El {
-  const s = ctx.store
   const o = el.options
   const commit = (patch: Partial<ElementOptions>) => commitTableOptions(ctx, el, patch)
-  const widths = o.tableColWidths ?? []
-  /** 页面打印范围宽度（mm）：与 shell/table.ts 的列宽拖拽同一上限口径 */
-  const maxTableWidth = s.paperSize.width - s.templateData.margins.left - s.templateData.margins.right
 
   /** 表格级默认的出厂值就是新建表格时被写上的那组字面值：删键会让 matrixCellStyle 的判空跳过整条声明、
    *  落进 CSS 继承从而改变出纸，所以这三项必须写回字面值而非删键——与元素级同一条派生规则自动覆盖。 */
@@ -420,26 +486,6 @@ export function tableSettingsGroup(ctx: ShellCtx, el: RuntimeElement): El {
           value: optNum(o.tableDefaultPadding), min: 0, max: 10, step: 0.5, placeholder: tr(ctx, 'tableProps.k358'),
           onCommit: (v) => commit({ tableDefaultPadding: orUndef(v) }),
         }),
-      ]),
-      h('div', { class: 'pd-field' }, [
-        h('span', { class: 'pd-label', text: tr(ctx, 'tableProps.k359') }),
-        ...widths.map((w, i) => h('div', { class: 'col-width-row' }, [
-          h('span', { style: { width: '60px' }, text: tr(ctx, 'tableProps.k360', { v0: i + 1 }) }),
-          stepper({
-            value: w, min: 5, max: 200,
-            onCommit: (v) => {
-              const othersW = widths.reduce((sum, cw, idx) => (idx === i ? sum : sum + cw), 0)
-              if (othersW + v > maxTableWidth) {
-                const clamped = Math.max(5, Math.round((maxTableWidth - othersW) * 10) / 10)
-                window.alert(tr(ctx, 'tableProps.k361', { v0: maxTableWidth, v1: i + 1, v2: clamped }))
-                widths[i] = clamped
-              } else {
-                widths[i] = v
-              }
-              commit({ tableColWidths: widths })
-            },
-          }),
-        ])),
       ]),
       // 网格表格不渲染分页配置分组，原子提示挂到表格设置分组
       (o.tableRows ?? []).some(row => row.type === 'grid')

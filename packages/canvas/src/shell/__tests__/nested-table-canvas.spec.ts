@@ -200,6 +200,11 @@ describe('嵌套表格拖入拒绝提示', () => {
     await frame()
     await frame()
     expect(store.elements.length).toBe(topCount)
+    expect(root.querySelector('.table-insert-dialog')).not.toBeNull()
+    root.querySelector<HTMLElement>('[data-test="table-insert-confirm"]')!.click()
+    await frame()
+    await frame()
+    expect(store.elements.length).toBe(topCount)
     const children = (store.resolvePath({ rootId: div.id, steps: [] })!.element.options as unknown as { children?: RuntimeElement[] }).children ?? []
     expect(children).toHaveLength(1)
     expect(children[0]!.printElementType.type).toBe('table')

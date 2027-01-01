@@ -64,15 +64,17 @@
   - 验收：属性台显示新字段名与下拉说明；中/英/泰三语齐全；`npm run verify:i18n`、相关 canvas 测试与构建通过。
   - 完成：2026-12-31；`containerProps.paginationMode` 中文改为「容器高度模式」（英文 `Container height mode`、泰语 `โหมดความสูงคอนเทนเนอร์`）；下拉选项改为「固定高度（不随内容增高，超出一页按溢出处理）」与「随内容增高（仅页面顶层，满页自动续页）」，并同步英/泰译文；更新 `propertyTips.dc-pagination-mode` 及 `dc-fixed-columns` / `dc-fixed-rows` / `dc-overflow` 中“固定外框”旧称（`locale-keys.json` 键名未变无需改）；更新 `container-ui.spec.ts` 与 `i18n-shell.spec.ts` 期望并补充选项文案断言。定向验证：`container-ui.spec.ts` + `i18n-shell.spec.ts` 26/26 通过；`npm run verify:i18n` 全部通过；core 与 canvas 构建通过。未改变 `paginationMode` 字段值与渲染/分页行为。
 
-- [ ] **IL5F7V** 表格属性面板：支持增加行与列（首行/首列及首行之前、之后），不依赖右键菜单
+- [x] **IL5F7V** 表格属性面板：支持增加行与列（首行/首列及首行之前、之后），不依赖右键菜单
   - 链接：https://gitee.com/liulong_oschina/worm-print-platform/issues/IL5F7V
   - 现状：底层 `insertRow` / `insertCol` 已在 `table-matrix` 实现，右键菜单已有入口。
   - 范围：属性面板补齐插入行/列入口与位置语义，复用右键同套校验；同步选区、行类型、合并单元格与列宽。
+  - 完成：2026-12-29 已完成（提交 `565a03d`，Gitee Issue 已关闭）；2027-01-01 核对任务清单补勾。
 
-- [ ] **IKXY7R** 添加常用静态表格组件
+- [x] **IKXY7R** 添加常用静态表格组件
   - 链接：https://gitee.com/liulong_oschina/worm-print-platform/issues/IKXY7R
   - 方向：先做静态表格预设（纯标题行、带底色左右布局等），拖出即带固定行列、样式与示例文案；同时补批量设置行类型的简化入口。
   - 备注：批量设置行类型与 IL5F0J 有重叠，可先按预设口径落地。
+  - 完成：2027-01-01；按方案 A 落地静态表格预设卡片（普通 `table` 元素，初始为「标题行表格」与「左右布局表格」两个预设；后续按用户要求精简为单一「静态表格」预设，4×4、纯标题行、白底，不再预设隔列底色），素材台/顶部插入菜单/拖放载荷支持 `elementPreset`；现有表格元素及素材卡更名为「动态表格」（元素定义、默认标题与三语文案同步）。拖入或点击表格类素材/静态预设后弹出「插入静态/动态表格」对话框：静态表格支持列数/行数数值框与 8×8 鼠标拖选网格；动态表格支持列数拖选/数值框、标题行数（默认 1）、行结构预览（标题行/数据行/本页小计/汇总行），「本页小计」默认不勾选、汇总行默认勾选；所有新建表格总宽等于当前页可打印最大宽度、列宽均分、默认行高 8mm；拖放与点击插入的顶层表格默认 X 贴齐内容区左边框（局部 left=0，Y 保留落点/默认值），避免整宽表格向右溢出。插入后属性台「行与列」整合行数（仅静态表格）、列数、逐列列宽与「均分列宽」，列数增加超宽自动等比压缩、静态行增加继承上一行样式，动态表格保留插入行与行属性管理。定向验证：core table-presets / element-capabilities / property-search / table-insert 58/58，canvas 弹窗/素材台/属性台/嵌套表格等定向测试 122/123（唯一失败 table-grid.spec 为 happy-dom 无 window.confirm 的既有环境问题，与本次无关），verify:i18n 全部通过，typecheck 与设计令牌守卫通过；真实 Chromium 验证弹窗拖选、确认插入、属性台改行列/均分列宽与动态行结构预览，无页面错误。
 
 - [ ] **IL6SQD** 画布设计面板增加可配置的字段显示模式：实时预览数据值 / 完整全路径 Key
   - 链接：https://gitee.com/liulong_oschina/worm-print-platform/issues/IL6SQD

@@ -117,7 +117,7 @@ describe('图层 AI 提示词复制', () => {
     store.templateData.name = '销售出库单'
     store.selectOne('t2')
     const { host } = mount(store)
-    host.querySelector<HTMLElement>('[data-test="copy-layer-prompt"]')!.click()
+    host.querySelector<HTMLElement>('.layer-item.active [data-test="copy-layer-prompt"]')!.click()
     await flush()
     expect(copied).toEqual(['模板名称：销售出库单\n图层 ID：t2\n图层名称：文本 2'])
 
@@ -126,7 +126,7 @@ describe('图层 AI 提示词复制', () => {
       const enHost = mount(store).host
       expect(Array.from(enHost.querySelectorAll('.layer-name')).map(n => n.textContent))
         .toEqual(['Text 1', 'Text 2'])
-      enHost.querySelector<HTMLElement>('[data-test="copy-layer-prompt"]')!.click()
+      enHost.querySelector<HTMLElement>('.layer-item.active [data-test="copy-layer-prompt"]')!.click()
       await flush()
       expect(copied[1]).toContain('Layer name: Text 2')
     } finally {
@@ -134,21 +134,27 @@ describe('图层 AI 提示词复制', () => {
     }
   })
 
-  it('仅在选中行显示复制按钮，点击复制模板名称、图层 ID 与图层名', async () => {
+  it('选中行展示行内操作，点击 AI 提示词按钮复制模板名称、图层 ID 与图层名', async () => {
     const store = makeStore('销售出库单')
     store.selectOne('div1')
     const { host } = mount(store)
-    const buttons = Array.from(host.querySelectorAll<HTMLElement>('[data-test="copy-layer-prompt"]'))
+    const activeRow = host.querySelector<HTMLElement>('.layer-item.active')!
+    expect(activeRow.querySelector('[data-test="layer-delete"]')).toBeTruthy()
+    const buttons = Array.from(activeRow.querySelectorAll<HTMLElement>('[data-test="copy-layer-prompt"]'))
     expect(buttons.length).toBe(1)
-    expect(buttons[0]!.closest('.layer-item')?.classList.contains('active')).toBe(true)
     buttons[0]!.click()
     await flush()
     expect(copied).toEqual(['模板名称：销售出库单\n图层 ID：div1\n图层名称：布局容器'])
   })
 
-  it('未选中图层时不显示复制按钮', () => {
+  it('未选中图层时行内操作按钮仍渲染，可复制该行提示词', async () => {
     const { host } = mount(makeStore('销售出库单'))
-    expect(host.querySelector('[data-test="copy-layer-prompt"]')).toBeNull()
+    const button = host.querySelector<HTMLElement>('[data-test="copy-layer-prompt"]')
+    expect(button).toBeTruthy()
+    expect(host.querySelector('[data-test="layer-delete"]')).toBeTruthy()
+    button!.click()
+    await flush()
+    expect(copied[0]).toContain('图层 ID：div1')
   })
 
   it('嵌套图层额外附带可读路径', async () => {
@@ -224,7 +230,7 @@ describe('图层 AI 提示词复制', () => {
     expect(copied[0]).toContain('模板名称：销售出库单')
     expect(copied[0]).toContain('图层 ID：c01')
     expect(copied[0]).toContain('图层名称：单元格 (1,2)')
-    expect(copied[0]).toContain('图层路径：表格 1 › 单元格(1,2)')
+    expect(copied[0]).toContain('图层路径：动态表格 1 › 单元格(1,2)')
   })
 
   it('复制按钮的悬停提示走 data-tip，带出提示词内容且不残留原生 title', () => {

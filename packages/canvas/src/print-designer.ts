@@ -6,6 +6,7 @@ import {
   findMainCell, FIT_SCALE_MIN_PERCENT, generateId, getPaperDimensions, getZoneRects, MIN_SCALE_PERCENT,
   mmToPx, nextWheelScale, pxToMm, resolveElementBoxes, scaleTableMatrix,
   buildPathIndex, DEFAULT_DEMO_DATA,
+  buildDynamicTableOptions, buildStaticTableOptions, getStaticTablePreset, maxTableColumnCount,
 } from '@worm-print-platform/core/designer'
 import {
   buildFontFaceCss,
@@ -37,7 +38,7 @@ import {
   t as globalT, subscribe as subscribeI18n,
 } from '@worm-print-platform/core/i18n'
 import type { CustomLocaleMessages } from '@worm-print-platform/core/i18n'
-import type { AlignLine, ElementOptions, ElementType, MultiPageTemplateData, PrintBusinessField, ResizePoint, RuntimeElement, TableRow, TemplateData, UploadDesignBackgroundFn, UploadImageFn, ZoneRectPt } from '@worm-print-platform/core/designer'
+import type { AlignLine, ElementOptions, ElementType, MultiPageTemplateData, PrintBusinessField, ResizePoint, RuntimeElement, StaticTablePresetId, TableRow, TemplateData, UploadDesignBackgroundFn, UploadImageFn, ZoneRectPt } from '@worm-print-platform/core/designer'
 import type { ElementPath, FontIssue, PrintFontDeclaration } from '@worm-print-platform/core'
 import { clear, h, render } from './core/h'
 import { captureFocus, restoreFocus } from './core/focus-restore'
@@ -73,6 +74,7 @@ import type { TableMenuState } from './shell/table'
 import { renderExpressionEditor, normalizeFieldDisplay } from './shell/expression-editor'
 import type { ExpressionEditorOptions, ExpressionEditorTarget, FieldDisplayMode } from './shell/expression-editor'
 import { mountHelpModal } from './shell/help-modal'
+import { mountTableInsertDialog } from './shell/table-insert-dialog'
 import { applyPropertySearch } from './shell/property-search'
 import { isExpressionText } from './shell/watermark'
 import { writeBindingValue } from './shell/binding'
@@ -323,6 +325,8 @@ export class PrintDesignerElement extends HTMLElement {
   private helpVisible = false
   private helpInitialTab: string | undefined
   private unmountHelp: (() => void) | null = null
+  /** 表格插入弹窗：拖入/点击表格素材后先选行列与行结构，确认后才写入模板 */
+  private unmountTableInsert: (() => void) | null = null
   private drag: DragState | null = null
   /** 当前作用域路径；null = 整页层级（编辑在独立作用域舞台中进行） */
   private drillPath: ElementPath | null = null
@@ -707,6 +711,7 @@ export class PrintDesignerElement extends HTMLElement {
     // 帮助弹窗的 document 级 Esc 监听随卸载一起摘除
     this.unmountHelp?.()
     this.unmountHelp = null
+    this.closeTableInsertDialog()
     // 悬浮提示与吸附闪烁点的定时器随卸载摘除
     this.hideHoverTip()
     if (this.snapTimer) { clearTimeout(this.snapTimer); this.snapTimer = null }
@@ -1033,6 +1038,60 @@ export class PrintDesignerElement extends HTMLElement {
       this.unmountHelp = null
       off()
     }
+  }
+
+  // ─── 表格插入弹窗 ───
+  /** 关闭表格插入弹窗（取消或卸载）；不写模板、不记历史 */
+  private closeTableInsertDialog(): void {
+    const off = this.unmountTableInsert
+    this.unmountTableInsert = null
+    off?.()
+  }
+
+  /**
+   * 打开表格插入弹窗：静态预设/动态表格共用。
+   * 弹窗确认后按当前页可打印宽度生成 options 片段，交回调用方走原有创建路径。
+   */
+  private openTableInsertDialog(opts: {
+    mode: 'static' | 'dynamic'
+    presetId?: StaticTablePresetId
+    create: (options: Partial<ElementOptions>) => void
+  }): void {
+    this.closeTableInsertDialog()
+    const margins = this.store.templateData.margins
+    const maxWidth = Math.max(
+      5,
+      this.store.paperSize.width - margins.left - margins.right,
+    )
+    const preset = opts.mode === 'static'
+      ? (getStaticTablePreset(opts.presetId) ?? getStaticTablePreset('static'))
+      : undefined
+    const t = this.ctx.t ?? globalT
+    this.unmountTableInsert = mountTableInsertDialog(this.root, {
+      mode: preset ? 'static' : 'dynamic',
+      presetId: preset?.id,
+      initialColumns: preset?.defaultCols ?? 3,
+      initialRows: preset?.defaultRows ?? 4,
+      initialHeaderRows: 1,
+      maxColumns: maxTableColumnCount(maxWidth),
+      maxRows: 100,
+      maxHeaderRows: 10,
+      t,
+      onCancel: () => { this.unmountTableInsert = null },
+      onConfirm: (values) => {
+        this.unmountTableInsert = null
+        const patch = preset
+          ? buildStaticTableOptions(preset.id, { rows: values.rows, cols: values.columns, maxWidth })
+          : buildDynamicTableOptions({
+              columns: values.columns,
+              maxWidth,
+              headerRows: values.headerRows,
+              includeSubtotal: values.includeSubtotal,
+              includeSummary: values.includeSummary,
+            })
+        opts.create(patch)
+      },
+    })
   }
 
   /** 回写：targetPath 为 options.<字段>（含 tableRows[r].cells[c] 下标形）/ watermark.content */
@@ -2015,8 +2074,27 @@ export class PrintDesignerElement extends HTMLElement {
         break
       }
       case 'material-activate': {
-        const type = (arg as { type?: string } | undefined)?.type
+        const payload = arg as { type?: string; presetId?: string } | undefined
+        const type = payload?.type
         if (!type) break
+        const preset = type === 'table' ? getStaticTablePreset(payload?.presetId) : undefined
+        const dialogMode = preset ? 'static' as const : 'dynamic' as const
+        if (type === 'table') {
+          if (this.drillPath) {
+            const scope = this.drillPath
+            this.openTableInsertDialog({
+              mode: dialogMode, presetId: preset?.id,
+              create: options => { this.applyScopeAdd(scope, type, { options }) },
+            })
+          } else {
+            this.openTableInsertDialog({
+              mode: dialogMode, presetId: preset?.id,
+              // 点击素材插入：左边缘贴齐页面内容区左边框（局部 left=0），避免整宽表格默认偏移溢出右边距
+              create: options => { this.store.addElement('table', { ...options, left: 0 }) },
+            })
+          }
+          break
+        }
         if (this.drillPath) { this.fire('scope-quick-add', { type }); break }
         const cellPath = this.store.selectedTableCellPath()
         if (!cellPath) { this.fire('scope-notice', { key: 'canvas.stepsSelectFirst' }); break }
@@ -2104,6 +2182,7 @@ export class PrintDesignerElement extends HTMLElement {
     const dt = ev.dataTransfer
     const type = dt?.getData('elementType') as ElementType | ''
     const fieldKey = dt?.getData('fieldKey')
+    const preset = type === 'table' ? getStaticTablePreset(dt?.getData('elementPreset')) : undefined
     const pos = this.pointToPaperMm(ev)
     // 尺寸一律走 core 的分类型默认值（Vue 3 轨 的 addElement 也只传落点），落点归区由 store 负责
     const point = pos ? { x: pos.left, y: pos.top } : { x: 0, y: 0 }
@@ -2142,6 +2221,13 @@ export class PrintDesignerElement extends HTMLElement {
         return
       }
       if (type) {
+        if (type === 'table') {
+          this.openTableInsertDialog({
+            mode: preset ? 'static' : 'dynamic', presetId: preset?.id,
+            create: options => { this.applyScopeAdd(scope, type, { insertIndex, localDropPoint, options }) },
+          })
+          return
+        }
         this.applyScopeAdd(scope, type, { insertIndex, localDropPoint })
         return
       }
@@ -2168,6 +2254,25 @@ export class PrintDesignerElement extends HTMLElement {
         }
       }
       if (type) {
+        if (type === 'table') {
+          const precheck = this.store.nestedAddRejection(nestedPath, type)
+          if (precheck) {
+            const msg = this.scopeAddReason(precheck.rejection, precheck.host)
+            this.showScopeNotice(this.scopeMessage(msg.key, msg.params))
+            return
+          }
+          this.openTableInsertDialog({
+            mode: preset ? 'static' : 'dynamic', presetId: preset?.id,
+            create: options => {
+              if (this.store.addNestedElement(nestedPath, { type, options, dropPoint: point, localDropPoint, insertIndex })) return
+              if (this.store.lastAddRejection) {
+                const msg = this.scopeAddReason(this.store.lastAddRejection, this.store.lastAddRejectionHost)
+                this.showScopeNotice(this.scopeMessage(msg.key, msg.params))
+              }
+            },
+          })
+          return
+        }
         if (this.store.addNestedElement(nestedPath, { type, dropPoint: point, localDropPoint, insertIndex })) return
         if (this.store.lastAddRejection) {
           const msg = this.scopeAddReason(this.store.lastAddRejection, this.store.lastAddRejectionHost)
@@ -2186,6 +2291,17 @@ export class PrintDesignerElement extends HTMLElement {
       }
     }
     if (type) {
+      if (type === 'table') {
+        this.openTableInsertDialog({
+          mode: preset ? 'static' : 'dynamic', presetId: preset?.id,
+          create: options => {
+            // 拖放插入：X 固定对齐当前页内容区左边框（局部 left=0），Y 保留用户落点
+            const contentLeft = this.store.templateData.margins.left
+            this.store.addElement(type, options, { x: contentLeft, y: point.y })
+          },
+        })
+        return
+      }
       this.store.addElement(type, {}, point)
     } else if (fieldKey) {
       const field = this.store.fields.find(f => f.fieldKey === fieldKey)
@@ -2383,7 +2499,7 @@ export class PrintDesignerElement extends HTMLElement {
   private applyScopeAdd(
     scope: ElementPath,
     type: string,
-    opts: { insertIndex?: number; localDropPoint?: { x: number; y: number }; field?: PrintBusinessField; asLabel?: boolean } = {},
+    opts: { insertIndex?: number; localDropPoint?: { x: number; y: number }; field?: PrintBusinessField; asLabel?: boolean; options?: Partial<ElementOptions> } = {},
   ): boolean {
     const s = this.store
     const result = s.addContentToScope(scope, type, opts)

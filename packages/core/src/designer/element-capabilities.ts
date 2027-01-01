@@ -157,7 +157,7 @@ export const BUILTIN_ELEMENT_CAPABILITIES: Readonly<Record<string, ElementCapabi
         tablePagination: { enabled: true },
       } as Partial<ElementOptions>
     },
-    title: '表格',
+    title: '动态表格',
   },
   flowList: {
     rotationExcluded: true,

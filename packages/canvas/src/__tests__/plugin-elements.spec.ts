@@ -117,7 +117,7 @@ describe('plugin-kit 插件元素（素材台）', () => {
   it('内置 14 项后追加插件卡，首个同组卡前渲染分组标题，无 UI 的 kind 不出现', async () => {
     registerFakePlugin()
     const { root } = await mountDesigner()
-    expect(root.querySelectorAll('.material-card')).toHaveLength(17)
+    expect(root.querySelectorAll('.material-card')).toHaveLength(18)
     expect(root.querySelector('[data-test="material-layoutContainer"]')).toBeNull()
     expect(root.querySelector('[data-test="material-loopContainer"]')).toBeNull()
     expect(root.querySelector('[data-test="material-cell"]')).not.toBeNull()

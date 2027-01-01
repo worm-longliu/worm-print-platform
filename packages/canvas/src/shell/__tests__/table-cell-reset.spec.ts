@@ -161,12 +161,10 @@ describe('本包 表格级默认「恢复默认值」', () => {
     expect(o.tableDefaultPadding).toBe(factory.tableDefaultPadding)
   })
 
-  it('数据源字段与列宽两行不挂图标', () => {
+  it('数据源字段行不挂图标', () => {
     const { ctx, el } = makeTableCtx()
     const host = paint(tableSettingsGroup(ctx, el))
-    for (const t of ['列表数据源字段', '列宽']) {
-      expect(rowOf(host, t).querySelector('.pd-reset-btn')).toBeNull()
-    }
+    expect(rowOf(host, '列表数据源字段').querySelector('.pd-reset-btn')).toBeNull()
   })
 })
 

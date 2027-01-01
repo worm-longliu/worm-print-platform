@@ -381,6 +381,153 @@ textarea.pd-input {
 }
 
 
+/* ── 表格插入弹窗（静态预设行列拖选 / 动态表格行结构预览）── */
+.pd-dialog.table-insert-dialog {
+  width: min(460px, 92vw);
+}
+.table-insert-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-space-12);
+  padding: var(--pd-space-16);
+  overflow: auto;
+  color: var(--pd-text);
+  font-size: var(--pd-font-size-body);
+}
+.table-insert-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pd-space-16);
+}
+.table-insert-field {
+  display: flex;
+  align-items: center;
+  gap: var(--pd-space-8);
+}
+.table-insert-field-label {
+  color: var(--pd-text-muted);
+  font-size: var(--pd-font-size-hint);
+  white-space: nowrap;
+}
+.table-insert-hint {
+  color: var(--pd-text-muted);
+  font-size: var(--pd-font-size-hint);
+}
+.table-insert-grid {
+  display: grid;
+  gap: var(--pd-space-4);
+  width: fit-content;
+  user-select: none;
+}
+.table-insert-dialog.is-static .table-insert-controls {
+  justify-content: center;
+}
+.table-insert-dialog.is-static .table-insert-hint,
+.table-insert-dialog.is-static .table-insert-summary {
+  text-align: center;
+}
+.table-insert-dialog.is-static .table-insert-grid {
+  margin: 0 auto;
+}
+.table-insert-cell {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: var(--pd-surface);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--pd-border);
+  border-radius: var(--pd-radius-xs);
+  cursor: pointer;
+}
+.table-insert-cell.is-selected {
+  background: var(--pd-accent-soft);
+  border-color: var(--pd-accent);
+}
+.table-insert-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pd-text-muted);
+  font-size: var(--pd-font-size-micro);
+}
+.table-insert-index.is-selected {
+  color: var(--pd-accent);
+}
+.table-insert-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-space-8);
+}
+.table-insert-options-title {
+  color: var(--pd-text-muted);
+  font-size: var(--pd-font-size-hint);
+}
+.table-insert-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-space-4);
+  max-height: 220px;
+  overflow: auto;
+  padding: var(--pd-space-8);
+  background: var(--pd-bg);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--pd-border-soft);
+  border-radius: var(--pd-radius-sm);
+}
+.table-insert-preview-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--pd-space-8);
+}
+.table-insert-preview-cells {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.table-insert-preview-cell {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  padding: var(--pd-space-4) var(--pd-space-6);
+  color: var(--pd-text-regular);
+  font-size: var(--pd-font-size-micro);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--pd-border);
+  border-radius: var(--pd-radius-xs);
+}
+.table-insert-preview-cell.is-header {
+  font-weight: 600;
+}
+.table-insert-preview-label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 64px;
+  color: var(--pd-text-muted);
+  font-size: var(--pd-font-size-micro);
+}
+.table-insert-check {
+  display: flex;
+  align-items: center;
+  gap: var(--pd-space-8);
+  color: var(--pd-text);
+  font-size: var(--pd-font-size-body);
+  cursor: pointer;
+}
+.table-insert-summary {
+  color: var(--pd-text-muted);
+  font-size: var(--pd-font-size-hint);
+}
+
 /* ── 工作台级打磨：细滚动条 / 键盘聚焦 / 减弱动效（仅作用于设计器内部）── */
 /* 「更多」收纳面板内的下拉子面板（如「边框」）实测 218px 宽，比父面板 186px 还宽，
    会向右戳出父面板约 49px（GitHub issue #4 附带项 T-07a）。按实测抬高最小宽：
@@ -1514,4 +1661,51 @@ textarea.pd-input,
   overflow-wrap: anywhere;
   max-height: 160px;
   overflow: auto;
+}
+
+/* ── 图层面板行内快捷操作 ── */
+.layer-item-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--pd-space-2);
+  margin-left: auto;
+}
+.layer-panel .layer-item .layer-item-actions {
+  display: none;
+}
+.layer-panel .layer-item:hover .layer-item-actions,
+.layer-panel .layer-item:focus-within .layer-item-actions,
+.layer-panel .layer-item.active .layer-item-actions {
+  display: inline-flex;
+}
+.layer-action-btn {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-width: 0;
+  border-radius: var(--pd-radius-sm);
+  background: transparent;
+  color: var(--pd-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color var(--pd-duration-fast) var(--pd-ease-standard), background var(--pd-duration-fast) var(--pd-ease-standard);
+}
+.layer-action-btn:hover,
+.layer-action-btn:focus-visible {
+  color: var(--pd-accent);
+  background: var(--pd-accent-soft);
+}
+.layer-action-btn.is-disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.layer-panel .layer-item:hover .layer-zindex,
+.layer-panel .layer-item:focus-within .layer-zindex,
+.layer-panel .layer-item.active .layer-zindex {
+  display: none;
 }

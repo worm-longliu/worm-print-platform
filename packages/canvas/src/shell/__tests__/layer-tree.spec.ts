@@ -66,7 +66,7 @@ describe('图层面板嵌套树', () => {
     const host = paint(makeCtx(makeStore()))
     const items = Array.from(host.querySelectorAll<HTMLElement>('.layer-item'))
     const labels = items.map(n => n.querySelector('.layer-name')?.textContent)
-    expect(labels).toEqual(['布局容器 1', '表格 1'])
+    expect(labels).toEqual(['布局容器 1', '动态表格 1'])
     expect(host.querySelectorAll('.layer-child').length).toBe(0)
   })
 
@@ -82,12 +82,12 @@ describe('图层面板嵌套树', () => {
     // 只展开 div：显示 cell，但 cell 仍折叠，cb 不出现
     const oneLevel = paint(makeCtx(makeStore(), [divKey]))
     expect(Array.from(oneLevel.querySelectorAll('.layer-name')).map(n => n.textContent))
-      .toEqual(['布局容器 1', '区块 1', '表格 1'])
+      .toEqual(['布局容器 1', '区块 1', '动态表格 1'])
     // 再展开 cell：显示 cb
     const cellKey = elementPathKey({ rootId: 'div1', steps: [{ relation: 'children', id: 'cell1' }] })
     const twoLevels = paint(makeCtx(makeStore(), [divKey, cellKey]))
     expect(Array.from(twoLevels.querySelectorAll('.layer-name')).map(n => n.textContent))
-      .toEqual(['布局容器 1', '区块 1', '复选框 1', '表格 1'])
+      .toEqual(['布局容器 1', '区块 1', '复选框 1', '动态表格 1'])
     expect(twoLevels.querySelectorAll('.layer-child').length).toBe(2)
   })
 
@@ -110,7 +110,7 @@ describe('图层面板嵌套树', () => {
       elementPathKey({ rootId: 'table1', steps: [{ relation: 'cell', row: 0, column: 1 }] }),
     ]))
     expect(Array.from(host.querySelectorAll('.layer-name')).map(n => n.textContent))
-      .toEqual(['布局容器 1', '区块 1', '复选框 1', '表格 1', '单元格 (1,2)', '文本 1'])
+      .toEqual(['布局容器 1', '区块 1', '复选框 1', '动态表格 1', '单元格 (1,2)', '文本 1'])
   })
 
   it('表格只展开有嵌套的单元格，显示「单元格 (行,列)」中间节点', () => {

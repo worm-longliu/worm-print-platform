@@ -6,13 +6,23 @@ import type { ElementPath, LayerTreeNode } from '@worm-print-platform/core'
 import { PAPER_PRESETS, copyTextToClipboard, getPaperDimensions, groupFields, isWideMaterialLabel } from '@worm-print-platform/core/designer'
 import type { ElementType, PrintBusinessField, RuntimeElement } from '@worm-print-platform/core/designer'
 import { h } from '../core/h'
+import type { El } from '../core/h'
 import { iconSvg } from '../core/icons'
 import { CANVAS_VERSION } from '../version'
 import {
   BUILTIN_ELEMENT_DEFINITIONS, getElementLayerIcon, getMaterialElementDefinitions,
 } from '../core/element-definitions'
 import type { ElementDefinition } from '../core/element-definitions'
+import { MATERIAL_PRESET_DEFINITIONS } from '../core/material-presets'
+import { scopeActionRejectionReason } from './scope-reasons'
 import type { ShellCtx } from './controls'
+
+/** 素材项：内置/插件元素定义 + 静态表格预设卡片（预设底层复用 table 元素） */
+export type MaterialItem = ElementDefinition & {
+  presetId?: string
+  labelKey?: string
+  groupKey?: string
+}
 
 /**
  * 元素库：由统一注册表派生的「内置基线快照」，与 Vue 3 轨 LeftPanel.elementTypes 同序同图标。
@@ -100,19 +110,32 @@ const MATERIAL_FREQUENCY_ORDER = [
 ]
 const MATERIAL_RANK = new Map(MATERIAL_FREQUENCY_ORDER.map((type, index) => [type, index]))
 
-export function orderedMaterialDefinitions(): ElementDefinition[] {
-  return getMaterialElementDefinitions()
+export function orderedMaterialDefinitions(): MaterialItem[] {
+  const base = getMaterialElementDefinitions()
     .map((def, index) => ({ def, index }))
     .sort((a, b) =>
       (MATERIAL_RANK.get(a.def.type) ?? MATERIAL_FREQUENCY_ORDER.length)
       - (MATERIAL_RANK.get(b.def.type) ?? MATERIAL_FREQUENCY_ORDER.length)
       || a.index - b.index)
-    .map(entry => entry.def)
+    .map(entry => entry.def as MaterialItem)
+  const presets: MaterialItem[] = MATERIAL_PRESET_DEFINITIONS.map(preset => ({
+    type: preset.elementType,
+    label: preset.labelKey,
+    icon: preset.icon,
+    material: true,
+    propertyGroup: 'table',
+    origin: 'builtin',
+    presetId: preset.id,
+    labelKey: preset.labelKey,
+  }))
+  const tableIndex = base.findIndex(item => item.type === 'table')
+  const insertAt = tableIndex >= 0 ? tableIndex + 1 : base.length
+  return [...base.slice(0, insertAt), ...presets, ...base.slice(insertAt)]
 }
 
-/** 素材译文：内置类型与插件类型都按 type 取当前实例语言，未登记时回落定义自带 label */
-export function materialLabel(ctx: ShellCtx, item: Pick<ElementDefinition, 'type' | 'label'>): string {
-  const key = ELEMENT_LABEL_KEYS[item.type]
+/** 素材译文：预设与内置/插件元素都按当前实例语言取词，未登记时回落定义自带 label */
+export function materialLabel(ctx: ShellCtx, item: Pick<MaterialItem, 'type' | 'label'> & { labelKey?: string }): string {
+  const key = item.labelKey ?? ELEMENT_LABEL_KEYS[item.type]
   const candidate = key ? tr(ctx, key) : undefined
   return candidate && candidate !== key ? candidate : item.label
 }
@@ -125,19 +148,23 @@ const MATERIAL_GROUP_BY_TYPE: Record<string, string> = {
   cell: 'containers.group',
 }
 
-function materialCard(ctx: ShellCtx, type: string, label: string, icon: string, translatedLabel?: string) {
-  const activate = (): void => { ctx.fire('material-activate', { type }) }
+function materialCard(ctx: ShellCtx, item: MaterialItem, translatedLabel?: string) {
+  const type = item.type
+  const presetId = item.presetId
+  const label = translatedLabel ?? item.label
+  const activate = (): void => { ctx.fire('material-activate', presetId ? { type, presetId } : { type }) }
   return h('div', {
     // 与 Vue 3 轨 LeftPanel 同构：标签文本较长的素材在两列栅格下独占整行
-    class: `material-card${isWideMaterialLabel(translatedLabel ?? label) ? ' material-card--wide' : ''}`,
+    class: `material-card${isWideMaterialLabel(label) ? ' material-card--wide' : ''}`,
     draggable: true,
     role: 'button',
     tabindex: '0',
-    'aria-label': translatedLabel ?? label,
-    dataset: { test: `material-${type}` },
+    'aria-label': label,
+    dataset: { test: presetId ? `material-preset-${presetId}` : `material-${type}` },
     onDragstart: (ev: Event) => {
       const dt = (ev as DragEvent).dataTransfer
       dt?.setData('elementType', type)
+      if (presetId) dt?.setData('elementPreset', presetId)
       // 宽效果集，理由同 canvas LeftPanel：收窄会让 macOS 的 ⌘ 重算落到允许集外被会话拒绝
       if (dt) dt.effectAllowed = 'all'
     },
@@ -149,8 +176,8 @@ function materialCard(ctx: ShellCtx, type: string, label: string, icon: string, 
       activate()
     },
   }, [
-    h('span', { class: 'material-icon', 'data-icon': icon, html: iconMarkup(icon, 14) }),
-    h('span', { class: 'material-label', text: translatedLabel ?? label }),
+    h('span', { class: 'material-icon', 'data-icon': item.icon, html: iconMarkup(item.icon, 14) }),
+    h('span', { class: 'material-label', text: label }),
   ])
 }
 
@@ -162,11 +189,11 @@ function elementsPane(ctx: ShellCtx): unknown[] {
     const group = (item as { group?: string }).group
     // 与 Vue 3 轨 LeftPanel 的 groupStart 同判据：首个同组项前渲染分组标题
     if (group && group !== prevGroup) {
-      const groupKey = MATERIAL_GROUP_BY_TYPE[item.type]
+      const groupKey = item.groupKey ?? MATERIAL_GROUP_BY_TYPE[item.type]
       cards.push(h('div', { class: 'material-group-title', text: groupKey ? tr(ctx, groupKey) : group }))
     }
     if (group) prevGroup = group
-    cards.push(materialCard(ctx, item.type, item.label, item.icon, materialLabel(ctx, item)))
+    cards.push(materialCard(ctx, item, materialLabel(ctx, item)))
   }
   return [h('div', { class: 'panel-title', text: tr(ctx, 'panels.k146') }), ...cards]
 }
@@ -361,6 +388,24 @@ export function layersPane(ctx: ShellCtx) {
     ctx.repaint()
   }
 
+  const actionButton = (
+    icon: string, label: string, testId: string, disabled: boolean, onClick: () => void,
+    opts: { extraClass?: string; tip?: string; layerKey?: string } = {},
+  ): El => h('button', {
+    type: 'button',
+    class: `layer-action-btn${opts.extraClass ? ` ${opts.extraClass}` : ''}${disabled ? ' is-disabled' : ''}`,
+    'aria-label': label,
+    'aria-disabled': disabled ? 'true' : 'false',
+    dataset: { test: testId, tip: opts.tip ?? label, ...(opts.layerKey ? { layerKey: opts.layerKey } : {}) },
+    html: iconSvg(icon, 12),
+    onMousedown: (ev: Event) => { ev.stopPropagation() },
+    onClick: (ev: Event) => {
+      ev.stopPropagation()
+      if (disabled) { ctx.fire('scope-notice', { key: 'canvas.scopeLockedChild' }); return }
+      onClick()
+    },
+  })
+
   const renderNode = (node: LayerTreeNode<RuntimeElement>, depth: number): unknown[] => {
     const key = elementPathKey(node.path)
     const isExpanded = expanded.has(key)
@@ -380,13 +425,12 @@ export function layersPane(ctx: ShellCtx) {
       : depth === 0
         ? s.selectedIds.has(node.path.rootId) && !cellOnlySelection && !scope
         : nestedKey === key
-    // 可复制的图层：普通元素取自身，表格单元格中间节点也能复制（element 为空）
-    const promptId = isActive ? layerPromptId(ctx, node) : null
+    const promptId = layerPromptId(ctx, node)
     const promptText = promptId ? layerAiPrompt(ctx, node.path, promptId, label) : ''
     // 当前项标记：有嵌套选中时只看嵌套路径，否则看根选中；供滚动定位与测试使用
     const isCurrent = nestedKey ? nestedKey === key : depth === 0 && s.selectedIds.has(node.path.rootId)
     const expandable = node.children.length > 0
-    const dataset: Record<string, string> = {}
+    const dataset: Record<string, string> = { layerKey: key }
     if (depth === 0 && element) dataset.layerId = node.path.rootId
     if (isCellNode) dataset.layerType = 'table-cell'
     if (isCurrent) dataset.layerCurrent = ''
@@ -443,6 +487,32 @@ export function layersPane(ctx: ShellCtx) {
         },
       }, [tr(ctx, 'panels.editCellLayout')])
     })()
+
+    const actions: El[] = []
+    if (!scope) {
+      const locked = element?.options.locked === true
+      if (element && !isCellNode) {
+        actions.push(actionButton('Trash2', tr(ctx, 'panels.deleteLayer'), 'layer-delete', locked, () => {
+          const result = s.deleteLayerPath(node.path)
+          if (!result.ok) ctx.fire('scope-notice', scopeActionRejectionReason(result.reason ?? 'invalid-path'))
+        }, { layerKey: key }))
+      }
+      if (promptId) {
+        actions.push(actionButton('Sparkles', tr(ctx, 'panels.copyLayerPrompt'), 'copy-layer-prompt', false, () => {
+          copyTextToClipboard(promptText).then((ok) => {
+            if (!ok) return
+            st.copiedLayerKey = key
+            ctx.repaint()
+            setTimeout(() => {
+              if (st.copiedLayerKey !== key) return
+              st.copiedLayerKey = ''
+              ctx.repaint()
+            }, 1200)
+          })
+        }, { extraClass: 'layer-copy-prompt', tip: `${tr(ctx, 'panels.copyLayerPrompt')}\n${promptText}`, layerKey: key }))
+      }
+    }
+
     const row = h('div', {
       class: `layer-item${depth > 0 ? ' layer-child' : ''}${isActive ? ' active' : ''}${isCellNode ? ' layer-cell-node' : ''}${isScopeNode ? ' layer-scope-node' : ''}${isScopeLocked ? ' layer-locked' : ''}`,
       style: depth > 0 ? { paddingLeft: `${8 + depth * 14}px` } : {},
@@ -479,27 +549,8 @@ export function layersPane(ctx: ShellCtx) {
       isScopeLocked ? h('span', { class: 'layer-lock-mark', text: '🔒', 'aria-label': tr(ctx, 'canvas.scopeNoticeLocked') }) : '',
       depth === 0 && element && zoneTag(element) ? h('span', { class: 'layer-zone', text: zoneTag(element) }) : '',
       depth === 0 && element ? h('span', { class: 'layer-zindex', text: `z:${element.options.zIndex ?? 0}` }) : '',
-      promptId ? h('button', {
-        type: 'button', class: 'layer-copy-prompt',
-        'aria-label': tr(ctx, 'panels.copyLayerPrompt'),
-        dataset: { test: 'copy-layer-prompt', layerKey: key, tip: `${tr(ctx, 'panels.copyLayerPrompt')}\n${promptText}` },
-        html: iconSvg('Copy', 12),
-        onMousedown: (ev: Event) => { ev.stopPropagation() },
-        onClick: (ev: Event) => {
-          ev.stopPropagation()
-          copyTextToClipboard(promptText).then((ok) => {
-            if (!ok) return
-            st.copiedLayerKey = key
-            ctx.repaint()
-            setTimeout(() => {
-              if (st.copiedLayerKey !== key) return
-              st.copiedLayerKey = ''
-              ctx.repaint()
-            }, 1200)
-          })
-        },
-      }) : '',
-      isActive && st.copiedLayerKey === key ? h('span', { class: 'copy-hint', text: tr(ctx, 'panels.k151') }) : '',
+      actions.length ? h('span', { class: 'layer-item-actions', dataset: { layerActions: '' } }, actions) : '',
+      st.copiedLayerKey === key ? h('span', { class: 'copy-hint', text: tr(ctx, 'panels.k151') }) : '',
       editCell,
     ].filter(Boolean))
     return isExpanded

@@ -491,13 +491,37 @@ export class DesignerStore {
     this.emit()
     return true
   }
+  /** 嵌套拖入预检：仅判断容器规则是否允许某类型落在此路径，返回拒绝原因与宿主供 UI 提示 */
+  nestedAddRejection(path: ElementPath, childType: string): { rejection: ContainerChildRejection; host: ContainerHost } | null {
+    const last = path.steps[path.steps.length - 1]
+    let host: ContainerHost
+    if (last?.relation === 'cell') {
+      host = 'tableCell'
+    } else {
+      const resolved = this.resolvePath(path)
+      if (!resolved) return null
+      const target = resolved.element
+      const targetType = String(target.printElementType?.type ?? '')
+      const isTargetContainer = targetType === 'div' || targetType === 'cell'
+      const container = isTargetContainer
+        ? target
+        : this.resolvePrefix(path, Math.max(0, path.steps.length - 1))
+      const containerType = String(container?.printElementType?.type ?? '')
+      if (!container || (containerType !== 'div' && containerType !== 'cell')) return null
+      host = containerType
+    }
+    const ancestors = getAncestorContainerTypes({ elements: this.templateData.elements as RuntimeElement[] }, path)
+    const rejection = containerChildRejection(host, childType, ancestors, { inZone: this.inZoneOfPath(path) })
+    return rejection ? { rejection, host } : null
+  }
+
   /**
    * 拖入嵌套目标：区块 children / 表格单元格 children。
    * 容器规则拒绝的类型直接返回 null（不记历史、不改模板）。
    */
   addNestedElement(
     path: ElementPath,
-    input: { type?: Parameters<typeof createRuntimeElement>[0]; field?: PrintBusinessField; asLabel?: boolean; dropPoint?: PaperPoint; localDropPoint?: PaperPoint; insertIndex?: number },
+    input: { type?: Parameters<typeof createRuntimeElement>[0]; options?: Partial<RuntimeElement['options']>; field?: PrintBusinessField; asLabel?: boolean; dropPoint?: PaperPoint; localDropPoint?: PaperPoint; insertIndex?: number },
   ): RuntimeElement | null {
     this.lastAddRejection = null
     this.lastAddRejectionHost = null
@@ -565,7 +589,7 @@ export class DesignerStore {
 
     const el = input.field
       ? (input.asLabel ? createFieldLabelElement(input.field) : createFieldElement(input.field))
-      : input.type ? createRuntimeElement(input.type) : null
+      : input.type ? createRuntimeElement(input.type, input.options) : null
     if (!el) return null
     const childType = el.printElementType?.type ?? ''
     const baseAncestors = getAncestorContainerTypes({ elements: this.templateData.elements as RuntimeElement[] }, path)
@@ -749,7 +773,7 @@ export class DesignerStore {
   addContentToScope(
     scope: ElementPath,
     type: string,
-    opts: { insertIndex?: number; localDropPoint?: PaperPoint; select?: boolean; field?: PrintBusinessField; asLabel?: boolean } = {},
+    opts: { insertIndex?: number; localDropPoint?: PaperPoint; select?: boolean; field?: PrintBusinessField; asLabel?: boolean; options?: Partial<RuntimeElement['options']> } = {},
   ): ScopeAddResult {
     const resolution = this.resolveScopeAddTarget(scope, type)
     if (!resolution.target) return { ok: false, rejection: resolution.rejection ?? 'invalid-scope' }
@@ -765,6 +789,7 @@ export class DesignerStore {
       }
       const el = this.addNestedElement(targetPath, {
         type: type as Parameters<typeof createRuntimeElement>[0],
+        options: opts.options,
         insertIndex: opts.insertIndex,
         localDropPoint: opts.localDropPoint,
         field: opts.field,
@@ -781,7 +806,7 @@ export class DesignerStore {
     const block = createRuntimeElement('cell')
     const leaf = opts.field
       ? (opts.asLabel ? createFieldLabelElement(opts.field) : createFieldElement(opts.field))
-      : createRuntimeElement(type as Parameters<typeof createRuntimeElement>[0])
+      : createRuntimeElement(type as Parameters<typeof createRuntimeElement>[0], opts.options)
     const layout = this.scopeLayoutInfo(targetPath)
     if (layout?.mode !== 'flow') {
       const box = this.scopeContentBox(targetPath)
@@ -1152,6 +1177,27 @@ export class DesignerStore {
     this.setNestedSelection(nextPath)
     this.emit()
     return nextPath
+  }
+
+  /** 按图层路径删除单个节点（根元素或嵌套元素）；一次历史，返回拒绝原因供 UI 提示 */
+  deleteLayerPath(path: ElementPath): { ok: boolean; reason?: ScopeActionRejection } {
+    if (path.steps.length === 0) {
+      const roots = this.templateData.elements as RuntimeElement[]
+      const target = roots.find(e => e.id === path.rootId)
+      if (!target) return { ok: false, reason: 'invalid-path' }
+      if (target.options.locked) return { ok: false, reason: 'locked' }
+      this.recordHistory()
+      this.templateData.elements = roots.filter(e => e.id !== path.rootId)
+      if (this.nestedSelection?.rootId === path.rootId) this.nestedSelection = null
+      if (this.tableSelection?.elementId === path.rootId) this.tableSelection = null
+      this.selectedIds = new Set([...this.selectedIds].filter(id => id !== path.rootId))
+      this.emit()
+      return { ok: true }
+    }
+    const last = path.steps[path.steps.length - 1]
+    if (!last || last.relation === 'cell') return { ok: false, reason: 'invalid-path' }
+    const result = this.deleteDirectChild(path)
+    return result.ok ? { ok: true } : { ok: false, reason: result.reason ?? 'invalid-path' }
   }
 
   /** 把子元素移出当前容器：父级仍是容器就移入父级，否则回到页面顶层。 */

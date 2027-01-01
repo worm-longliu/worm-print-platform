@@ -71,21 +71,25 @@ export function renderToolbar(ctx: ShellCtx, formatSection: unknown) {
 
   /** 元素插入主入口：复用素材注册表（内置 + 插件同权），与左栏素材台并存 */
   const materials = orderedMaterialDefinitions()
+  const baseMaterials = materials.filter(item => !item.presetId)
+  const presetMaterials = materials.filter(item => !!item.presetId)
   const insertItem = (item: typeof materials[number]) => {
     const label = materialLabel(ctx, item)
+    const testId = item.presetId ? `insert-preset-${item.presetId}` : `insert-${item.type}`
     return h('button', {
       type: 'button',
       class: 'tb-btn tb-menu-row',
       draggable: true,
-      dataset: { test: `insert-${item.type}`, tip: label },
+      dataset: { test: testId, tip: label },
       onDragstart: (ev: Event) => {
         const dt = (ev as DragEvent).dataTransfer
         dt?.setData('elementType', item.type)
+        if (item.presetId) dt?.setData('elementPreset', item.presetId)
         if (dt) dt.effectAllowed = 'all'
       },
       onClick: () => {
         ctx.state.openDd = null
-        ctx.fire('material-activate', { type: item.type })
+        ctx.fire('material-activate', item.presetId ? { type: item.type, presetId: item.presetId } : { type: item.type })
       },
     }, [
       h('span', { class: 'insert-icon', html: iconSvg(item.icon, 14) || iconSvg('Shapes', 14) }),
@@ -95,9 +99,9 @@ export function renderToolbar(ctx: ShellCtx, formatSection: unknown) {
   const insertPanel = [
     h('div', { class: 'tb-menu', dataset: { test: 'insert-panel' } }, [
       h('div', { class: 'tb-menu-label', text: tr(ctx, 'toolbar.insertFrequent') }),
-      h('div', { class: 'tb-menu-rows' }, materials.slice(0, FREQUENT_MATERIAL_COUNT).map(insertItem)),
+      h('div', { class: 'tb-menu-rows' }, baseMaterials.slice(0, FREQUENT_MATERIAL_COUNT).map(insertItem)),
       h('div', { class: 'tb-menu-label', text: tr(ctx, 'toolbar.insertMore') }),
-      h('div', { class: 'tb-menu-rows' }, materials.slice(FREQUENT_MATERIAL_COUNT).map(insertItem)),
+      h('div', { class: 'tb-menu-rows' }, [...baseMaterials.slice(FREQUENT_MATERIAL_COUNT), ...presetMaterials].map(insertItem)),
     ]),
   ]
 
