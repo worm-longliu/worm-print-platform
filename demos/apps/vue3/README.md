@@ -30,7 +30,7 @@ npm run dev -w @worm-print-platform/render     # 服务端 PDF（3001，dev 代�
 | `vite.config.js` | `@vitejs/plugin-vue` 的 `template.compilerOptions.isCustomElement: tag => tag.startsWith('print-')` |
 | `src/App.vue` | 版式骨架 + property 注入 + 事件监听 + 三条出纸链路；`src/SampleThumb.vue` 为示例库卡片缩略图（几何工具取自 core） |
 
-自动演示是 Vue3 demo 专属模块，位于 `src/auto-show/`，可整目录删除；删除时同时移除 `App.vue` 中的 `useAutoShow` 调用与 `AutoShowOverlay` 组件。
+自动演示是 Vue3 demo 专属模块，位于 `src/auto-show/`，入口在顶栏「更多」面板内（`App.vue` 中的 `data-overflow-permanent` 项），可整目录删除；删除时同时移除 `App.vue` 中的 `useAutoShow` 调用、`AutoShowOverlay` 组件与「更多」面板入口项。
 
 ## 市场插件接入
 

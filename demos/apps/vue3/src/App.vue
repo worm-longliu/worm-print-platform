@@ -35,12 +35,18 @@
         <span>批量打印（{{ batchDataList.length }} 份）</span>
       </label></span>
       <span class="demo-more-group" data-overflow-more hidden>
-        <button type="button" class="demo-more-trigger" data-test="demo-more" aria-expanded="false" title="横向空间不足时，顶部其余操作会折叠到这里">
+        <button type="button" class="demo-more-trigger" data-test="demo-more" aria-expanded="false" title="自动演示与更多操作">
           <svg class="demo-more-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg>
           <span>更多</span><span class="demo-more-caret" aria-hidden="true"></span>
         </button>
         <span class="demo-more-panel" hidden>
-          <p class="demo-more-note">仅在横向空间不足时，顶部操作才会折叠到这里</p>
+          <p class="demo-more-note">自动演示入口；横向空间不足时，顶部其余操作也会折叠到这里</p>
+          <!-- 常驻「更多」项：不参与收纳判定，保证「更多」触发钮始终可见（见 topbar-overflow.js） -->
+          <div v-show="autoShow.status === 'idle'" class="demo-more-item" data-overflow-permanent="auto-show">
+            <span class="demo-more-slot">
+              <button type="button" class="demo-print-btn" data-test="auto-show-start" @click="onStartAutoShow">自动演示</button>
+            </span>
+          </div>
           <div class="demo-more-item" data-unit="biz"><span class="demo-more-slot" data-overflow-slot="biz"></span></div>
           <div class="demo-more-item" data-unit="host-switch"><span class="demo-more-slot" data-overflow-slot="host-switch"></span></div>
           <div class="demo-more-item" data-unit="host-badge"><span class="demo-more-slot" data-overflow-slot="host-badge"></span></div>
@@ -680,6 +686,12 @@ const autoShow = useAutoShow({
   snapshot: () => ({ templateData, fields, activeData, currentSample, batchEnabled, customDataActive }),
 })
 
+let topbarOverflow = null
+function onStartAutoShow() {
+  topbarOverflow?.closePanel()
+  autoShow.start()
+}
+
 // ────────────────── 示例模板库弹窗 ──────────────────
 const galleryVisible = ref(false)
 const galleryMask = ref(null)
@@ -1003,7 +1015,7 @@ watch(currentSample, sample => {
 })
 
 onMounted(() => {
-  initTopbarOverflow()
+  topbarOverflow = initTopbarOverflow()
   const el = designerRef.value
   applyDisplayConfig()
   // 上传能力同样是 property（函数无法走 attribute）

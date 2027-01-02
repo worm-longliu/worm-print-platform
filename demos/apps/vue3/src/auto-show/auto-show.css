@@ -1,32 +1,3 @@
-.auto-show-fab {
-  position: fixed;
-  z-index: 10002;
-  right: 24px;
-  bottom: 24px;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 46px;
-  padding: 0 18px;
-  color: #fff;
-  background: #2f6fed;
-  border: 1px solid rgba(255, 255, 255, .25);
-  border-radius: 24px;
-  box-shadow: 0 8px 26px rgba(16, 42, 82, .3);
-  font: 700 14px/1 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  cursor: pointer;
-}
-
-.auto-show-fab i {
-  width: 8px;
-  height: 8px;
-  background: #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, .16);
-}
-
-.auto-show-fab:hover { background: #2056c5; }
-.auto-show-fab:focus-visible,
 .auto-show-controls button:focus-visible {
   outline: 3px solid rgba(255, 255, 255, .8);
   outline-offset: 3px;
@@ -165,11 +136,6 @@
 .auto-show-controls .auto-show-stop { background: rgba(220, 53, 69, .86); border-color: rgba(220, 53, 69, .86); }
 
 @media (max-width: 640px) {
-  .auto-show-fab {
-    right: 16px;
-    bottom: 16px;
-  }
-
   .auto-show-intro {
     gap: 18px;
     padding: 20px 16px 150px;

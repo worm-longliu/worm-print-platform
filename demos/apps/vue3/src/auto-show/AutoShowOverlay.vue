@@ -7,19 +7,8 @@ defineProps({
 </script>
 
 <template>
-  <button
-    v-if="autoShow.status === 'idle'"
-    type="button"
-    class="auto-show-fab"
-    data-test="auto-show-fab"
-    aria-label="开始自动演示"
-    @click="autoShow.start"
-  >
-    <i aria-hidden="true"></i><span>自动演示</span>
-  </button>
-
   <section
-    v-else
+    v-if="autoShow.status !== 'idle'"
     class="auto-show-layer"
     data-test="auto-show-layer"
     :data-status="autoShow.status"

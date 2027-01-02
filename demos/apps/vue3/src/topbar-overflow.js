@@ -21,6 +21,8 @@ export function initTopbarOverflow() {
   const panel = group ? group.querySelector('.demo-more-panel') : null
   const caret = group ? group.querySelector('.demo-more-caret') : null
   if (!group || !trigger || !panel) return
+  /** 常驻面板项（如自动演示入口）不参与收纳计算，仅保证「更多」触发钮常显 */
+  const hasPermanentItems = !!panel.querySelector('[data-overflow-permanent]')
 
   /** 单元：node 为可移动的整体，slot 为「更多」面板内的落位容器 */
   const units = CHAIN.map((id, order) => {
@@ -75,7 +77,7 @@ export function initTopbarOverflow() {
       else { restorePosition(u); u.moved = false }
     }
     movedIds = next
-    group.hidden = next.size === 0
+    group.hidden = next.size === 0 && !hasPermanentItems
     if (next.size === 0) closePanel()
   }
 

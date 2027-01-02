@@ -88,7 +88,7 @@ const layout = await page.evaluate(() => {
   const dRect = el.getBoundingClientRect()
   return {
     topbar: !!document.querySelector('.demo-topbar'),
-    btnCount: [...document.querySelectorAll('.demo-topbar button')].filter(b => !b.classList.contains('demo-more-trigger')).length,
+    btnCount: [...document.querySelectorAll('.demo-topbar button')].filter(b => !b.classList.contains('demo-more-trigger') && !b.closest('.demo-more-panel')).length,
     batchSwitch: !!document.querySelector('.demo-batch-switch'),
     hostSwitch: (() => {
       const box = document.querySelector('.demo-host-switch')
@@ -112,7 +112,7 @@ const layout = await page.evaluate(() => {
   }
 })
 check('顶栏与画布容器沿用 demo 类名', layout.topbar && layout.container.w > 0, '.demo-topbar/.demo-container')
-check('顶栏动作数=8（与 demo 相同的按钮数，排除收纳触发钮）', layout.btnCount === 8, `实际 ${layout.btnCount}`)
+check('顶栏动作数=8（与 demo 相同的按钮数，排除收纳触发钮与更多面板内常驻项）', layout.btnCount === 8, `实际 ${layout.btnCount}`)
 // 收纳机制（T-10）：顶栏需具备「更多」组、9 个可折叠单元与对应落位槽；宽视口下默认不收纳
 // 四宿主把 data-overflow-unit 静态写在模板里；主站 demo 走 v-overflow-unit 指令（元素带 .demo-ou）
 const overflow = await page.evaluate(() => {
@@ -123,13 +123,16 @@ const overflow = await page.evaluate(() => {
     units: document.querySelectorAll(UNIT).length,
     slots: document.querySelectorAll('.demo-topbar [data-overflow-slot]').length,
     moved: [...document.querySelectorAll(UNIT)].filter(e => !!e.closest('.demo-more-panel')).length,
+    // 更多面板内的常驻项（Vue3 自动演示入口）让「更多」触发钮常显，不参与收纳计算
+    hasPermanent: !!group?.querySelector('.demo-more-panel [data-overflow-permanent]'),
     // 四宿主用 hidden 属性，主站用 v-show（display:none）
     groupHidden: !!group?.hidden || !!group && getComputedStyle(group).display === 'none',
   }
 })
 check('顶栏接入自适应收纳（T-10）', overflow.group && overflow.units >= 9 && overflow.slots === overflow.units,
   `组=${overflow.group} 单元=${overflow.units} 槽=${overflow.slots}`)
-check('收纳数与「更多」组显隐一致', (overflow.moved === 0) === overflow.groupHidden, `收纳=${overflow.moved} 组隐藏=${overflow.groupHidden}`)
+check('收纳数与「更多」组显隐一致', (overflow.moved === 0 && !overflow.hasPermanent) === overflow.groupHidden,
+  `收纳=${overflow.moved} 常驻=${overflow.hasPermanent} 组隐藏=${overflow.groupHidden}`)
 // 顶栏「宿主示例」下拉：默认收起，五个宿主入口齐备（链接用 <a>，不计入上面的按钮数），summary 标出当前宿主
 const HOST_PORTS = ['9331', '9332', '9335', '9334', '9336']
 const SWITCH_NAME_BY_PORT = { '9331': 'Vue3', '9332': 'Vue2', '9335': 'React', '9334': 'jQuery', '9336': '业务接入示例' }

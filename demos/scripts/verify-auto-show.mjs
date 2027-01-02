@@ -35,6 +35,20 @@ const waitVisible = (page, selector, timeout = 15000) =>
 const waitHidden = (page, selector, timeout = 15000) =>
   page.waitForFunction(`!(${visibleExpr(selector)})`, undefined, { timeout })
 
+/** 自动演示入口位于顶栏「更多」面板：展开菜单后入口才可见；已展开则直接复用 */
+async function openAutoShowEntry(page, timeout = 15000) {
+  const trigger = page.locator('[data-test="demo-more"]')
+  await waitVisible(page, '[data-test="demo-more"]', timeout)
+  if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click()
+  await waitVisible(page, '[data-test="auto-show-start"]', timeout)
+  return page.locator('[data-test="auto-show-start"]')
+}
+
+async function clickAutoShowStart(page, timeout = 15000) {
+  const entry = await openAutoShowEntry(page, timeout)
+  await entry.click()
+}
+
 async function clickByText(page, text, scope = 'button') {
   const button = page.locator(scope).filter({ hasText: text }).first()
   if (!(await button.count())) throw new Error(`未找到按钮：${text}（范围 ${scope}）`)
@@ -136,15 +150,16 @@ try {
   const before = await readHostState(page)
   check('验收前模板为资产标签且批量关闭', before.badges.includes(ASSET_SAMPLE.name) && !before.batch, before.badges)
 
-  await waitVisible(page, '[data-test="auto-show-fab"]')
+  check('主页面不显示独立自动演示入口', await page.locator('.auto-show-fab').count() === 0)
+  await openAutoShowEntry(page)
   const initial = await page.evaluate(() => ({
     sound: document.querySelector('[data-action="sound"]')?.getAttribute('aria-pressed'),
     loop: document.querySelector('[data-action="loop"]')?.getAttribute('aria-pressed'),
   }))
-  check('FAB 默认可见', true)
+  check('自动演示入口位于顶栏「更多」面板', await page.locator('[data-test="auto-show-start"]').isVisible())
   check('声音与循环默认关闭', initial.sound == null && initial.loop == null, JSON.stringify(initial))
 
-  await page.locator('[data-test="auto-show-fab"]').click()
+  await page.locator('[data-test="auto-show-start"]').click()
   await waitVisible(page, '[data-test="auto-show-intro"]')
   await waitVisible(page, '[data-test="auto-show-subtitle"]')
   const intro = await page.evaluate(() => ({
@@ -271,12 +286,11 @@ try {
 
   await page.locator('[data-action="stop"]').click()
   await page.waitForFunction(() => !document.querySelector('.auto-show-layer'))
-  await waitVisible(page, '[data-test="auto-show-fab"]')
   await waitHidden(page, '.preview-mask')
   const restored = await readHostState(page)
   check('停止后恢复进入前模板和批量开关', restored.badges.includes(ASSET_SAMPLE.name) && !restored.batch && restored.template.paperSize === before.template.paperSize, restored.badges)
 
-  await page.locator('[data-test="auto-show-fab"]').click()
+  await clickAutoShowStart(page)
   await waitVisible(page, '[data-test="auto-show-controls"]')
   const loop = page.locator('[data-action="loop"]')
   await loop.click()
@@ -305,10 +319,10 @@ try {
   await page.goto(new URL('?auto=1', URL_).href, { waitUntil: 'networkidle' })
   await waitDesigner(page)
   await waitStep(page, 'asset-preview', 35000)
-  await waitVisible(page, '[data-test="auto-show-fab"]', 120000)
+  await page.waitForFunction(() => !document.querySelector('.auto-show-layer') && !document.querySelector('.preview-mask'), undefined, { timeout: 120000 })
   check('非循环模式一轮结束后自动回到 idle', !(await page.locator('.auto-show-layer').count()) && !(await page.locator('.preview-mask').count()))
 
-  await page.locator('[data-test="auto-show-fab"]').click()
+  await clickAutoShowStart(page)
   await waitStep(page, 'express-preview')
   await page.locator('[data-action="stop"]').click()
   await page.waitForFunction(() => !document.querySelector('.auto-show-layer'))
@@ -316,7 +330,7 @@ try {
   check('在途预览中停止不会留下预览层', !(await page.locator('.preview-mask').count()))
 
   // 开声音时步骤推进以配音结束为准，不能按固定停留时长抢先切页
-  await page.locator('[data-test="auto-show-fab"]').click()
+  await clickAutoShowStart(page)
   await waitStep(page, 'express-waybill')
   const audioIndex = await page.evaluate(() => window.__autoShowAudios.length)
   await page.locator('[data-action="sound"]').click()
@@ -339,7 +353,7 @@ try {
   await page.waitForFunction(() => !document.querySelector('.auto-show-layer'))
 
   await page.route('**/auto-show/voice/*.mp3', route => route.abort())
-  await page.locator('[data-test="auto-show-fab"]').click()
+  await clickAutoShowStart(page)
   await waitVisible(page, '[data-test="auto-show-controls"]')
   await page.locator('[data-action="sound"]').click()
   await page.waitForFunction(() => document.querySelector('[data-action="sound"]')?.getAttribute('aria-pressed') === 'false')
@@ -353,7 +367,7 @@ try {
   mobile.on('pageerror', error => errors.push(`mobile: ${String(error)}`))
   await mobile.goto(URL_, { waitUntil: 'networkidle' })
   await waitDesigner(mobile)
-  await mobile.locator('[data-test="auto-show-fab"]').click()
+  await clickAutoShowStart(mobile)
   await waitVisible(mobile, '[data-test="auto-show-controls"]')
   const mobileLayout = await mobile.evaluate(() => {
     const controls = document.querySelector('[data-test="auto-show-controls"]').getBoundingClientRect()

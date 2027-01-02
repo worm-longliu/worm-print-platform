@@ -56,16 +56,16 @@ describe('本包 拼版摘要含每格尺寸', () => {
   })
 })
 
-describe('本包 拼版启用时仍显示内容旋转角度', () => {
+describe('本包 拼版启用时仍显示打印时内容旋转角度', () => {
   const labelsOf = (host: HTMLElement) =>
     [...host.querySelectorAll('.pd-label')].map(n => n.textContent ?? '')
 
-  it('拼版开启：页面属性可见内容旋转角度，提示走每格口径', () => {
+  it('拼版开启：页面属性可见打印时内容旋转角度，提示走每格口径', () => {
     const host = paint(renderPropertyPanel(makeCtx(storeWith({
       tiling: { ...TILE_DEFAULTS, enabled: true },
       outputRotation: 90,
     }))))
-    expect(labelsOf(host)).toContain('内容旋转角度')
+    expect(labelsOf(host)).toContain('打印时内容旋转角度')
     expect(host.textContent).toContain('每个标签')
   })
 

@@ -71,44 +71,37 @@ describe('print-common 工具栏收纳：分组标题跟随实例语言', () => 
 })
 
 describe('print-common 工具栏收纳：单元顺序与 P0 常驻', () => {
-  it('TOOLBAR_UNITS 按 template-io → clipboard → painter → arrange-view → border → color → align → style → font → zoom 排序，insert 置首', () => {
+  it('TOOLBAR_UNITS 按 template-io → clipboard → painter → arrange-view → border → color → align → style → font → zoom 排序', () => {
     expect(TOOLBAR_UNITS.map(u => u.id)).toEqual([
-      'insert', 'template-io', 'clipboard', 'painter', 'arrange-view',
+      'template-io', 'clipboard', 'painter', 'arrange-view',
       'border', 'color', 'align', 'style', 'font', 'zoom',
     ])
-    expect(TOOLBAR_UNITS.map(u => u.order)).toEqual([0, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+    expect(TOOLBAR_UNITS.map(u => u.order)).toEqual([-1, 1, 2, 3, 4, 5, 6, 7, 8, 9])
   })
 
-  it('insert 与 zoom 标记为 P0，极端窄屏也不进入溢出菜单', () => {
-    expect(TOOLBAR_UNITS.find(u => u.id === 'insert')?.pinned).toBe(true)
+  it('zoom 标记为 P0，极端窄屏也不进入溢出菜单', () => {
     expect(TOOLBAR_UNITS.find(u => u.id === 'zoom')?.pinned).toBe(true)
     const { host } = paint(200)
     const moved = movedIdsNow(host)
-    expect(moved).not.toContain('insert')
     expect(moved).not.toContain('zoom')
-    expect(host.querySelector('.tb-ou[data-unit="insert"]')?.parentElement?.classList.contains('tb-more-slot')).toBe(false)
     expect(host.querySelector('.tb-ou[data-unit="zoom"]')?.parentElement?.classList.contains('tb-more-slot')).toBe(false)
-    expect(host.querySelector<HTMLElement>('.tb-more-item[data-unit="insert"]')?.style.display).toBe('none')
     expect(host.querySelector<HTMLElement>('.tb-more-item[data-unit="zoom"]')?.style.display).toBe('none')
   })
 
-  it('insert 下拉复用素材注册表，高频素材前置，格式栏前置聚合', () => {
-    const { host } = paint(null, undefined, 'insert')
+  it('顶部工具栏不提供独立插入下拉，元素统一由元素台处理', () => {
+    const { host } = paint(null)
+    expect(host.querySelector('[data-test="insert-dd"]')).toBeNull()
+    expect(host.querySelector('.tb-ou[data-unit="insert"]')).toBeNull()
+    expect(TOOLBAR_UNITS.some(u => u.id === 'insert')).toBe(false)
+  })
+
+  it('格式栏前置聚合排在 arrange-view 之前', () => {
+    const { host } = paint(null)
     const tb = host.querySelector<HTMLElement>('.designer-toolbar')!
     const children = Array.from(tb.children) as HTMLElement[]
     const order = children.map(c => c.classList.contains('tb-ou') ? c.dataset.unit : c.className)
-    expect(order.indexOf('insert')).toBeLessThan(order.indexOf('format-toolbar'))
     expect(order.indexOf('format-toolbar')).toBeLessThan(order.indexOf('arrange-view'))
     expect(order.indexOf('zoom')).toBeLessThan(order.indexOf('clipboard'))
-    const panel = host.querySelector('[data-test="insert-panel"]')!
-    expect(panel).toBeTruthy()
-    const items = Array.from(panel.querySelectorAll<HTMLElement>('[data-test^="insert-"]'))
-      .map(el => el.dataset.test)
-    expect(items.slice(0, 6)).toEqual([
-      'insert-text', 'insert-barcode', 'insert-qrcode', 'insert-image', 'insert-table', 'insert-hline',
-    ])
-    expect(items).toContain('insert-div')
-    expect(items).toContain('insert-flowList')
   })
 })
 
