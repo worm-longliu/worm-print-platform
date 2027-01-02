@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 // 表格插入弹窗：静态预设网格拖选、动态表格列选与行结构预览，以及设计器素材点击/拖放接线。
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTranslator, setLocale } from '@worm-print-platform/core/i18n'
 import type { RuntimeElement, TableRow } from '@worm-print-platform/core/designer'
@@ -81,6 +83,40 @@ describe('表格插入弹窗独立交互', () => {
     expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({
       columns: 4, headerRows: 2, includeSubtotal: true, includeSummary: true,
     }))
+  })
+
+  it('动态表格：预览区固定 5 行高度，标题行超过两行时溢出滚动', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    mountTableInsertDialog(host, {
+      mode: 'dynamic', initialColumns: 3, maxColumns: 20, maxHeaderRows: 10, t, onConfirm: () => {}, onCancel: () => {},
+    })
+    const rows = () => Array.from(host.querySelectorAll<HTMLElement>('[data-test="table-insert-preview"] [data-row-kind]'))
+      .map(node => node.dataset.rowKind)
+    expect(rows()).toEqual(['header', 'data', 'summary'])
+    const subtotal = host.querySelector<HTMLInputElement>('[data-test="table-insert-subtotal"]')!
+    subtotal.checked = true
+    subtotal.dispatchEvent(new Event('change', { bubbles: true }))
+    const headerInput = host.querySelector<HTMLInputElement>('[data-test="table-insert-header-rows-input"]')!
+    headerInput.value = '2'
+    headerInput.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(rows()).toEqual(['header', 'header', 'data', 'subtotal', 'summary'])
+    headerInput.value = '3'
+    headerInput.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(rows()).toEqual(['header', 'header', 'header', 'data', 'subtotal', 'summary'])
+
+    let css = ''
+    for (const rel of ['src/styles/designer.css', 'packages/canvas/src/styles/designer.css']) {
+      try {
+        css = readFileSync(resolve(process.cwd(), rel), 'utf8')
+        break
+      } catch {
+        // 换下一个 cwd 基准
+      }
+    }
+    const rule = css.match(/\.table-insert-preview\s*\{[^}]*\}/)?.[0] ?? ''
+    expect(rule).toContain('height: calc(5 * var(--table-insert-preview-row-height) + 4 * var(--pd-space-4))')
+    expect(rule).toContain('overflow: auto')
   })
 
   it('Esc 关闭走取消，不触发确认', () => {
